@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TOEFL 完全対策コーチ</title>
-<meta name="claude:search" content="TOEFL の Writing(Build a Sentence の並べ替え10問・Write an Email・Academic Discussion)と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
+<meta name="claude:search" content="TOEFL の Writing(Build a Sentence の並べ替え10問・Write an Email・Academic Discussion)と Speaking を毎日練習するコーチアプリ。自分の答案や添削について日本語で質問でき、英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -122,6 +122,14 @@ td.num,th.num{text-align:right;white-space:nowrap}
 /* 日本語で書く */
 .ja textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2);font-size:16px;line-height:1.6;resize:vertical}
 .ja textarea:focus{outline:none;border-color:var(--blue)}
+.ask textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2);font-size:16px;line-height:1.6;resize:vertical}
+.ask textarea:focus{outline:none;border-color:var(--gold)}
+.ask .qchips{margin:8px 0}.ask .qchips .chipb{font-size:13px;padding:6px 10px;font-family:inherit}
+.qa{display:grid;gap:10px}.qai{display:grid;gap:6px}
+.qq{justify-self:end;max-width:88%;background:rgba(245,185,66,.14);border:1px solid rgba(245,185,66,.35);border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:14px}
+.qa-a{max-width:94%;background:var(--card2);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:14px;line-height:1.7}
+.qex{display:grid;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.qex .sm{justify-self:start}
+.fc .qbtn{margin-left:6px}
 .jo{display:grid;gap:10px;margin-top:10px}
 .opt{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2)}
 .opt .lb{font-size:12px;font-weight:700;color:var(--blue)}.opt.hi .lb{color:var(--gold)}
@@ -185,7 +193,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
  .wg{display:flex;flex-direction:column;align-items:stretch}.wg>aside,.wg>.center{display:contents}
   .sg{display:flex;flex-direction:column;align-items:stretch}.sg>.col{display:contents}
  #sScore{order:-1;position:sticky;top:60px;z-index:4;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.6)}#sScore .num{font-size:40px}#sScore .crit,#wScore .crit{display:none!important}
- #wScore{order:0;position:sticky;top:60px;padding:12px 16px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}#wScore .num{font-size:40px}#wScore .meterb{margin-top:8px}.ladder[open]{max-height:45vh;overflow:auto}#wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wJa{order:8}#wFeed{order:9}
+ #wScore{order:0;position:sticky;top:60px;padding:12px 16px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}#wScore .num{font-size:40px}#wScore .meterb{margin-top:8px}.ladder[open]{max-height:45vh;overflow:auto}#wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wJa{order:8}#wFeed{order:9}#wAsk{order:10}
  .paper{min-height:380px}
 }
 @media(max-width:600px){.paper{padding-left:18px;background-image:repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px)}
@@ -252,7 +260,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <button type="button" data-m="email" aria-pressed="true">2. Write an Email<small>メール・7分</small></button>
     <button type="button" data-m="discussion" aria-pressed="false">3. Academic Discussion<small>授業の掲示板・10分</small></button>
   </div>
-  <section class="bwrap" id="wBuild" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Build a Sentence</h2><span class="timer" id="bTimer">6:50</span></div><p class="mute" style="margin:4px 0 0">語句をタップして、B の返事を正しい順に並べます。置いた語句をタップすると戻せます。余分な語句が1つ混ざることがあります。</p><div class="bq"></div></div></section>
+  <section class="bwrap" id="wBuild" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Build a Sentence</h2><span class="timer" id="bTimer">6:50</span></div><p class="mute" style="margin:4px 0 0">語句をタップして、B の返事を正しい順に並べます。置いた語句をタップすると戻せます。余分な語句が1つ混ざることがあります。</p><div class="bq"></div></div><div class="card ask" id="bAsk" data-mode="build" style="margin-top:12px"></div></section>
   <div class="wg">
     <aside class="col">
       <div class="card col" id="wSetup">
@@ -273,6 +281,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea>
       <div class="bar" id="wActs"><button id="wCheck">今の文をチェック</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
       <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
+      <div class="card ask" id="wAsk" data-mode="writing"></div>
     </div>
     <aside class="col margin">
       <div class="card live" id="wScore"></div>
@@ -300,6 +309,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
         <div class="bar"><button id="sGrade" class="coral">採点する</button><button id="sClear" class="sm">クリア</button><span class="msg" id="sMsg"></span></div>
       </div>
       <div class="card ja" id="sJa" data-target="sTrans" data-mode="speaking"></div>
+      <div class="card ask" id="sAsk" data-mode="speaking"></div>
     </div>
     <aside class="col">
       <div class="card live" id="sScore"></div>
@@ -542,7 +552,7 @@ function startTimer(){
 function resetWriting(clearText=true){
   clearInterval(timer.id);timer.running=false;timer.left=limit();drawTimer();$('wStart').textContent='開始';
   if(clearText){$('wText').value='';try{localStorage.removeItem('toeflCoach.draft')}catch(e){}}
-  wEst={};wPrev=0;latestFb='';checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
+  wEst={};wPrev=0;latestFb='';wFbLog=[];lastW=null;if(ASK.wAsk)resetAsk('wAsk');checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
   $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();updateWScore();
 }
 function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';return n}
@@ -597,7 +607,8 @@ function addFeed(orig,c){
   if(ok)d.innerHTML=`<div class="orig">✓ ${esc(orig)}</div>`;
   else{
     for(const i of c.issues)sessionTypes.push(i.type);
-    d.innerHTML=`<div class="orig">${esc(orig)}</div><div class="fix">→ ${esc(c.fix)}</div>`+c.issues.map(i=>`<span class="chip"><b>${esc(i.type)}</b>${esc(i.note)}</span>`).join('')+`<button type="button" class="sm">この直しを反映</button>`;
+    d.innerHTML=`<div class="orig">${esc(orig)}</div><div class="fix">→ ${esc(c.fix)}</div>`+c.issues.map(i=>`<span class="chip"><b>${esc(i.type)}</b>${esc(i.note)}</span>`).join('')+`<button type="button" class="sm">この直しを反映</button>`+askBtn(`「${orig}」→「${c.fix}」の直しについて質問: `);
+    wFbLog.push({orig,fix:c.fix,why:c.issues.map(i=>i.type+': '+i.note).join(' / ')});
     d.querySelector('button').addEventListener('click',e=>{
       const ta=$('wText'),v=ta.value,at=v.lastIndexOf(orig);
       if(at<0){e.target.textContent='本文に元の文が見つかりません';return}
@@ -612,7 +623,7 @@ function renderNext(n){$('wNext').innerHTML=`<div class="k">次に書く構文:$
 function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,text:$('wText').value}))}catch(e){}}
 
 function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b><br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
-function corrHTML(list){return (list||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span></div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}
+function corrHTML(list){return (list||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span>${askBtn(`「${c.original}」→「${c.fix}」について質問: `)}</div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}
 async function collectPhrases(list,source){
   let n=0;const have=new Set(Object.values(phrases).map(p=>p.en.toLowerCase().trim()));
   for(const p of list||[]){
@@ -652,7 +663,7 @@ Include every sentence that has an error in corrections. Give 3-5 phrases.`;
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
     const added=await collectPhrases(r.phrases,'Writing: '+task.title);
-    if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
+    lastW=r;if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
     const el=$('wResult');el.hidden=false;
     el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
     <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
@@ -716,7 +727,7 @@ $('sMic').addEventListener('click',()=>{
 });
 $('sListen').addEventListener('click',()=>{if(tts)tts.speak($('sQ').textContent,{language:'en'}).catch(()=>{})});
 $('sPreset').addEventListener('change',()=>{$('sQ').textContent=QUESTIONS[+$('sPreset').value];$('sResult').innerHTML=''});
-$('sClear').addEventListener('click',()=>{$('sTrans').value='';$('sPartial').textContent='';$('sResult').innerHTML='';sEst={};sPrev=0;sLiveAt=0;sElapsed=0;updateSScore()});
+$('sClear').addEventListener('click',()=>{$('sTrans').value='';$('sPartial').textContent='';$('sResult').innerHTML='';lastS=null;resetAsk('sAsk');sEst={};sPrev=0;sLiveAt=0;sElapsed=0;updateSScore()});
 $('sTrans').addEventListener('input',()=>{clearTimeout(scoreT);scoreT=setTimeout(updateSScore,250)});
 $('sNew').addEventListener('click',async e=>{
   const b=e.currentTarget;b.disabled=true;b.textContent='作成中…';
@@ -742,7 +753,7 @@ Return ONLY JSON:
 "corrections":[{"original":"phrase from the transcript","fix":"corrected","why":"日本語で短く"}],
 "better":"a natural 45-second model answer (about 100 words) that keeps the learner's idea",
 "phrases":[{"en":"useful expression","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)","levels":{"content":1-5,"lang":1-5},"advice":"次の点に上げるために一番効くこと(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
-    const added=await collectPhrases(r.phrases,'Speaking');
+    lastS=r;const added=await collectPhrases(r.phrases,'Speaking');
     $('sResult').innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><p>${esc(r.summary)}</p><p class="mute">${esc(r.structure)}</p><p><b>${esc(r.focus)}</b></p></div>
     <div class="card"><h3>直すところ</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
     <div class="card"><h3>模範解答</h3><div class="model">${esc(r.better)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay" class="sm">模範解答を聞く</button></div>':''}
@@ -957,7 +968,7 @@ function bLoadItem(){
   B.pool=p;renderBuild();
 }
 function bStart(items){
-  B.items=items;B.i=0;B.res=[];B.done=false;B.left=BUILD_TIME;clearInterval(B.id);
+  if(ASK.bAsk)resetAsk("bAsk");B.items=items;B.i=0;B.res=[];B.done=false;B.left=BUILD_TIME;clearInterval(B.id);
   B.id=setInterval(()=>{if(curTab!=='writing'||wMode!=='build'||B.done)return;B.left--;$('bTimer').textContent=fmt(Math.max(0,B.left));$('bTimer').classList.toggle('warn',B.left<=60);if(B.left<=0)bFinish()},1000);
   bLoadItem();
 }
@@ -974,7 +985,7 @@ function renderBuild(){
    <div class="chips">${chips}</div>
    <div class="row" style="margin-top:12px">${B.checked?`<button type="button" class="gold" id="bNext">${B.i+1<B.items.length?'次へ':'結果を見る'}</button>`:`<button type="button" id="bClear" class="sm">やり直す</button><button type="button" class="gold" id="bCheck" ${full?'':'disabled'}>答え合わせ</button>`}</div>
    <div id="bFb"></div>`;
-  if(B.checked){const r=B.res[B.res.length-1];$('bFb').innerHTML=`<div class="fc ${r.ok?'ok':''}" style="margin-top:12px">${r.ok?'<div class="orig">✓ 正解</div>':`<div class="orig">${esc(r.mine)}</div><div class="fix">→ ${esc(it.chunks.join(' '))}</div>`}<span class="chip"><b>${esc(it.type)}</b>${esc(it.point)}</span></div>`}
+  if(B.checked){const r=B.res[B.res.length-1];$('bFb').innerHTML=`<div class="fc ${r.ok?'ok':''}" style="margin-top:12px">${r.ok?'<div class="orig">✓ 正解</div>':`<div class="orig">${esc(r.mine)}</div><div class="fix">→ ${esc(it.chunks.join(' '))}</div>`}<span class="chip"><b>${esc(it.type)}</b>${esc(it.point)}</span>${askBtn(r.ok?'この語順について質問: ':`「${r.mine}」がなぜダメか質問: `)}</div>`}
 }
 $('wBuild').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -999,7 +1010,7 @@ function bRenderEnd(){
   const n=B.res.filter(r=>r.ok).length,miss=B.items.map((it,k)=>({it,r:B.res[k]})).filter(x=>!x.r||!x.r.ok);
   $('wBuild').querySelector('.bq').innerHTML=`<div class="score"><span class="n">${n}</span><span class="mute">/ ${B.items.length} 問正解 ・ 残り時間 ${fmt(Math.max(0,B.left))}</span></div>
    <p class="mute">Build a Sentence は1問ごとに、全部の位置が合って正解です(部分点なしと言われています)。</p>
-   ${miss.length?`<h3>間違えた・解けなかった問題</h3><div class="feed">${miss.map(x=>`<div class="fc"><div class="orig en" style="text-decoration:none">A: ${esc(x.it.ctx)}</div><div class="fix">B: ${esc(x.it.chunks.join(' '))}</div><span class="chip"><b>${esc(x.it.type)}</b>${esc(x.it.point)}</span></div>`).join('')}</div>`:'<p>全問正解です。</p>'}
+   ${miss.length?`<h3>間違えた・解けなかった問題</h3><div class="feed">${miss.map(x=>`<div class="fc"><div class="orig en" style="text-decoration:none">A: ${esc(x.it.ctx)}</div><div class="fix">B: ${esc(x.it.chunks.join(' '))}</div><span class="chip"><b>${esc(x.it.type)}</b>${esc(x.it.point)}</span>${askBtn(`「${x.it.chunks.join(' ')}」の語順について質問: `)}</div>`).join('')}</div>`:'<p>全問正解です。</p>'}
    <div class="row" style="margin-top:12px"><button type="button" id="bAgain">同じ10問をもう一度</button><button type="button" class="gold" id="bNew">AIで新しい10問</button></div><p class="msg" id="bMsg"></p>`;
 }
 async function bGenerate(btn){
@@ -1068,6 +1079,87 @@ Keep the learner's meaning. 1-3 sentences each. 2-4 words.`,{modelTier:'default'
   });
 }
 setupJa($('wJa'));setupJa($('sJa'));
+/* ---------- 自分の答案について質問 ---------- */
+let lastW=null,lastS=null,wFbLog=[];
+const ASK={};
+const ASK_CHIPS={
+  writing:['なぜこの点数なの？','いちばん直すべき文はどれ？','もっと自然な言い方は？','次の点に上げるには？'],
+  speaking:['なぜこの点数なの？','どこを言い換えればいい？','もっと自然な言い方は？','45秒で何を言えばよかった？'],
+  build:['なぜこの順番になるの？','見分けるコツは？','余分な語句はなぜダメ？','似た問題を1つ出して']
+};
+function askContext(mode){
+  if(mode==='writing'){
+    const t=$('wText').value;
+    let s=`Task type: ${kindLabel(task.kind)}\nTask:\n"""${task.text}\n${task.tasks.join('\n')}"""\nLearner's current answer:\n"""${t.slice(-3500)||'(empty)'}"""`;
+    if(wFbLog.length)s+=`\nSentence feedback the learner got while writing:\n${wFbLog.slice(-8).map(f=>`- "${f.orig}" -> "${f.fix}" (${f.why})`).join('\n')}`;
+    if(lastW)s+=`\nResult of the last grading (it may be of an earlier draft):\nscore ${lastW.score}/5. ${lastW.summary||''}\nCorrections: ${(lastW.corrections||[]).map(c=>`"${c.original}" -> "${c.fix}" (${c.why})`).join('; ')}\nModel rewrite: """${lastW.rewrite||''}"""\nNext focus: ${lastW.focus||''}`;
+    return s+'\n'+rubricEN(task.kind);
+  }
+  if(mode==='speaking'){
+    let s=`Speaking question (Take an Interview, about 45 seconds): "${$('sQ').textContent}"\nLearner's transcript:\n"""${$('sTrans').value.slice(-2000)||'(empty)'}"""`;
+    if(lastS)s+=`\nResult of the last grading: score ${lastS.score}/5. ${lastS.summary||''} ${lastS.structure||''}\nCorrections: ${(lastS.corrections||[]).map(c=>`"${c.original}" -> "${c.fix}" (${c.why})`).join('; ')}\nModel answer: """${lastS.better||''}"""`;
+    return s+'\n'+rubricEN('interview');
+  }
+  if(!B.items)return'Build a Sentence practice has not started.';
+  if(B.done)return`Build a Sentence set finished: ${B.res.filter(r=>r.ok).length}/${B.items.length} correct.\n`+B.items.map((it,k)=>{const r=B.res[k];return `Item ${k+1}: A: "${it.ctx}" Correct B: "${it.chunks.join(' ')}" Learner: ${r?(r.ok?'correct':`"${r.mine}"`):'not answered'} (${it.type}: ${it.point})`}).join('\n');
+  const it=B.items[B.i];
+  const mine=B.slots.filter(Boolean).map(s=>s.t).join(' ');
+  return `Build a Sentence item ${B.i+1}. A says: "${it.ctx}"\nChunks for B: ${B.pool.map(c=>`[${c.t}]`).join(' ')} (one of them may be an extra chunk that is not used)\nCorrect B: "${it.chunks.join(' ')}" (grammar point: ${it.type}: ${it.point})\n${B.checked?`The learner already checked the answer. Learner's order: "${mine}" (${B.res[B.res.length-1].ok?'correct':'wrong'})`:`The learner has NOT checked yet (current order: "${mine||'nothing placed'}"). Do NOT reveal the full correct order. Give hints only.`}`;
+}
+function setupAsk(box){
+  const mode=box.dataset.mode;
+  ASK[box.id]={hist:[]};
+  box.innerHTML=`<h3>${mode==='build'?'この問題について質問':'自分の回答について質問'} <span class="pill" style="color:var(--gold)">${mode==='build'?'語順の理由・コツ':'点数・直し・言い方'}</span></h3>
+   <div class="qa"></div>
+   <div class="chips qchips">${ASK_CHIPS[mode].map(c=>`<button type="button" class="chipb" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+   <textarea aria-label="質問" placeholder="${mode==='build'?'例: なぜ know の後に that it が来るの？':'例: 2文目の「I am agree」はどう直せばいい？ / なぜ構文の点が低いの？'}"></textarea>
+   <div class="row" style="margin-top:8px"><button type="button" class="gold go">質問する</button><button type="button" class="sm clr" hidden>会話をリセット</button><span class="mute">日本語でOK・${/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl'}+Enter で送信</span></div>`;
+  const ta=box.querySelector('textarea'),go=box.querySelector('.go'),qa=box.querySelector('.qa'),clr=box.querySelector('.clr');
+  const send=async()=>{
+    const q=ta.value.trim();if(!q||go.disabled)return;
+    const st=ASK[box.id];
+    const item=document.createElement('div');item.className='qai';
+    item.innerHTML=`<div class="qq">${esc(q)}</div><div class="qa-a mute">考えています…</div>`;
+    qa.append(item);ta.value='';go.disabled=true;go.textContent='回答中…';clr.hidden=false;
+    try{
+      const r=await askJSON(`You are a friendly TOEFL iBT tutor for a Japanese learner. The learner asks a question about their own ${mode==='build'?'Build a Sentence answer':mode==='writing'?'written response':'spoken response'}. Answer in Japanese, concretely, using the learner's own sentences. Quote English in English. When you suggest a better way to say something, show the corrected English. Be honest about scores and base score explanations on the ETS criteria given. If the question is unclear, answer the most likely meaning. Keep it short: 2-6 sentences, or a short list.
+Context:
+${askContext(mode)}
+${st.hist.length?`Earlier questions in this conversation:\n${st.hist.slice(-4).map(h=>`Q: ${h.q}\nA: ${h.a}`).join('\n')}\n`:''}Learner's question: """${q}"""
+Return ONLY JSON: {"answer":"日本語の回答(改行は \\n)","examples":[{"en":"English example or corrected sentence","ja":"意味・使いどころ"}],"followups":["次に聞くとよい質問(日本語・短く)"]}
+0-3 examples, 0-3 followups.`,{modelTier:'default',effort:'medium',cache:false});
+      st.hist.push({q,a:String(r.answer||'')});
+      const ex=(r.examples||[]).filter(x=>x&&x.en);
+      item.querySelector('.qa-a').className='qa-a';
+      item.querySelector('.qa-a').innerHTML=esc(r.answer||'').replace(/\n/g,'<br>')+
+        (ex.length?`<div class="qex">${ex.map(x=>`<div><b class="en">${esc(x.en)}</b><br><span class="mute">${esc(x.ja||'')}</span></div>`).join('')}<button type="button" class="sm sv">例文を表現帳に追加</button></div>`:'');
+      const sv=item.querySelector('.sv');
+      if(sv)sv.addEventListener('click',async()=>{const n=await collectPhrases(ex,'質問から');sv.textContent=n?`表現帳に${n}個追加しました`:'すでに表現帳にあります';sv.disabled=true;renderHome()});
+      const fu=(r.followups||[]).filter(Boolean).slice(0,3);
+      if(fu.length)box.querySelector('.qchips').innerHTML=fu.map(c=>`<button type="button" class="chipb" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+    }catch(e){item.querySelector('.qa-a').innerHTML=`<span class="msg">${esc(errText(e))}</span>`;ta.value=q}
+    go.disabled=false;go.textContent='質問する';
+  };
+  go.addEventListener('click',send);
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}});
+  box.querySelector('.qchips').addEventListener('click',e=>{const b=e.target.closest('[data-chip]');if(!b)return;ta.value=b.dataset.chip;send()});
+  clr.addEventListener('click',()=>resetAsk(box.id));
+}
+function resetAsk(id){const box=$(id);if(!box||!ASK[id])return;ASK[id].hist=[];box.querySelector('.qa').innerHTML='';box.querySelector('.clr').hidden=true;
+  box.querySelector('.qchips').innerHTML=ASK_CHIPS[box.dataset.mode].map(c=>`<button type="button" class="chipb" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}
+/* 添削カードの「これを質問」 */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-askq]');if(!b)return;
+  const id=curTab==='speaking'?'sAsk':wMode==='build'?'bAsk':'wAsk';
+  const box=$(id);if(!box)return;
+  const ta=box.querySelector('textarea');ta.value=b.dataset.askq;
+  box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+  ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+});
+const askBtn=q=>`<button type="button" class="sm qbtn" data-askq="${esc(q)}">これを質問</button>`;
+setupAsk($('wAsk'));setupAsk($('sAsk'));setupAsk($('bAsk'));
+
+
 
 for(const id of ['wScore','sScore']){const el=$(id);try{if(localStorage.getItem('toeflCoach.mini.'+id)==='1')el.classList.add('mini')}catch(e){}
   el.addEventListener('click',e=>{if(!e.target.closest('.top2'))return;el.classList.toggle('mini');try{localStorage.setItem('toeflCoach.mini.'+id,el.classList.contains('mini')?'1':'0')}catch(e){};id==='wScore'?updateWScore():updateSScore()})}
