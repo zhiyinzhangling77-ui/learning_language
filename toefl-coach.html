@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TOEFL 完全対策コーチ</title>
-<meta name="claude:search" content="TOEFL の Writing(Build a Sentence の並べ替え10問・Write an Email・Academic Discussion)と Speaking を毎日練習するコーチアプリ。自分の答案や添削について日本語で質問でき、英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
+<meta name="claude:search" content="TOEFL の Writing(Build a Sentence の並べ替え10問・Write an Email・Academic Discussion)と Speaking を毎日練習するコーチアプリ。自分の答案や添削について日本語で質問でき、英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を使う場面ごとに自動で整理して復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -114,6 +114,10 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:0;background:none;color:var(--mute);font-weight:500}.seg button[aria-pressed=true]{background:var(--card2);color:var(--gold);font-weight:700}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
 .ph .e{font-family:Literata,Georgia,serif;font-size:22px;line-height:1.3}
+.puse{margin:6px 0 0;font-size:14px}.puse b{color:var(--gold);font-size:12px;margin-right:8px}
+.pex{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--gold);background:var(--card2);border-radius:0 10px 10px 0;font-size:15px}
+.pgroup{margin-top:26px;scroll-margin-top:80px}.pgroup h3{margin:0;font-size:18px}
+.pnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.pnav a{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink,inherit);text-decoration:none;background:var(--card)}.pnav a b{color:var(--gold);margin-left:4px}
 .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid}
 .st.new{color:var(--blue)}.st.learning{color:var(--red)}.st.mastered{color:var(--ok)}
 .flash{border-color:var(--gold);text-align:center;display:grid;gap:12px;justify-items:center;padding:28px 18px}
@@ -339,7 +343,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
     </div>
     <input type="text" id="pSearch" placeholder="表現を検索" aria-label="表現を検索" style="width:min(100%,260px)">
   </div>
-  <div class="pgrid" id="pList"></div>
+  <div class="row" style="margin-top:10px;gap:10px"><button type="button" class="sm" id="pOrg">全部を整理し直す</button><span class="mute" id="pOrgMsg">表現を追加するたびに、使う場面ごとに自動で整理します。</span></div>
+  <div id="pList"></div>
 </section>
 
 <!-- 記録 -->
@@ -392,7 +397,7 @@ P.sample.then(s=>status(s?'<b>準備OK</b>(Opus 5.5)':'<b>このビューでは�
 P.tts.then(t=>{tts=t;if(!t)$('sListen').hidden=true;renderPhrases()});
 P.dict.then(d=>{dict=d;setupDict()});
 function parseJSON(v){
-  if(v&&typeof v==='object'&&typeof v.text==='string'&&Object.keys(v).length<=3&&!v.checks&&!v.score&&!('ok' in v))v=v.text;
+  if(v&&typeof v==='object'&&typeof v.text==='string'&&!('title' in v)&&!('tasks' in v)&&/^\s*(```|\{)/.test(v.text))v=v.text;
   if(typeof v!=='string')return v;
   return JSON.parse(v.slice(v.indexOf('{'),v.lastIndexOf('}')+1));
 }
@@ -631,6 +636,7 @@ async function collectPhrases(list,source){
     const rec={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),en:String(p.en),ja:String(p.ja||''),source,box:0,due:dkey(),added:stamp()};
     phrases[rec.id]=rec;have.add(rec.en.toLowerCase());n++;await store.put('phrases',rec);
   }
+  if(n)setTimeout(()=>organizePhrases(false),0);
   return n;
 }
 async function submitWriting(){
@@ -778,7 +784,7 @@ function renderFlash(){
   if(!due.length){el.className='card col';el.innerHTML=`<span class="lbl">今日の復習</span><h2>${Object.keys(phrases).length?'今日の復習は完了です':'まだ表現がありません'}</h2><p class="mute">${Object.keys(phrases).length?'明日また出題されます。下の一覧から「使ってみる」で練習もできます。':'Writing か Speaking で採点すると、使える表現が自動でここにたまります。'}</p>`;return}
   let p=phrases[flash.id];if(!p||p.due>dkey()){p=due[0];flash={id:p.id,shown:false}}
   el.className='card flash';
-  el.innerHTML=`<span class="lbl">今日の復習 ・ 残り${due.length}問</span><div class="q">${esc(p.ja||'(意味なし)')}</div>
+  el.innerHTML=`<span class="lbl">今日の復習 ・ 残り${due.length}問</span><div class="q">${esc(p.ja||'(意味なし)')}</div>${p.use?`<p class="mute" style="margin:0">場面: ${esc(p.use)}</p>`:''}
    ${flash.shown?`<div class="a">${esc(p.en)}</div><div class="row" style="justify-content:center">${tts?'<button type="button" class="sm" id="fPlay">聞く</button>':''}<button type="button" id="fNo">まだ</button><button type="button" class="gold" id="fYes">覚えてた</button></div>`
    :`<p class="mute">英語で言えるか考えてから、答えを見ましょう</p><button type="button" class="gold" id="fShow">答えを見る</button>`}`;
   if(!flash.shown)$('fShow').addEventListener('click',()=>{flash.shown=true;renderFlash();if(tts)tts.speak(p.en,{language:'en'}).catch(()=>{})});
@@ -799,14 +805,20 @@ function renderPhrases(){
   const q=$('pSearch').value.trim().toLowerCase();
   let list=Object.values(phrases);
   if(pFilter==='due')list=dueList();else if(pFilter!=='all')list=list.filter(p=>pStatus(p)===pFilter);
-  if(q)list=list.filter(p=>(p.en+' '+p.ja).toLowerCase().includes(q));
+  if(q)list=list.filter(p=>[p.en,p.ja,p.use,p.ex,(PCAT[p.cat]||[])[1]].join(' ').toLowerCase().includes(q));
   list.sort((a,b)=>String(b.added).localeCompare(String(a.added)));
-  $('pList').innerHTML=list.map(p=>{const s=pStatus(p);return `<div class="card ph" data-id="${esc(p.id)}">
+  const card=p=>{const s=pStatus(p);return `<div class="card ph" data-id="${esc(p.id)}">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="e">${esc(p.en)}</div><span class="st ${s}">${ST[s]}</span></div>
-    <p style="margin:6px 0 2px">${esc(p.ja)}</p><p class="mute" style="margin:0">${esc(p.source||'')} ・ 次の復習 ${esc(p.due)}</p>
+    <p style="margin:6px 0 2px">${esc(p.ja)}</p>
+    ${p.use?`<p class="puse"><b>使う場面</b>${esc(p.use)}</p>`:''}
+    ${p.ex?`<p class="pex en">${esc(p.ex)}</p>`:''}
+    ${p.alt&&p.alt.length?`<p class="mute" style="margin:4px 0 0">言い換え: <span class="en">${p.alt.map(esc).join(' / ')}</span></p>`:''}
+    <p class="mute" style="margin:6px 0 0;font-size:12px">${esc(p.source||'')} ・ 次の復習 ${esc(p.due)}</p>
     <div class="row" style="margin-top:10px">${tts?'<button type="button" class="sm" data-a="play">聞く</button>':''}<button type="button" class="sm" data-a="use">使ってみる</button><button type="button" class="sm" data-a="del">削除</button></div>
-    <div class="use" hidden><input type="text" placeholder="この表現を使って英文を1つ書く" aria-label="英文"><div class="row"><button type="button" class="sm gold" data-a="check">AIに確認</button></div><div class="res"></div></div></div>`}).join('')
-    ||`<p class="empty">${Object.keys(phrases).length?'条件に合う表現はありません。':'まだ表現がありません。'}</p>`;
+    <div class="use" hidden><input type="text" placeholder="この表現を使って英文を1つ書く" aria-label="英文"><div class="row"><button type="button" class="sm gold" data-a="check">AIに確認</button></div><div class="res"></div></div></div>`};
+  const groups=[...PCATS.map(c=>[c,list.filter(p=>p.cat===c[0])]),[[null,'未整理',orgBusy?'整理しています…':'「全部を整理し直す」で分類できます'],list.filter(p=>!PCAT[p.cat])]].filter(g=>g[1].length);
+  $('pList').innerHTML=groups.length?`<nav class="pnav">${groups.map(([c,l])=>`<a href="#pg-${c[0]||'none'}">${esc(c[1])} <b>${l.length}</b></a>`).join('')}</nav>`+groups.map(([c,l])=>`<section class="pgroup" id="pg-${c[0]||'none'}"><h3>${esc(c[1])} <span class="mute">${l.length}</span></h3><p class="mute" style="margin:2px 0 0">${esc(c[2])}</p><div class="pgrid">${l.map(card).join('')}</div></section>`).join('')
+    :`<p class="empty">${Object.keys(phrases).length?'条件に合う表現はありません。':'まだ表現がありません。'}</p>`;
 }
 $('pList').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
@@ -829,6 +841,7 @@ Return ONLY JSON: {"ok":true or false,"fix":"a corrected natural version (same i
     b.disabled=false;b.textContent='AIに確認';
   }
 });
+$('pList').addEventListener('click',e=>{const a=e.target.closest('.pnav a');if(!a)return;e.preventDefault();document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({behavior:'smooth',block:'start'})});
 $('pSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pFilter=b.dataset.f;syncSeg();renderPhrases()});
 $('pSearch').addEventListener('input',renderPhrases);
 $('pAdd').addEventListener('click',async()=>{
@@ -1163,6 +1176,61 @@ setupAsk($('wAsk'));setupAsk($('sAsk'));setupAsk($('bAsk'));
 
 for(const id of ['wScore','sScore']){const el=$(id);try{if(localStorage.getItem('toeflCoach.mini.'+id)==='1')el.classList.add('mini')}catch(e){}
   el.addEventListener('click',e=>{if(!e.target.closest('.top2'))return;el.classList.toggle('mini');try{localStorage.setItem('toeflCoach.mini.'+id,el.classList.contains('mini')?'1':'0')}catch(e){};id==='wScore'?updateWScore():updateSScore()})}
+/* ---------- 表現帳の整理(追加のたびに分類・使う場面・例文) ---------- */
+const PCATS=[
+  ['open','メール: 書き出し・用件','あいさつと「何のために書いたか」を伝える最初の1〜2文'],
+  ['request','メール: 依頼・提案','相手に頼む・案を出す・確認するとき'],
+  ['polite','メール: お礼・おわび・断り','感謝、謝罪、丁寧な断りや苦情を角を立てずに言うとき'],
+  ['close','メール: 締め','最後に返事をお願いする・まとめるとき'],
+  ['opinion','意見を言う','Discussion や Speaking の最初に立場をはっきり言うとき'],
+  ['reason','理由・説明','意見の理由や「なぜなら」を詳しく言うとき'],
+  ['example','具体例','自分の経験や例を出して説得力を上げるとき'],
+  ['respond','他の意見に触れる・反論','他の学生の意見に賛成・反対しながら新しい視点を足すとき'],
+  ['balance','譲歩・まとめ','「確かに〜だが」とバランスを取る、最後にまとめるとき'],
+  ['link','つなぎ・論理','文と文をつなぐ(さらに、一方で、その結果)'],
+  ['vocab','語彙・言い回し','具体的な単語やコロケーションで表現の幅を出すとき'],
+  ['grammar','構文・文法パターン','いろいろな文の形(関係詞、仮定法、分詞構文など)を使うとき']
+];
+const PCAT=Object.fromEntries(PCATS.map(c=>[c[0],c]));
+let orgBusy=false,orgAgain=false;
+async function organizePhrases(all){
+  if(orgBusy){orgAgain=true;return}
+  const todo=Object.values(phrases).filter(p=>all||!p.cat);
+  if(!todo.length)return;
+  orgBusy=true;setOrgMsg(`${todo.length}個を整理しています…`);
+  try{
+    for(let i=0;i<todo.length;i+=25){
+      const batch=todo.slice(i,i+25);
+      const known=Object.values(phrases).filter(p=>p.cat&&!batch.includes(p)).slice(0,80).map(p=>`${p.id}: ${p.en}`).join('\n');
+      const r=await askJSON(`Organize a Japanese TOEFL learner's phrase notebook. For each phrase, choose ONE category id, rewrite the Japanese meaning clearly, say in Japanese when to use it on the TOEFL, and give one short natural example sentence.
+Categories (id: name — when):
+${PCATS.map(c=>`${c[0]}: ${c[1]} — ${c[2]}`).join('\n')}
+Phrases already in the notebook (id: phrase):
+${known||'(none)'}
+Phrases to organize:
+${batch.map(p=>`${p.id}: ${p.en} | ${p.ja}`).join('\n')}
+If a phrase to organize means the same as one already in the notebook (or another one in this list) and is only a small variation, set "dup_of" to that id; otherwise null.
+Return ONLY JSON: {"items":[{"id":"...","cat":"category id","ja":"意味(短く)","use":"使う場面(日本語1文。例: 苦情メールで相手を責めずに問題を伝えるとき)","ex":"one natural English example using the phrase","dup_of":null}]}`,{modelTier:'default',effort:'low',cache:false});
+      for(const it of r.items||[]){
+        const p=phrases[it.id];if(!p)continue;
+        if(it.dup_of&&it.dup_of!==p.id&&phrases[it.dup_of]&&!batch.some(b=>b.id===it.dup_of&&b.added>p.added)){
+          const keep=phrases[it.dup_of];
+          if(!keep.alt)keep.alt=[];if(!keep.alt.includes(p.en)&&keep.alt.length<4)keep.alt.push(p.en);
+          delete phrases[p.id];await store.del('phrases',p.id);await store.put('phrases',keep);continue;
+        }
+        const n={...p,cat:PCAT[it.cat]?it.cat:'vocab',ja:String(it.ja||p.ja),use:String(it.use||''),ex:String(it.ex||'')};
+        phrases[p.id]=n;await store.put('phrases',n);
+      }
+      renderPhrases();
+    }
+    setOrgMsg('整理しました');
+  }catch(e){setOrgMsg('整理できませんでした: '+errText(e))}
+  orgBusy=false;renderPhrases();renderHome();
+  if(orgAgain){orgAgain=false;organizePhrases(false)}
+}
+function setOrgMsg(t){const m=$('pOrgMsg');if(m)m.textContent=t}
+$('pOrg').addEventListener('click',()=>organizePhrases(true));
+
 /* ---------- 起動 ---------- */
 fillPresets();fillQ();
 let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
@@ -1177,7 +1245,7 @@ renderHome();
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
   records=r;phrases=p;
   for(const [k,v] of Object.entries(days)){const o=d[k]||blankDay(k);for(const f of ['sec','sentences','writing','speaking','reviews'])o[f]=(o[f]||0)+(v[f]||0);d[k]=o;dayDirty=true}
-  days=d;loaded=true;renderHome();renderPhrases();if(curTab==='log')renderLog();saveDay();
+  days=d;loaded=true;renderHome();renderPhrases();if(Object.values(phrases).some(p=>!p.cat))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
 });
 const h=location.hash.slice(1);if(TABS.includes(h)&&h!=='home')showTab(h);
 }
