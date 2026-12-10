@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TOEFL 完全対策コーチ</title>
-<meta name="claude:search" content="TOEFL の Writing と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がリアルタイムで上がり、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
+<meta name="claude:search" content="TOEFL の Writing と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +119,13 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .flash{border-color:var(--gold);text-align:center;display:grid;gap:12px;justify-items:center;padding:28px 18px}
 .flash .q{font-size:22px;font-weight:700}.flash .a{font-family:Literata,Georgia,serif;font-size:26px;color:var(--gold)}
 .use{display:grid;gap:8px;margin-top:10px}.use[hidden]{display:none}.use input{width:100%}
+/* 日本語で書く */
+.ja textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2);font-size:16px;line-height:1.6;resize:vertical}
+.ja textarea:focus{outline:none;border-color:var(--blue)}
+.jo{display:grid;gap:10px;margin-top:10px}
+.opt{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2)}
+.opt .lb{font-size:12px;font-weight:700;color:var(--blue)}.opt.hi .lb{color:var(--gold)}
+.opt .en{font-size:17px;margin:2px 0 8px}
 /* live score */
 .live{border-color:var(--gold);padding:16px 18px}
 .live .top2{display:flex;align-items:center;gap:14px}
@@ -154,7 +161,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
  .view{padding-bottom:120px}
  .hero,.sg{grid-template-columns:minmax(0,1fr)}
  .wg{display:flex;flex-direction:column;align-items:stretch}.wg>aside,.wg>.center{display:contents}
- #wScore{order:0;position:sticky;top:60px;padding:12px 16px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}#wScore .num{font-size:40px}#wScore .meterb{margin-top:8px}.ladder[open]{max-height:45vh;overflow:auto}#wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wFeed{order:8}
+ #wScore{order:0;position:sticky;top:60px;padding:12px 16px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}#wScore .num{font-size:40px}#wScore .meterb{margin-top:8px}.ladder[open]{max-height:45vh;overflow:auto}#wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wJa{order:8}#wFeed{order:9}
  .paper{min-height:380px}
 }
 @media(max-width:600px){.paper{padding-left:18px;background-image:repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px)}
@@ -235,6 +242,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       </div>
       <textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea>
       <div class="bar" id="wActs"><button id="wCheck">今の文をチェック</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
+      <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
     </div>
     <aside class="col margin">
       <div class="card live" id="wScore"></div>
@@ -261,6 +269,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
         <textarea id="sTrans" class="strans" spellcheck="false" aria-label="回答の文字起こし"></textarea>
         <div class="bar"><button id="sGrade" class="coral">採点する</button><button id="sClear" class="sm">クリア</button><span class="msg" id="sMsg"></span></div>
       </div>
+      <div class="card ja" id="sJa" data-target="sTrans" data-mode="speaking"></div>
     </div>
     <aside class="col">
       <div class="card live" id="sScore"></div>
@@ -877,6 +886,47 @@ function updateSScore(){
   const t=$('sTrans').value;
   sPrev=renderScore($('sScore'),SPEAK_LADDER,{words:(t.match(/[A-Za-z']+/g)||[]).length,text:t,ai:sFlags},sPrev,'いまの見込み');
 }
+
+/* ---------- 日本語で書く → 英語に ---------- */
+const caret={};
+for(const id of ['wText','sTrans']){const t=$(id);const keep=()=>{caret[id]=t.selectionStart};t.addEventListener('blur',keep);t.addEventListener('keyup',keep);t.addEventListener('click',keep)}
+function insertAt(id,text){
+  const t=$(id),v=t.value,pos=caret[id]??v.length;
+  const before=v.slice(0,pos),after=v.slice(pos);
+  const pre=before&&!/\s$/.test(before)?' ':'',post=after&&!/^[\s.,!?]/.test(after)?' ':'';
+  t.value=before+pre+text+post+after;caret[id]=(before+pre+text).length;
+  t.dispatchEvent(new Event('input',{bubbles:true}));
+  if(id==='wText'){saveDraft();updateWScore();if($('wLive').checked)setTimeout(()=>coach(false),300)}else updateSScore();
+}
+function setupJa(box){
+  const mode=box.dataset.mode,target=box.dataset.target;
+  box.innerHTML=`<h3>日本語で書く <span class="pill" style="color:var(--blue)">言いたいけど英語にできない時に</span></h3>
+   <textarea aria-label="日本語で言いたいこと" placeholder="例: 雨の中で山を歩くのは滑って危ないし、景色も見えないから楽しくないと思う"></textarea>
+   <div class="row" style="margin-top:8px"><button type="button" class="gold go">英語にする</button><span class="mute">結果の「挿入」で${mode==='writing'?'答案':'回答欄'}のカーソル位置に入ります</span></div>
+   <div class="jo"></div>`;
+  const ta=box.querySelector('textarea'),out=box.querySelector('.jo'),go=box.querySelector('.go');
+  go.addEventListener('click',async()=>{
+    const ja=ta.value.trim();if(!ja){out.innerHTML='<p class="msg">言いたいことを日本語で書いてください。</p>';return}
+    go.disabled=true;go.textContent='英語にしています…';
+    const ctx=mode==='writing'?`Task (${kindLabel(task.kind)}):\n"""${task.text}\n${task.tasks.join('\n')}"""\nDraft so far:\n"""${$('wText').value.slice(-1500)}"""`:`Speaking question: "${$('sQ').textContent}"\nAnswer so far: """${$('sTrans').value.slice(-800)}"""`;
+    try{
+      const r=await askJSON(`A Japanese TOEFL learner knows what they want to say but cannot put it into English. Turn their Japanese into English that fits the ${mode==='writing'?'written response':'spoken 45-second answer'} below and continues naturally from what they already wrote.
+${ctx}
+Japanese to express:
+"""${ja}"""
+Return ONLY JSON:
+{"simple":"easy English the learner could produce themselves (short sentences, common words)","better":"high-scoring natural English (${mode==='writing'?'written style':'natural spoken style'})","pattern":"the key English sentence pattern used, with ~ for blanks","point":"日本語で1-2文。どの構文を使えば言えるか、日本語との発想の違い","words":[{"en":"key word or phrase","ja":"意味"}]}
+Keep the learner's meaning. 1-3 sentences each. 2-4 words.`,{modelTier:'default',effort:'low',cache:false});
+      out.innerHTML=[['simple','シンプル(自分で書けるレベル)',''],['better','高得点バージョン','hi']].map(([k,lb,c])=>r[k]?`<div class="opt ${c}"><div class="lb">${lb}</div><div class="en">${esc(r[k])}</div><div class="row">${tts?`<button type="button" class="sm" data-play="${k}">聞く</button>`:''}<button type="button" class="sm" data-ins="${k}">挿入</button></div></div>`:'').join('')+
+        `<div class="next"><div class="k">この構文で言える</div><div class="pat">${esc(r.pattern)}</div><div class="tip">${esc(r.point)}</div>${(r.words||[]).map(w=>`<div class="ex">${esc(w.en)} ・ ${esc(w.ja)}</div>`).join('')}<div class="row" style="margin-top:8px"><button type="button" class="sm" data-save="1">構文を表現帳に追加</button></div></div>`;
+      out.querySelectorAll('[data-ins]').forEach(b=>b.addEventListener('click',()=>{insertAt(target,r[b.dataset.ins]);b.textContent='挿入しました'}));
+      out.querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>{if(tts)tts.speak(r[b.dataset.play],{language:'en'}).catch(()=>{})}));
+      out.querySelector('[data-save]').addEventListener('click',async e=>{const b=e.currentTarget;const n=await collectPhrases([{en:r.pattern,ja:(r.point||'').slice(0,80)},...(r.words||[])],'日本語から');b.textContent=n?`表現帳に${n}個追加しました`:'すでに表現帳にあります';b.disabled=true;renderHome()});
+    }catch(e){out.innerHTML=`<p class="msg">${esc(errText(e))}</p>`}
+    go.disabled=false;go.textContent='英語にする';
+  });
+}
+setupJa($('wJa'));setupJa($('sJa'));
 
 /* ---------- 起動 ---------- */
 fillPresets();fillQ();
