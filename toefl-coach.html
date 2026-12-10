@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TOEFL 完全対策コーチ</title>
-<meta name="claude:search" content="TOEFL の Writing と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
+<meta name="claude:search" content="TOEFL の Writing と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がリアルタイムで上がり、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +119,26 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .flash{border-color:var(--gold);text-align:center;display:grid;gap:12px;justify-items:center;padding:28px 18px}
 .flash .q{font-size:22px;font-weight:700}.flash .a{font-family:Literata,Georgia,serif;font-size:26px;color:var(--gold)}
 .use{display:grid;gap:8px;margin-top:10px}.use[hidden]{display:none}.use input{width:100%}
+/* live score */
+.live{border-color:var(--gold);padding:16px 18px}
+.live .top2{display:flex;align-items:center;gap:14px}
+.live .num{font-size:60px;font-weight:900;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2.2ch}
+.live .of{color:var(--mute);font-size:16px}
+.live .bump{font-size:14px;font-weight:900;color:#1a1405;background:var(--gold);border-radius:999px;padding:2px 10px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.live .bump.on{opacity:1;transform:none}
+.live .todo{margin:10px 0 0;font-size:14px}.live .todo b{color:var(--gold)}
+.live .todo li{margin:3px 0}
+.live .meterb{height:8px;border-radius:4px;background:var(--card2);margin-top:12px;overflow:hidden}.live .meterb span{display:block;height:100%;background:var(--gold);transition:width .6s ease}
+.ladder{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+.ladder summary{cursor:pointer;font-size:13px;color:var(--mute);padding:8px 0;list-style:none}.ladder summary::-webkit-details-marker{display:none}
+.band{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px dashed var(--line)}
+.band .bn{font-size:20px;font-weight:900;color:var(--mute)}
+.band.done .bn{color:var(--gold)}.band.next{background:var(--goldbg);border-radius:12px;padding:8px}.band.next .bn{color:var(--ink)}
+.band ul{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:13px}
+.band li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px}.band li.on{color:var(--mute)}.band li.on i{color:var(--ok)}
+.band i{font-style:normal;font-weight:900}
+.band .h{display:block;color:var(--mute);font-size:12px}
+@media(prefers-reduced-motion:reduce){.live .bump,.live .meterb span{transition:none}}
 /* log */
 .days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-top:10px}
 .days div{background:var(--gold);border-radius:6px 6px 2px 2px;min-height:3px}.days div.z{background:var(--card2)}
@@ -133,8 +153,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
  .tabs svg{display:block;width:22px;height:22px}
  .view{padding-bottom:120px}
  .hero,.sg{grid-template-columns:minmax(0,1fr)}
- .wg{display:flex;flex-direction:column}.wg>aside,.wg>.center{display:contents}
- #wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wFeed{order:8}
+ .wg{display:flex;flex-direction:column;align-items:stretch}.wg>aside,.wg>.center{display:contents}
+ #wScore{order:0;position:sticky;top:60px;padding:12px 16px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}#wScore .num{font-size:40px}#wScore .meterb{margin-top:8px}.ladder[open]{max-height:45vh;overflow:auto}#wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wFeed{order:8}
  .paper{min-height:380px}
 }
 @media(max-width:600px){.paper{padding-left:18px;background-image:repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px)}
@@ -217,6 +237,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="bar" id="wActs"><button id="wCheck">今の文をチェック</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
     </div>
     <aside class="col margin">
+      <div class="card live" id="wScore"></div>
       <div class="next" id="wNext"><div class="k">次に書く構文</div><div class="pat">Dear 〇〇,</div><div class="tip">1文書いてピリオドを打つと、ここに次の構文が出ます。</div></div>
       <div class="feed" id="wFeed"><p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p></div>
     </aside>
@@ -242,6 +263,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       </div>
     </div>
     <aside class="col">
+      <div class="card live" id="sScore"></div>
       <div class="next"><div class="k">45秒の型</div><div class="tmpl en">
         <span><b>結論</b>I think ~. / In my opinion, ~.</span><span><b>理由</b>The main reason is that ~.</span>
         <span><b>具体例</b>For example, when I ~, I ~.</span><span><b>まとめ</b>That's why I believe ~.</span></div></div>
@@ -479,8 +501,8 @@ function startTimer(){
 function resetWriting(clearText=true){
   clearInterval(timer.id);timer.running=false;timer.left=limit();drawTimer();$('wStart').textContent='開始';
   if(clearText){$('wText').value='';try{localStorage.removeItem('toeflCoach.draft')}catch(e){}}
-  checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
-  $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();
+  aiFlags={};wPrev=0;checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
+  $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();updateWScore();
 }
 function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';return n}
 function doneSentences(t){const out=[],re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m;while((m=re.exec(t)))if(m[0].trim().length>1)out.push(m[0].trim());return out}
@@ -509,7 +531,9 @@ ${news.map((s,i)=>`[${i}] ${s}`).join('\n')}
 Return ONLY JSON, no prose:
 {"checks":[{"i":0,"ok":true,"fix":"corrected sentence (identical to original if ok)","issues":[{"type":"one of: 文法, 冠詞, 時制, 語法, スペル, 句読点, 文の断片, 不自然, 問題文の写し, 具体性不足","note":"日本語で短く1文"}]}],
 "covered":[true or false for each required point, judged on the whole draft],
-"next":{"part":"次に書く部分(日本語, 例: 指示2:理由)","pattern":"English sentence pattern with ~ for blanks","example":"one natural example sentence that fits this task","tip":"日本語のコツ1文"}}
+"next":{"part":"次に書く部分(日本語, 例: 指示2:理由)","pattern":"English sentence pattern with ~ for blanks","example":"one natural example sentence that fits this task","tip":"日本語のコツ1文"},
+"rubric":{"complete":"true if almost all sentences are complete (subject+verb)","clear":"true if the meaning is always clear","developed":"true if points are supported with specific reasons, details or examples","few_errors":"true if errors are few and do not block meaning","tone":"true if tone and register fit the reader and purpose","varied":"true if sentence structures and vocabulary are varied and precise","near_perfect":"true only if there are almost no errors","insight":"true if it adds an original idea beyond what others said"}}
+Judge rubric on the whole draft, strictly, as booleans.
 Rules: flag only real problems a TOEFL rater would notice. A salutation line like "Dear Sarah," is fine. If a line copies the task prompt almost word for word, flag 問題文の写し. Keep fixes minimal and keep the learner's ideas.`;
   try{
     const r=await askJSON(prompt,{modelTier:'quick',effort:'low',cache:false});
@@ -517,7 +541,8 @@ Rules: flag only real problems a TOEFL rater would notice. A salutation line lik
     bump('sentences',news.length);
     (r.checks||[]).forEach(c=>{const o=news[c.i];if(o!==undefined)addFeed(o,c)});
     if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
-    renderCover();if(r.next)renderNext(r.next);
+    if(r.rubric)for(const [k,v] of Object.entries(r.rubric))aiFlags[k]=v===true||v==='true';
+    renderCover();if(r.next)renderNext(r.next);updateWScore();
   }catch(e){$('wMsg').textContent=errText(e)}
   busy=false;if(again){again=false;coach()}
 }
@@ -532,7 +557,7 @@ function addFeed(orig,c){
     d.querySelector('button').addEventListener('click',e=>{
       const ta=$('wText'),v=ta.value,at=v.lastIndexOf(orig);
       if(at<0){e.target.textContent='本文に元の文が見つかりません';return}
-      ta.value=v.slice(0,at)+c.fix+v.slice(at+orig.length);checked.add(c.fix);saveDraft();words();
+      ta.value=v.slice(0,at)+c.fix+v.slice(at+orig.length);checked.add(c.fix);saveDraft();words();updateWScore();
       e.target.textContent='反映しました';e.target.disabled=true;
     });
   }
@@ -612,7 +637,7 @@ $('wReset').addEventListener('click',()=>resetWriting(true));
 $('wCheck').addEventListener('click',()=>coach(true));
 $('wSubmit').addEventListener('click',submitWriting);
 $('wText').addEventListener('input',()=>{
-  words();saveDraft();
+  words();saveDraft();clearTimeout(scoreT);scoreT=setTimeout(updateWScore,250);
   if(!timer.running&&timer.left===limit()&&$('wText').value.trim().length===1)startTimer();
   clearTimeout(debounce);
   if($('wLive').checked)debounce=setTimeout(()=>coach(false),1400);
@@ -625,7 +650,7 @@ function setupDict(){
   if(!dict){$('sMic').hidden=true;$('sMicNote').textContent='ここでは「話す」ボタンが使えません。下の欄にタイプするか、スマホならキーボードのマイクで話して入力してください(「話す」ボタンは PC の Chrome か Claude デスクトップアプリで使えます)。';return}
   $('sMicNote').textContent='「話す」を押すと45秒のカウントが始まります。';
   dict.onPartial(({text})=>{$('sPartial').textContent=text});
-  dict.onFinal(({text})=>{const t=$('sTrans');t.value+=(t.value&&!/\s$/.test(t.value)?' ':'')+text;$('sPartial').textContent=''});
+  dict.onFinal(({text})=>{const t=$('sTrans');t.value+=(t.value&&!/\s$/.test(t.value)?' ':'')+text;$('sPartial').textContent='';updateSScore()});
   dict.onState(({state})=>{listening=state==='listening';$('sMic').classList.toggle('on',listening);$('sMic').textContent=listening?'停止':'話す';if(!listening)clearInterval(sTime.id)});
 }
 function startSTimer(){
@@ -642,7 +667,8 @@ $('sMic').addEventListener('click',()=>{
 });
 $('sListen').addEventListener('click',()=>{if(tts)tts.speak($('sQ').textContent,{language:'en'}).catch(()=>{})});
 $('sPreset').addEventListener('change',()=>{$('sQ').textContent=QUESTIONS[+$('sPreset').value];$('sResult').innerHTML=''});
-$('sClear').addEventListener('click',()=>{$('sTrans').value='';$('sPartial').textContent='';$('sResult').innerHTML=''});
+$('sClear').addEventListener('click',()=>{$('sTrans').value='';$('sPartial').textContent='';$('sResult').innerHTML='';sFlags={};sPrev=0;updateSScore()});
+$('sTrans').addEventListener('input',()=>{clearTimeout(scoreT);scoreT=setTimeout(updateSScore,250)});
 $('sNew').addEventListener('click',async e=>{
   const b=e.currentTarget;b.disabled=true;b.textContent='作成中…';
   try{const r=await askJSON(`Create one new TOEFL iBT speaking interview question about campus life, studies, technology or daily life that a test taker answers in 45 seconds. Return ONLY JSON: {"question":"..."}`,{modelTier:'default',effort:'low',cache:false});
@@ -665,7 +691,7 @@ Return ONLY JSON:
 {"score":number 0-5 (halves allowed),"summary":"日本語で総評2文","structure":"結論・理由・具体例・まとめ が揃っているか日本語で1文",
 "corrections":[{"original":"phrase from the transcript","fix":"corrected","why":"日本語で短く"}],
 "better":"a natural 45-second model answer (about 100 words) that keeps the learner's idea",
-"phrases":[{"en":"useful expression","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
+"phrases":[{"en":"useful expression","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)","near_perfect":true or false (almost no grammar or word errors),"fluent_vocab":true or false (natural, varied vocabulary)}`,{modelTier:'complex',effort:'medium',cache:false});
     const added=await collectPhrases(r.phrases,'Speaking');
     $('sResult').innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><p>${esc(r.summary)}</p><p class="mute">${esc(r.structure)}</p><p><b>${esc(r.focus)}</b></p></div>
     <div class="card"><h3>直すところ</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
@@ -673,6 +699,7 @@ Return ONLY JSON:
     <h3 style="margin-top:14px">使える表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>${phraseHTML(r.phrases)}</div>`;
     if(tts)$('sPlay').addEventListener('click',()=>tts.speak(r.better||'',{language:'en'}).catch(()=>{}));
     const rec={id:'s'+Date.now(),at:stamp(),skill:'speaking',kind:'interview',title:q.slice(0,60),score:+r.score||0,words:ans.split(/\s+/).length,mistakes:(r.mistake_types||[]).slice(0,8),text:ans,focus:r.focus||''};
+    sFlags={near_perfect:r.near_perfect===true,fluent_vocab:r.fluent_vocab===true};updateSScore();
     records[rec.id]=rec;bump('speaking');await store.put('records',rec);saveDay();
   }catch(err){$('sMsg').textContent='採点できませんでした: '+errText(err)}
   b.disabled=false;b.textContent='採点する';
@@ -768,6 +795,89 @@ function renderLog(){
   $('lRows').innerHTML=rs.map(r=>`<tr><td>${esc(r.at)}</td><td>${r.skill==='writing'?'Writing':'Speaking'}</td><td>${esc(r.title)}</td><td class="num">${esc(r.score)}</td></tr>`).join('');
 }
 
+/* ---------- リアルタイム得点とスコアの階段 ---------- */
+let aiFlags={},sFlags={},wPrev=0,sPrev=0,scoreT=0;
+const EMAIL_LADDER=[
+ {b:1,t:'お題に関係のあることを書く',h:'まず書き始める。10語以上',f:c=>c.words>=10},
+ {b:2,t:'完結した文で書く(主語+動詞)',h:'that節・If節だけで終わらせない',f:c=>c.ai.complete},
+ {b:2,t:'指示に1つ以上答える',h:'左の指示チェックが1つ以上 ✓',f:c=>c.cov>=1},
+ {b:3,t:'3つの指示すべてに答える',h:'指示チェックが全部 ✓',f:c=>c.cov>=c.total},
+ {b:3,t:'意味がはっきり伝わる',h:'1文15語以内で短く',f:c=>c.ai.clear},
+ {b:3,t:'挨拶と締めがある',h:'Dear 〇〇, / Best wishes, 名前',f:c=>c.greet&&c.close},
+ {b:4,t:'指示ごとに段落を分ける',h:'空行で区切った本文の段落が3つ以上',f:c=>c.paras>=3},
+ {b:4,t:'理由や具体例で広げる',h:'数字・場所・体験など具体的に',f:c=>c.ai.developed},
+ {b:4,t:'ミスが少ない',h:'添削の直しを反映する',f:c=>c.ai.few_errors},
+ {b:4,t:'80語以上(目安)',h:'',f:c=>c.words>=80,need:c=>80-c.words},
+ {b:5,t:'相手と目的に合ったトーン',h:'丁寧だけどはっきり。前向きな締め',f:c=>c.ai.tone},
+ {b:5,t:'構文と語彙にバリエーション',h:'As a result, / Instead, / It would be ~',f:c=>c.ai.varied},
+ {b:5,t:'ミスがほぼない',h:'冠詞・時制・前置詞を見直す',f:c=>c.ai.near_perfect},
+ {b:5,t:'120語以上(目安)',h:'',f:c=>c.words>=120,need:c=>120-c.words}];
+const DISC_LADDER=[
+ {b:1,t:'議論に関係のあることを書く',h:'10語以上',f:c=>c.words>=10},
+ {b:2,t:'完結した文で書く',h:'主語+動詞をそろえる',f:c=>c.ai.complete},
+ {b:2,t:'自分の立場を述べる',h:'I believe that ~ because ~.',f:c=>!!c.covd[0]},
+ {b:3,t:'理由を書く',h:'The main reason is that ~.',f:c=>!!c.covd[1]},
+ {b:3,t:'意味がはっきり伝わる',h:'短い文で',f:c=>c.ai.clear},
+ {b:4,t:'具体例で支える',h:'For example, ~.',f:c=>c.ai.developed},
+ {b:4,t:'他の学生の意見に触れる',h:'While Kenji argues ~, I think ~.',f:c=>!!c.covd[2]},
+ {b:4,t:'ミスが少ない',h:'添削の直しを反映する',f:c=>c.ai.few_errors},
+ {b:4,t:'100語以上(目安)',h:'',f:c=>c.words>=100,need:c=>100-c.words},
+ {b:5,t:'新しい視点を加える',h:'2人が言っていない理由・例',f:c=>c.ai.insight},
+ {b:5,t:'構文と語彙にバリエーション',h:'',f:c=>c.ai.varied},
+ {b:5,t:'ミスがほぼない',h:'',f:c=>c.ai.near_perfect},
+ {b:5,t:'120語以上(目安)',h:'',f:c=>c.words>=120,need:c=>120-c.words}];
+const SPEAK_LADDER=[
+ {b:1,t:'質問に関係のあることを話す',h:'10語以上',f:c=>c.words>=10},
+ {b:2,t:'最初に自分の意見を言う',h:'I think ~. / I prefer ~.',f:c=>/\b(i think|in my opinion|i prefer|i believe|i would (choose|prefer|like)|i'd (choose|prefer|like)|i want)\b/i.test(c.text)},
+ {b:2,t:'30語以上',h:'',f:c=>c.words>=30,need:c=>30-c.words},
+ {b:3,t:'理由を言う',h:'The main reason is that ~ / because ~',f:c=>/\b(because|reason|since)\b/i.test(c.text)},
+ {b:3,t:'60語以上',h:'',f:c=>c.words>=60,need:c=>60-c.words},
+ {b:4,t:'具体例を言う',h:'For example, when I ~',f:c=>/\b(for example|for instance|when i|last (year|month|week)|once)\b/i.test(c.text)},
+ {b:4,t:'つなぎ言葉を使う',h:'Also, / In addition, / Another reason',f:c=>/\b(also|in addition|moreover|another|first|second|besides)\b/i.test(c.text)},
+ {b:4,t:'最後にまとめる',h:"That's why ~. / So, ~.",f:c=>/\b(that's why|that is why|this is why|so i|in conclusion|overall|to sum up)\b/i.test(c.text)},
+ {b:4,t:'85語以上',h:'',f:c=>c.words>=85,need:c=>85-c.words},
+ {b:5,t:'100語以上(45秒を使い切る)',h:'',f:c=>c.words>=100,need:c=>100-c.words},
+ {b:5,t:'文法ミスがほぼない',h:'採点後に判定',f:c=>c.ai.near_perfect},
+ {b:5,t:'自然で多様な語彙',h:'採点後に判定',f:c=>c.ai.fluent_vocab}];
+function ladderScore(L,c){
+  const res=L.map(it=>({...it,on:!!it.f(c)}));
+  let s=0;for(let b=1;b<=5;b++){if(res.filter(x=>x.b===b).every(x=>x.on))s=b;else break}
+  if(s<5){const nx=res.filter(x=>x.b===s+1);if(nx.length&&nx.filter(x=>x.on).length/nx.length>=0.5)s+=0.5}
+  return{res,s};
+}
+function animNum(el,from,to){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===to){el.textContent=to;return}
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/600);const v=from+(to-from)*k;el.textContent=(Math.round(v*2)/2).toString();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}
+function renderScore(el,L,c,prev,label){
+  const {res,s}=ladderScore(L,c);
+  const target=Math.floor(s)+1,nextItems=res.filter(x=>x.b===Math.min(5,target)&&!x.on);
+  const wasOpen=el.querySelector('details')?.open;
+  const todo=s>=5?'<li>満点ラインです。ミスがないか最後に見直しましょう。</li>':nextItems.map(x=>`<li>・${esc(x.t)}${x.need&&x.need(c)>0?`(あと${x.need(c)}語)`:''}</li>`).join('');
+  el.innerHTML=`<div class="top2"><span class="num">${prev}</span><span class="of">/ 5<br>${esc(label)}</span><span class="bump"></span></div>
+   <div class="meterb"><span style="width:${s/5*100}%"></span></div>
+   <div class="todo"><b>${s>=5?'5点':`${target>5?5:target}点`}に上げるには</b><ul style="list-style:none;margin:4px 0 0;padding:0">${todo}</ul></div>
+   <details class="ladder"${wasOpen?' open':''}><summary>各点数に必要なこと(すべて見る)</summary>${[5,4,3,2,1].map(b=>{const its=res.filter(x=>x.b===b);const done=its.every(x=>x.on)&&s>=b;
+     return `<div class="band ${done?'done':''} ${b===target?'next':''}"><span class="bn">${b}</span><ul>${its.map(x=>`<li class="${x.on?'on':''}"><i>${x.on?'✓':'○'}</i><span>${esc(x.t)}${x.h?`<span class="h">${esc(x.h)}</span>`:''}</span></li>`).join('')}</ul></div>`}).join('')}</details>`;
+  animNum(el.querySelector('.num'),prev,s);
+  if(s>prev){const bp=el.querySelector('.bump');bp.textContent='+'+(s-prev)+' ↑';requestAnimationFrame(()=>bp.classList.add('on'));setTimeout(()=>bp.classList.remove('on'),1800)}
+  return s;
+}
+function updateWScore(){
+  if(!task)return;
+  const t=$('wText').value,lines=t.split('\n').map(x=>x.trim());
+  const blocks=t.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const body=blocks.filter(b=>(b.match(/[A-Za-z']+/g)||[]).length>=8);
+  const ns=doneSentences(t).length;
+  const c={words:(t.match(/[A-Za-z0-9'’-]+/g)||[]).length,text:t,ai:{complete:ns>=2,clear:ns>=3,...aiFlags},cov:covered.filter(Boolean).length,covd:covered,total:task.tasks.length,
+    greet:/^(dear|hi|hello)\b/i.test(lines.find(Boolean)||''),close:/\b(best|regards|sincerely|thanks|thank you|take care|cheers|wishes)\b/i.test(lines.filter(Boolean).slice(-3).join(' ')),paras:body.length};
+  wPrev=renderScore($('wScore'),task.kind==='email'?EMAIL_LADDER:DISC_LADDER,c,wPrev,'いまの見込み');
+}
+function updateSScore(){
+  const t=$('sTrans').value;
+  sPrev=renderScore($('sScore'),SPEAK_LADDER,{words:(t.match(/[A-Za-z']+/g)||[]).length,text:t,ai:sFlags},sPrev,'いまの見込み');
+}
+
 /* ---------- 起動 ---------- */
 fillPresets();fillQ();
 let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
@@ -775,6 +885,8 @@ if(draft&&draft.kind){$('wKind').value=draft.kind;fillPresets()}
 const si=presets().findIndex(p=>draft&&p.title===draft.title);
 setTask(presets()[si<0?0:si]);if(si>=0)$('wPreset').value=si;
 if(draft&&draft.text&&si>=0){$('wText').value=draft.text;words()}
+
+updateSScore();
 renderHome();
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
   records=r;phrases=p;
