@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOEFL 完全対策コーチ</title>
+<meta name="claude:search" content="TOEFL の Writing と Speaking を練習するコーチアプリ。英文を書いている途中に、文ごとの添削と次に書くべき構文が余白に赤ペンと青鉛筆で表示される。Speaking は質問を聞いて声で答え、文字起こしをもとに採点と模範解答が返る。答案用紙と添削の余白をモチーフにした学習ツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで几帳面な家庭教師。褒めるより、すぐ直せる指摘。
+   IDEA: 試験の答案用紙と、その余白に入る先生の赤ペン。
+   PICTURE: 罫線の答案用紙そのもの。右の余白に添削カードが積もり、上に青鉛筆の「次の構文」。
+   COLOUR and TYPE: 白い紙と黒インク、赤ペン #d7261e、青鉛筆 #2251c9。英文は Literata、UI は Zen Kaku Gothic New。
+   LAYOUT: お題 | 答案 | 余白 の3列。900px 未満は お題→答案→余白 の縦積み。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#e8e8e4,#121314);--paper:light-dark(#ffffff,#1c1d1f);--ink:light-dark(#17181a,#ececea);
+--mute:light-dark(#5d5f63,#a3a5a8);--line:light-dark(#d9dadc,#34363a);--rule:light-dark(#dfe6f3,#262c38);
+--red:light-dark(#d7261e,#ff6a5f);--redbg:light-dark(#fdeceb,#3a1f1d);--blue:light-dark(#2251c9,#86a6ff);
+--bluebg:light-dark(#eaf0fd,#1d2539);--ok:light-dark(#1f7a45,#5fd08e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.red{background:var(--red);color:#fff;border-color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 10px;font-size:16px;max-width:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px max(3vw,14px);background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:20px}.brand small{font-weight:500;font-size:13px;color:var(--mute);margin-left:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border-color:transparent}.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.ai{margin-left:auto;font-size:13px;color:var(--mute)}.ai b{color:var(--ink);font-weight:500}
+.view{padding:18px max(3vw,14px) 48px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:18px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
+.col{display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h2{font-size:22px;line-height:1.2;margin:0 0 8px}h3{font-size:15px;margin:4px 0 6px}
+.task{font-family:Literata,Georgia,serif;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.task .ttl{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+.cover{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.cover li{display:flex;gap:8px;align-items:flex-start}
+.cover i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.cover li.on i{border-color:var(--ok);background:var(--ok);color:var(--paper)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;min-width:84px}
+.timer.warn{color:var(--red)}
+.wc{color:var(--mute);font-size:14px;white-space:nowrap}
+.sw{display:flex;gap:6px;align-items:center;font-size:14px;margin-left:auto;cursor:pointer}
+.sw input{width:20px;height:20px}
+.paper{width:100%;min-height:560px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:12px 22px 12px 58px;
+font:17px/34px Literata,Georgia,serif;color:var(--ink);background-color:var(--paper);
+background-image:linear-gradient(90deg,transparent 44px,var(--redbg) 44px,var(--redbg) 46px,transparent 46px),repeating-linear-gradient(var(--paper) 0 33px,var(--rule) 33px 34px);
+background-position:0 12px;background-attachment:local}
+.paper:focus{outline:none;border-color:var(--ink)}
+.next{background:var(--bluebg);border:1px solid transparent;border-left:4px solid var(--blue);border-radius:12px;padding:14px;color:var(--ink)}
+.next .k{color:var(--blue);font-weight:700;font-size:13px}
+.next .pat{font-family:Literata,Georgia,serif;font-size:17px;color:var(--blue);margin:4px 0}
+.next .ex{font-family:Literata,Georgia,serif;font-size:14px;color:var(--mute)}
+.next .tip{font-size:14px;margin-top:6px}
+.feed{display:grid;gap:10px}
+.fc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;animation:in .35s ease}
+.fc .orig{font-family:Literata,Georgia,serif;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--red)}
+.fc .fix{font-family:Literata,Georgia,serif;color:var(--red);font-size:15px;margin:4px 0}
+.fc.ok .orig{text-decoration:none;color:var(--ok)}
+.chip{display:block;margin-top:4px}.chip b{color:var(--red);font-weight:700;margin-right:6px}
+.fc button{min-height:36px;padding:0 10px;font-size:13px;margin-top:8px}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.fc{animation:none}}
+.empty{color:var(--mute);font-size:14px}
+.result{margin-top:18px}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score .n{font-size:52px;font-weight:700;line-height:1.05;color:var(--red)}
+.score .of{color:var(--mute)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:12px}
+.model{font-family:Literata,Georgia,serif;white-space:pre-wrap;line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.bars{display:grid;gap:8px}.bars .r{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bars .t{height:12px;background:var(--rule);border-radius:6px;overflow:hidden}.bars .t span{display:block;height:100%;background:var(--red)}
+.mic{width:88px;height:88px;border-radius:50%;font-size:15px;font-weight:700}
+.mic.on{background:var(--red);color:#fff;border-color:var(--red)}
+.progress{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;flex:1;min-width:120px}.progress span{display:block;height:100%;width:0;background:var(--red);transition:width .3s linear}
+.partial{color:var(--blue);font-family:Literata,Georgia,serif;min-height:1.6em}
+.strans{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.7 Literata,Georgia,serif;background:var(--paper)}
+.qbig{font-family:Literata,Georgia,serif;font-size:clamp(19px,2.4vw,24px);line-height:1.45;margin:6px 0 12px}
+.tmpl{font-size:14px;display:grid;gap:4px}.tmpl b{color:var(--blue)}
+.msg{font-size:14px;color:var(--red);min-height:1.4em}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:1180px){.grid{grid-template-columns:280px minmax(0,1fr)}.margin{grid-column:1/-1}}
+@media(max-width:900px){.grid,.sgrid{grid-template-columns:minmax(0,1fr)}.paper{min-height:420px}}
+@media(max-width:600px){.paper{padding-left:22px;background-image:repeating-linear-gradient(var(--paper) 0 33px,var(--rule) 33px 34px)}.ai{margin-left:0;width:100%}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">TOEFL コーチ<small>Writing と Speaking</small></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="writing" aria-selected="true">Writing</button>
+    <button role="tab" data-tab="speaking" aria-selected="false">Speaking</button>
+    <button role="tab" data-tab="log" aria-selected="false">記録と弱点</button>
+  </nav>
+  <div class="ai" id="aiState">Claude: <b>接続中…</b></div>
+</header>
+
+<main>
+<section class="view" id="v-writing">
+  <div class="grid">
+    <aside class="col">
+      <div class="card col">
+        <div class="row">
+          <select id="wKind" aria-label="問題形式"><option value="email">Write an Email(7分)</option><option value="discussion">Academic Discussion(10分)</option></select>
+        </div>
+        <div class="row">
+          <select id="wPreset" aria-label="お題を選ぶ"></select>
+          <button id="wNew">AIで新しいお題</button>
+        </div>
+      </div>
+      <article class="card task" id="wTask"></article>
+      <div class="card">
+        <h3>指示チェック</h3>
+        <ul class="cover" id="wCover"></ul>
+      </div>
+    </aside>
+
+    <div class="col">
+      <div class="card bar">
+        <span class="timer" id="wTimer">7:00</span>
+        <button id="wStart" class="primary">開始</button>
+        <button id="wReset">リセット</button>
+        <span class="wc" id="wWords">0 words</span>
+        <label class="sw"><input type="checkbox" id="wLive" checked>リアルタイム添削</label>
+      </div>
+      <textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea>
+      <div class="bar">
+        <button id="wCheck">今の文をチェック</button>
+        <button id="wSubmit" class="red">提出して採点</button>
+        <span class="msg" id="wMsg"></span>
+      </div>
+    </div>
+
+    <aside class="col margin">
+      <div class="next" id="wNext">
+        <div class="k">次に書く構文</div>
+        <div class="pat">Dear 〇〇,</div>
+        <div class="tip">1文書いてピリオドを打つと、ここに次の構文が出ます。</div>
+      </div>
+      <div class="feed" id="wFeed"><p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p></div>
+    </aside>
+  </div>
+  <section class="result" id="wResult" hidden></section>
+</section>
+
+<section class="view" id="v-speaking" hidden>
+  <div class="sgrid">
+    <div class="col">
+      <div class="card">
+        <div class="row">
+          <select id="sPreset" aria-label="質問を選ぶ"></select>
+          <button id="sNew">AIで新しい質問</button>
+          <button id="sListen">質問を聞く</button>
+        </div>
+        <p class="qbig" id="sQ"></p>
+        <div class="bar">
+          <button id="sMic" class="mic">話す</button>
+          <div class="progress" aria-hidden="true"><span id="sBar"></span></div>
+          <span class="timer" id="sTimer">0:45</span>
+        </div>
+        <p class="partial" id="sPartial"></p>
+        <p class="empty" id="sMicNote"></p>
+      </div>
+      <div class="card col">
+        <h3>文字起こし(タイプして答えても採点できます)</h3>
+        <textarea id="sTrans" class="strans" spellcheck="false" aria-label="回答の文字起こし"></textarea>
+        <div class="bar"><button id="sGrade" class="red">採点する</button><button id="sClear">クリア</button><span class="msg" id="sMsg"></span></div>
+      </div>
+    </div>
+    <aside class="col">
+      <div class="next">
+        <div class="k">45秒の型</div>
+        <div class="tmpl">
+          <span><b>結論</b> I think ~. / In my opinion, ~.</span>
+          <span><b>理由</b> The main reason is that ~.</span>
+          <span><b>具体例</b> For example, when I ~, I ~.</span>
+          <span><b>まとめ</b> That's why I believe ~.</span>
+        </div>
+      </div>
+      <div id="sResult" class="col"></div>
+    </aside>
+  </div>
+</section>
+
+<section class="view" id="v-log" hidden>
+  <div class="rgrid">
+    <div class="card"><h2 id="lHead">まだ記録がありません</h2><p class="empty" id="lSub">Writing か Speaking で採点すると、ここに記録されます。</p></div>
+    <div class="card"><h3>よくあるミス</h3><div class="bars" id="lBars"><p class="empty">記録が増えると表示されます。</p></div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>これまでの答案</h3>
+    <table class="stack"><thead><tr><th>日時</th><th>種類</th><th>お題</th><th class="num">スコア</th></tr></thead><tbody id="lRows"></tbody></table>
+  </div>
+  <p class="empty" id="lStore"></p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODEL='claude-opus-5-5';
+
+/* ---------- お題 ---------- */
+const EMAILS=[
+ {title:'ハイキングの予定変更',to:'Sarah',text:'You are planning a weekend hiking trip with friends, but you saw a weather forecast predicting heavy rain and thunderstorms. You need to inform your friend, Sarah, who is organizing the trip, and suggest an alternative plan.\n\nWrite an email to Sarah. In your email, do the following:',tasks:['Tell her about the weather forecast.','Explain why you think hiking is not a good idea.','Suggest an alternative indoor activity for the weekend.']},
+ {title:'レストランへの苦情',to:'the Restaurant Manager',text:'You recently visited a restaurant with your family to celebrate a special occasion. The food was good, but the service was very slow and your order was mixed up. You want to contact the restaurant manager to provide feedback about your experience.\n\nWrite an email to the Restaurant Manager. In your email, do the following:',tasks:['Describe your experience with the slow service and incorrect order.','Explain why you felt disappointed during your family celebration.','Suggest ways the restaurant could improve its service in the future.']},
+ {title:'準備ミーティングを欠席',to:'Tom',text:'You and your coworker Tom are giving a presentation next week. You got sick and cannot attend tomorrow\'s preparation meeting.\n\nWrite an email to Tom. In your email, do the following:',tasks:['Explain why you cannot attend the meeting.','Describe how this may affect the presentation preparation.','Suggest another way to prepare together.']}
+];
+const DISCUSS=[
+ {title:'大学でお金の授業を必修に?',text:'Professor Lee:\nMany universities are considering making a personal finance course mandatory for all students. Supporters say it prepares students for real life. Others argue that students should be free to choose their own courses. What do you think? Should universities require a personal finance course? Why?\n\nKenji:\nI think it should be required. Many young people get into debt with credit cards because nobody taught them how to manage money.\n\nMaria:\nI disagree. Students already have many required courses. They can learn about money online for free if they are interested.',tasks:['自分の立場をはっきり述べる','理由と具体例を書く','他の学生の意見に触れて、新しい視点を加える']}
+];
+const QUESTIONS=[
+ 'Some people prefer to study alone, while others prefer to study in a group. Which do you prefer, and why?',
+ 'Do you think students learn better in online classes or in face-to-face classes? Explain your answer.',
+ 'Describe a skill you would like to learn in the future. Why do you want to learn it?',
+ 'Some people think it is better to live in a big city, while others prefer a small town. Which would you choose, and why?'
+];
+
+/* ---------- Claude ---------- */
+const cap=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const P={sample:cap('sample'),tts:cap('tts'),dict:cap('dictation'),db:cap('db'),user:cap('user')};
+let tts=null,dict=null,pauseUntil=0;
+const status=(html)=>{$('aiState').innerHTML='Claude: '+html};
+P.sample.then(s=>status(s?'<b>準備OK</b>(Opus 5.5)':'<b>このビューでは使えません</b>(claude.ai で開いてください)'));
+P.tts.then(t=>{tts=t;if(!t){$('sListen').hidden=true}});
+P.dict.then(d=>{dict=d;setupDict()});
+
+function parseJSON(v){
+  if(v&&typeof v==='object'&&typeof v.text==='string'&&Object.keys(v).length<=3&&!v.checks&&!v.score)v=v.text;
+  if(typeof v!=='string')return v;
+  const a=v.indexOf('{'),b=v.lastIndexOf('}');
+  return JSON.parse(v.slice(a,b+1));
+}
+async function askJSON(prompt,opt){
+  const s=await P.sample;
+  if(!s)throw{code:'unavailable',message:'Claude に接続できません。claude.ai 上でこのページを開いてください。'};
+  if(Date.now()<pauseUntil)throw{code:'rate_limited',message:'少し待ってから再開します。'};
+  const o={model:MODEL,...opt};
+  try{
+    const v=typeof s.json==='function'?await s.json(prompt,o):(await s(prompt,o)).text;
+    return parseJSON(v);
+  }catch(e){
+    if(e&&e.code==='rate_limited'){pauseUntil=Date.now()+30000;status('<b>混雑中</b>。30秒後に再開します');}
+    if(e&&e.code==='not_granted')status('<b>利用が許可されていません</b>');
+    throw e;
+  }
+}
+const errText=e=>(e&&(e.message||e.code))||'うまく取得できませんでした';
+
+/* ---------- 記録の保存 ---------- */
+const LS='toeflCoach.records';
+const store={db:null,uid:null,ready:null,
+  init(){return this.ready||(this.ready=(async()=>{
+    try{const [db,u]=await Promise.all([P.db,P.user]);if(db&&u){this.uid=await u.id();this.db=db;}}catch(e){}
+  })())},
+  col(){return this.db.collection('data/users/'+this.uid)},
+  async list(){
+    await this.init();
+    if(this.db){
+      try{
+        const snap=await Promise.race([this.col().get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
+        return snap.docs.map(d=>d.data());
+      }catch(e){}
+    }
+    try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}
+  },
+  async add(rec){
+    await this.init();
+    if(this.db){try{await this.col().doc(rec.id).set(rec);return}catch(e){}}
+    try{const a=JSON.parse(localStorage.getItem(LS)||'[]');a.push(rec);localStorage.setItem(LS,JSON.stringify(a.slice(-200)))}catch(e){}
+  }
+};
+let records=[];
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function weakList(){
+  const c={};
+  for(const r of records)for(const t of r.mistakes||[])c[t]=(c[t]||0)+1;
+  for(const t of sessionTypes)c[t]=(c[t]||0)+1;
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]);
+}
+const weakText=()=>weakList().slice(0,4).map(([t,n])=>`${t}(${n}回)`).join(', ')||'まだデータなし';
+
+/* ---------- タブ ---------- */
+function showTab(name){
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===name);
+  for(const v of ['writing','speaking','log'])$('v-'+v).hidden=v!==name;
+  if(name==='log')renderLog();
+  if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);
+}
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>showTab(b.dataset.tab));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['writing','speaking','log'].includes(h))showTab(h)});
+
+/* ---------- Writing ---------- */
+let task=null,checked=new Set(),covered=[],sessionTypes=[],busy=false,again=false,debounce=0;
+const timer={left:420,id:0,running:false};
+const kindLabel=k=>k==='email'?'Write an Email':'Academic Discussion';
+function presets(){return $('wKind').value==='email'?EMAILS:DISCUSS}
+function fillPresets(){
+  $('wPreset').innerHTML=presets().map((p,i)=>`<option value="${i}">${esc(p.title)}</option>`).join('');
+}
+function setTask(t){
+  task={kind:$('wKind').value,...t};
+  $('wTask').innerHTML=`<span class="ttl">${esc(t.title)}</span>${esc(t.text)}`+(task.kind==='email'?'\n\n'+t.tasks.map(x=>'• '+esc(x)).join('\n'):'');
+  covered=t.tasks.map(()=>false);
+  renderCover();resetWriting(false);
+}
+function renderCover(){
+  $('wCover').innerHTML=task.tasks.map((x,i)=>`<li class="${covered[i]?'on':''}"><i>${covered[i]?'✓':i+1}</i><span>${esc(x)}</span></li>`).join('');
+}
+function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function limit(){return task.kind==='email'?420:600}
+function drawTimer(){$('wTimer').textContent=(timer.left<0?'+':'')+fmt(Math.abs(timer.left));$('wTimer').classList.toggle('warn',timer.left<=60)}
+function startTimer(){
+  if(timer.running){clearInterval(timer.id);timer.running=false;$('wStart').textContent='再開';return}
+  timer.running=true;$('wStart').textContent='一時停止';$('wText').focus();
+  timer.id=setInterval(()=>{timer.left--;drawTimer();if(timer.left===0)$('wMsg').textContent='時間です。ここまでで提出してみましょう(続けて書くこともできます)。'},1000);
+}
+function resetWriting(clearText=true){
+  clearInterval(timer.id);timer.running=false;timer.left=limit();drawTimer();$('wStart').textContent='開始';
+  if(clearText){$('wText').value='';try{localStorage.removeItem('toeflCoach.draft')}catch(e){}}
+  checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
+  $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();
+}
+function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';return n}
+function doneSentences(t){
+  const out=[],re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m;
+  while((m=re.exec(t)))if(m[0].trim().length>1)out.push(m[0].trim());
+  return out;
+}
+
+async function coach(force){
+  if(!task)return;
+  if(busy){again=true;return}
+  const text=$('wText').value;
+  let news=doneSentences(text).filter(s=>!checked.has(s));
+  if(force&&!news.length){const all=doneSentences(text);news=all.slice(-1);}
+  if(!news.length)return;
+  news=news.slice(-3);
+  busy=true;$('wMsg').textContent='';
+  const prompt=`You are a strict but kind TOEFL Writing coach for a Japanese learner who wants a top score.
+Task type: ${kindLabel(task.kind)}
+Task prompt:
+"""${task.text}"""
+Required points (index from 0):
+${task.tasks.map((t,i)=>i+': '+t).join('\n')}
+This learner's frequent mistakes: ${weakText()}
+
+Whole draft so far:
+"""${text}"""
+
+Newly finished lines to check:
+${news.map((s,i)=>`[${i}] ${s}`).join('\n')}
+
+Return ONLY JSON, no prose:
+{"checks":[{"i":0,"ok":true,"fix":"corrected sentence (identical to original if ok)","issues":[{"type":"one of: 文法, 冠詞, 時制, 語法, スペル, 句読点, 文の断片, 不自然, 問題文の写し, 具体性不足","note":"日本語で短く1文"}]}],
+"covered":[true or false for each required point, judged on the whole draft],
+"next":{"part":"次に書く部分(日本語, 例: 指示2:理由)","pattern":"English sentence pattern with ~ for blanks","example":"one natural example sentence that fits this task","tip":"日本語のコツ1文"}}
+Rules: flag only real problems a TOEFL rater would notice. A salutation line like "Dear Sarah," is fine. If a line copies the task prompt almost word for word, flag 問題文の写し. Keep fixes minimal and keep the learner's ideas.`;
+  try{
+    const r=await askJSON(prompt,{modelTier:'quick',effort:'low',cache:false});
+    for(const s of news)checked.add(s);
+    (r.checks||[]).forEach(c=>{const orig=news[c.i];if(orig!==undefined)addFeed(orig,c)});
+    if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
+    renderCover();
+    if(r.next)renderNext(r.next);
+  }catch(e){$('wMsg').textContent=errText(e)}
+  busy=false;
+  if(again){again=false;coach()}
+}
+function addFeed(orig,c){
+  const box=$('wFeed');box.querySelector('.empty')?.remove();
+  const ok=c.ok||!c.issues||!c.issues.length||c.fix===orig;
+  const d=document.createElement('div');d.className='fc'+(ok?' ok':'');
+  if(ok){d.innerHTML=`<div class="orig">✓ ${esc(orig)}</div>`}
+  else{
+    for(const i of c.issues)sessionTypes.push(i.type);
+    d.innerHTML=`<div class="orig">${esc(orig)}</div><div class="fix">→ ${esc(c.fix)}</div>`+
+      c.issues.map(i=>`<span class="chip"><b>${esc(i.type)}</b>${esc(i.note)}</span>`).join('')+`<button type="button">この直しを反映</button>`;
+    d.querySelector('button').addEventListener('click',e=>{
+      const ta=$('wText'),v=ta.value,at=v.lastIndexOf(orig);
+      if(at<0){e.target.textContent='本文に元の文が見つかりません';return}
+      ta.value=v.slice(0,at)+c.fix+v.slice(at+orig.length);checked.add(c.fix);saveDraft();words();
+      e.target.textContent='反映しました';e.target.disabled=true;
+    });
+  }
+  box.prepend(d);
+}
+function renderNext(n){
+  $('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`;
+}
+function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,text:$('wText').value}))}catch(e){}}
+
+async function submitWriting(){
+  const text=$('wText').value.trim();
+  if(words()<15){$('wMsg').textContent='もう少し書いてから提出しましょう。';return}
+  clearInterval(timer.id);timer.running=false;$('wStart').textContent='再開';
+  const btn=$('wSubmit');btn.disabled=true;btn.textContent='採点中…';$('wMsg').textContent='';
+  const used=limit()-timer.left;
+  const prompt=`You are an experienced TOEFL iBT Writing rater and coach. Score this ${kindLabel(task.kind)} response on the official 0-5 scale and coach a Japanese learner.
+Task prompt:
+"""${task.text}"""
+Required points:
+${task.tasks.map((t,i)=>(i+1)+'. '+t).join('\n')}
+Time used: ${fmt(used)} of ${fmt(limit())}.
+Learner's frequent mistakes so far: ${weakText()}
+Response:
+"""${text}"""
+
+Return ONLY JSON:
+{"score":number 0-5 (halves allowed),"summary":"日本語で総評2-3文","tasks":[{"point":"指示の要約(日本語)","rating":"◎ or ○ or △ or ✕","comment":"日本語1文"}],
+"corrections":[{"original":"exact sentence from the response","fix":"corrected","why":"日本語で短く"}],
+"rewrite":"a high-scoring version that keeps the learner's ideas, natural and complete",
+"phrases":[{"en":"useful expression","ja":"意味と使いどころ"}],
+"mistake_types":["short Japanese labels like 冠詞, 文の断片, 前置詞, 具体性不足"],
+"focus":"次回いちばん意識すること(日本語1文)"}
+Include every sentence that has an error in corrections. Give 3-5 phrases.`;
+  try{
+    const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
+    renderWResult(r);
+    const rec={id:'w'+Date.now(),at:stamp(),skill:'writing',kind:task.kind,title:task.title,score:+r.score||0,words:words(),mistakes:(r.mistake_types||[]).slice(0,8),text,focus:r.focus||''};
+    await store.add(rec);records.push(rec);sessionTypes=[];
+  }catch(e){$('wMsg').textContent='採点できませんでした: '+errText(e)}
+  btn.disabled=false;btn.textContent='提出して採点';
+}
+function renderWResult(r){
+  const el=$('wResult');el.hidden=false;
+  el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="of">/ 5</span><h2 style="margin:0 0 0 8px">${esc(r.focus||'')}</h2></div><p>${esc(r.summary)}</p>
+  <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="rgrid">
+   <div class="card"><h3>直すべき文</h3><div class="feed">${(r.corrections||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span></div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}</div></div>
+   <div class="card"><h3>高得点の書き直し例</h3><div class="model">${esc(r.rewrite)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy">コピー</button></div>
+   <h3 style="margin-top:14px">使える表現</h3>${(r.phrases||[]).map(p=>`<p style="margin:4px 0"><b class="model">${esc(p.en)}</b><br><span class="empty">${esc(p.ja)}</span></p>`).join('')}</div>
+  </div>`;
+  $('wCopy').addEventListener('click',e=>navigator.clipboard.writeText(r.rewrite||'').then(()=>e.target.textContent='コピーしました',()=>e.target.textContent='コピーできませんでした'));
+  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+async function newTask(){
+  const b=$('wNew');b.disabled=true;b.textContent='作成中…';
+  const kind=$('wKind').value;
+  const prompt=kind==='email'
+   ?`Create one new TOEFL iBT (2026 format) "Write an Email" task about everyday campus, work or social life. Avoid these topics: ${EMAILS.map(e=>e.title).join(', ')}.
+Return ONLY JSON: {"title":"日本語の短いタイトル","text":"situation paragraph in English, a blank line, then 'Write an email to NAME. In your email, do the following:'","tasks":["three bullet instructions in English"]}`
+   :`Create one new TOEFL iBT "Writing for an Academic Discussion" task. A professor asks a question and two students (different opinions) reply, each 2-3 sentences.
+Return ONLY JSON: {"title":"日本語の短いタイトル","text":"Professor NAME:\\n...question...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...","tasks":["自分の立場をはっきり述べる","理由と具体例を書く","他の学生の意見に触れて、新しい視点を加える"]}`;
+  try{const t=await askJSON(prompt,{modelTier:'default',effort:'low',cache:false});if(t&&t.text&&Array.isArray(t.tasks))setTask(t)}
+  catch(e){$('wMsg').textContent='お題を作れませんでした: '+errText(e)}
+  b.disabled=false;b.textContent='AIで新しいお題';
+}
+$('wKind').addEventListener('change',()=>{fillPresets();setTask(presets()[0])});
+$('wPreset').addEventListener('change',()=>setTask(presets()[+$('wPreset').value]));
+$('wNew').addEventListener('click',newTask);
+$('wStart').addEventListener('click',startTimer);
+$('wReset').addEventListener('click',()=>resetWriting(true));
+$('wCheck').addEventListener('click',()=>coach(true));
+$('wSubmit').addEventListener('click',submitWriting);
+$('wText').addEventListener('input',()=>{
+  words();saveDraft();
+  if(!timer.running&&timer.left===limit()&&$('wText').value.length===1)startTimer();
+  clearTimeout(debounce);
+  if($('wLive').checked)debounce=setTimeout(()=>coach(false),1400);
+});
+
+/* ---------- Speaking ---------- */
+let sTime={left:45,id:0},listening=false;
+function fillQ(){$('sPreset').innerHTML=QUESTIONS.map((q,i)=>`<option value="${i}">質問 ${i+1}</option>`).join('');$('sQ').textContent=QUESTIONS[0]}
+function setupDict(){
+  if(!dict){$('sMic').hidden=true;$('sMicNote').textContent='このブラウザでは音声入力が使えません。下の欄にタイプして答えても採点できます(音声入力は Chrome か Claude デスクトップアプリで使えます)。';return}
+  $('sMicNote').textContent='「話す」を押すと45秒のカウントが始まります。';
+  dict.onPartial(({text})=>{$('sPartial').textContent=text});
+  dict.onFinal(({text})=>{const t=$('sTrans');t.value+=(t.value&&!/\s$/.test(t.value)?' ':'')+text;$('sPartial').textContent=''});
+  dict.onState(({state})=>{listening=state==='listening';$('sMic').classList.toggle('on',listening);$('sMic').textContent=listening?'停止':'話す';if(!listening)stopSTimer()});
+}
+function stopSTimer(){clearInterval(sTime.id)}
+function startSTimer(){
+  stopSTimer();sTime.left=45;$('sTimer').textContent='0:45';$('sBar').style.width='0';
+  sTime.id=setInterval(()=>{sTime.left--;$('sTimer').textContent=fmt(sTime.left);$('sBar').style.width=((45-sTime.left)/45*100)+'%';
+    if(sTime.left<=0){stopSTimer();if(dict&&listening)dict.stop().catch(()=>{})}},1000);
+}
+$('sMic').addEventListener('click',()=>{
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  if(tts)try{tts.stop()}catch(e){}
+  dict.start().then(()=>{},e=>{$('sMsg').textContent=e&&e.code==='not_granted'?'マイクが許可されていません。タイプで答えてください。':'音声入力を開始できませんでした。'});
+  startSTimer();
+});
+$('sListen').addEventListener('click',()=>{if(tts)tts.speak($('sQ').textContent,{language:'en'}).catch(()=>{})});
+$('sPreset').addEventListener('change',()=>{$('sQ').textContent=QUESTIONS[+$('sPreset').value];$('sResult').innerHTML=''});
+$('sClear').addEventListener('click',()=>{$('sTrans').value='';$('sPartial').textContent='';$('sResult').innerHTML=''});
+$('sNew').addEventListener('click',async e=>{
+  const b=e.currentTarget;b.disabled=true;b.textContent='作成中…';
+  try{const r=await askJSON(`Create one new TOEFL iBT speaking interview question about campus life, studies, technology or daily life that a test taker answers in 45 seconds. Return ONLY JSON: {"question":"..."}`,{modelTier:'default',effort:'low',cache:false});
+    if(r&&r.question){$('sQ').textContent=r.question;$('sResult').innerHTML=''}}
+  catch(err){$('sMsg').textContent=errText(err)}
+  b.disabled=false;b.textContent='AIで新しい質問';
+});
+$('sGrade').addEventListener('click',async e=>{
+  const ans=$('sTrans').value.trim();
+  if(ans.split(/\s+/).length<8){$('sMsg').textContent='もう少し話して(書いて)から採点しましょう。';return}
+  const b=e.currentTarget;b.disabled=true;b.textContent='採点中…';$('sMsg').textContent='';
+  const q=$('sQ').textContent;
+  try{
+    const r=await askJSON(`You are a TOEFL iBT Speaking rater and coach for a Japanese learner. The answer below is a speech-to-text transcript of a 45-second response, so ignore punctuation and capitalization, but judge grammar, vocabulary, organization, development and length.
+Question: "${q}"
+Learner's frequent mistakes: ${weakText()}
+Transcript:
+"""${ans}"""
+Return ONLY JSON:
+{"score":number 0-5 (halves allowed),"summary":"日本語で総評2文","structure":"結論・理由・具体例・まとめ が揃っているか日本語で1文",
+"corrections":[{"original":"phrase from the transcript","fix":"corrected","why":"日本語で短く"}],
+"better":"a natural 45-second model answer (about 100 words) that keeps the learner's idea",
+"phrases":[{"en":"useful expression","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
+    $('sResult').innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="of">/ 5</span></div><p>${esc(r.summary)}</p><p class="empty">${esc(r.structure)}</p><p><b>${esc(r.focus)}</b></p></div>
+    <div class="card"><h3>直すところ</h3><div class="feed">${(r.corrections||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span></div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}</div></div>
+    <div class="card"><h3>模範解答</h3><div class="model">${esc(r.better)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay">模範解答を聞く</button></div>':''}
+    <h3 style="margin-top:14px">使える表現</h3>${(r.phrases||[]).map(p=>`<p style="margin:4px 0"><b class="model">${esc(p.en)}</b><br><span class="empty">${esc(p.ja)}</span></p>`).join('')}</div>`;
+    if(tts)$('sPlay').addEventListener('click',()=>tts.speak(r.better||'',{language:'en'}).catch(()=>{}));
+    const rec={id:'s'+Date.now(),at:stamp(),skill:'speaking',kind:'interview',title:q.slice(0,60),score:+r.score||0,words:ans.split(/\s+/).length,mistakes:(r.mistake_types||[]).slice(0,8),text:ans,focus:r.focus||''};
+    await store.add(rec);records.push(rec);
+  }catch(err){$('sMsg').textContent='採点できませんでした: '+errText(err)}
+  b.disabled=false;b.textContent='採点する';
+});
+
+/* ---------- 記録 ---------- */
+function renderLog(){
+  const rs=[...records].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $('lStore').textContent=store.db?'記録はあなたの claude.ai アカウントに保存されています(本人のみ閲覧可)。':'記録はこのブラウザ内に保存されています。';
+  if(!rs.length)return;
+  const avg=sk=>{const a=rs.filter(r=>r.skill===sk);return a.length?(a.reduce((s,r)=>s+(+r.score||0),0)/a.length).toFixed(1):'–'};
+  $('lHead').textContent=`${rs.length}回 練習しました`;
+  $('lSub').textContent=`平均スコア Writing ${avg('writing')} / Speaking ${avg('speaking')}(5点満点)`+(rs[0].focus?` ・前回の課題: ${rs[0].focus}`:'');
+  const w=weakList().slice(0,8),max=w.length?w[0][1]:1;
+  $('lBars').innerHTML=w.map(([t,n])=>`<div class="r"><span>${esc(t)}</span><span class="t"><span style="width:${n/max*100}%"></span></span><span class="num">${n}回</span></div>`).join('')||'<p class="empty">ミスの記録はまだありません。</p>';
+  $('lRows').innerHTML=rs.map(r=>`<tr><td>${esc(r.at)}</td><td>${r.skill==='writing'?'Writing':'Speaking'}</td><td>${esc(r.title)}</td><td class="num">${esc(r.score)}</td></tr>`).join('');
+}
+
+/* ---------- 起動 ---------- */
+fillPresets();fillQ();
+let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
+if(draft&&draft.kind){$('wKind').value=draft.kind;fillPresets();}
+const start=presets().findIndex(p=>draft&&p.title===draft.title);
+setTask(presets()[start<0?0:start]);if(start>=0)$('wPreset').value=start;
+if(draft&&draft.text&&start>=0){$('wText').value=draft.text;words()}
+store.list().then(r=>{records=r;if(!$('v-log').hidden)renderLog()});
+const h=location.hash.slice(1);if(['speaking','log'].includes(h))showTab(h);
+}
+</script>
+</body>
+</html>
