@@ -2,210 +2,285 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TOEFL 完全対策コーチ</title>
-<meta name="claude:search" content="TOEFL の Writing と Speaking を練習するコーチアプリ。英文を書いている途中に、文ごとの添削と次に書くべき構文が余白に赤ペンと青鉛筆で表示される。Speaking は質問を聞いて声で答え、文字起こしをもとに採点と模範解答が返る。答案用紙と添削の余白をモチーフにした学習ツール。">
+<meta name="claude:search" content="TOEFL の Writing と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 静かで几帳面な家庭教師。褒めるより、すぐ直せる指摘。
-   IDEA: 試験の答案用紙と、その余白に入る先生の赤ペン。
-   PICTURE: 罫線の答案用紙そのもの。右の余白に添削カードが積もり、上に青鉛筆の「次の構文」。
-   COLOUR and TYPE: 白い紙と黒インク、赤ペン #d7261e、青鉛筆 #2251c9。英文は Literata、UI は Zen Kaku Gothic New。
-   LAYOUT: お題 | 答案 | 余白 の3列。900px 未満は お題→答案→余白 の縦積み。 */
-:root{color-scheme:light dark;
---bg:light-dark(#e8e8e4,#121314);--paper:light-dark(#ffffff,#1c1d1f);--ink:light-dark(#17181a,#ececea);
---mute:light-dark(#5d5f63,#a3a5a8);--line:light-dark(#d9dadc,#34363a);--rule:light-dark(#dfe6f3,#262c38);
---red:light-dark(#d7261e,#ff6a5f);--redbg:light-dark(#fdeceb,#3a1f1d);--blue:light-dark(#2251c9,#86a6ff);
---bluebg:light-dark(#eaf0fd,#1d2539);--ok:light-dark(#1f7a45,#5fd08e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 夜の机で毎日続ける、静かで頼れるコーチ。数字で背中を押す。
+   IDEA: 習慣トラッカーと答案用紙。ホームは連続日数とクエスト、練習画面は罫線の答案と余白の添削。
+   PICTURE: ホームは大きなゴールドの連続日数とクエストのリング。Writing は罫線の答案そのもの。
+   COLOUR and TYPE: 黒 #0b0b0c、カード #161618、ゴールド #f2b544、添削はコーラル #ff6b5e、構文ヒントは青 #8fb0ff。Zen Kaku Gothic New と英文用 Literata。
+   LAYOUT: PC は上タブ、900px 未満は下の丸いタブバー。練習画面は PC で3列、スマホで お題→次の構文→答案→添削 の縦積み。 */
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#161618;--card2:#1f1f22;--line:#2b2b30;--ink:#f3f1ec;--mute:#9b988f;--gold:#f2b544;--goldbg:rgba(242,181,68,.12);
+--red:#ff6b5e;--redbg:rgba(255,107,94,.12);--blue:#8fb0ff;--bluebg:rgba(143,176,255,.1);--ok:#5fd08e;--okbg:rgba(95,208,142,.12);--rule:#232328}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 button,select,input,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-weight:500}
-button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
-button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-button.red{background:var(--red);color:#fff;border-color:var(--red)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 10px;font-size:16px;max-width:100%}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px max(3vw,14px);background:var(--paper);border-bottom:1px solid var(--line)}
-.brand{font-weight:700;font-size:20px}.brand small{font-weight:500;font-size:13px;color:var(--mute);margin-left:8px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{border-color:transparent}.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-.ai{margin-left:auto;font-size:13px;color:var(--mute)}.ai b{color:var(--ink);font-weight:500}
-.view{padding:18px max(3vw,14px) 48px;max-width:1500px;margin:0 auto}
-.grid{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:18px;align-items:start}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
-.col{display:grid;gap:12px}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-weight:700}
+button:hover{border-color:var(--mute)}button:disabled{opacity:.45;cursor:default}
+button.gold{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+button.coral{background:var(--red);color:#1d0b09;border-color:var(--red)}
+button.sm{min-height:36px;padding:0 12px;font-size:13px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select,input[type=text]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px;max-width:100%}
+.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:calc(10px + env(safe-area-inset-top)) max(3vw,16px) 10px;background:rgba(11,11,12,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
+.brand i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1a1405 0 3px,var(--gold) 4px 9px,transparent 10px),conic-gradient(var(--gold) 0 70%,#3a3020 0);display:block}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:var(--mute);font-weight:500;padding:0 16px}
+.tabs button[aria-selected=true]{background:var(--card2);color:var(--gold);font-weight:700}
+.tabs svg{display:none}
+.ai{margin-left:auto;font-size:12px;color:var(--mute)}.ai b{color:var(--ink);font-weight:500}
+.view{padding:20px max(3vw,16px) 56px;max-width:1440px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.col{display:grid;gap:14px;align-content:start}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-h2{font-size:22px;line-height:1.2;margin:0 0 8px}h3{font-size:15px;margin:4px 0 6px}
-.task{font-family:Literata,Georgia,serif;font-size:15px;line-height:1.6;white-space:pre-wrap}
-.task .ttl{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:15px;display:block;margin-bottom:6px}
-.cover{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
-.cover li{display:flex;gap:8px;align-items:flex-start}
-.cover i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
-.cover li.on i{border-color:var(--ok);background:var(--ok);color:var(--paper)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;margin:0 0 8px;font-weight:900}h3{font-size:15px;margin:2px 0 8px;font-weight:700}
+.lbl{font-size:13px;color:var(--gold);font-weight:700}
+.mute{color:var(--mute);font-size:14px}
+.en{font-family:Literata,Georgia,serif}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.streak{border-color:var(--gold);display:grid;align-content:space-between;gap:10px;min-height:250px}
+.big{font-size:clamp(84px,12vw,128px);font-weight:900;line-height:.95;color:var(--ink)}.big small{font-size:22px;color:var(--gold);margin-left:6px}
+.quest{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center}
+.ring{width:120px;height:120px;display:block}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qlist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:900}
+.qlist li.on .dot{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.qlist .n{color:var(--mute);font-size:13px;white-space:nowrap}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+.meter{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.meter .t{height:10px;border-radius:5px;background:var(--card2);overflow:hidden}.meter .t span{display:block;height:100%;background:var(--gold);border-radius:5px}
+.meter .v{white-space:nowrap;font-variant-numeric:tabular-nums}
+.link{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;cursor:pointer;width:100%;text-align:left;border-radius:22px;min-height:84px;padding:16px 18px;background:var(--card);font-weight:400}
+.link .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--red);color:var(--red);font-size:18px}
+.link .ic.g{border-color:var(--gold);color:var(--gold)}.link .ic.b{border-color:var(--blue);color:var(--blue)}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
+.rec{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.rec:last-child{border:0}
+/* writing */
+.wg{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:16px;align-items:start}
+.task{font-size:15px;line-height:1.6;white-space:pre-wrap}
+details.card>summary{cursor:pointer;list-style:none;font-weight:700}details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"開く";float:right;color:var(--mute);font-size:13px;font-weight:500}details[open].card>summary::after{content:"閉じる"}
+.cover{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.cover li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px}
+.cover li.on .dot{background:var(--ok);border-color:var(--ok);color:#06180d}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;min-width:84px}
-.timer.warn{color:var(--red)}
+.timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:900;min-width:84px}.timer.warn{color:var(--red)}
 .wc{color:var(--mute);font-size:14px;white-space:nowrap}
-.sw{display:flex;gap:6px;align-items:center;font-size:14px;margin-left:auto;cursor:pointer}
-.sw input{width:20px;height:20px}
-.paper{width:100%;min-height:560px;resize:vertical;border:1px solid var(--line);border-radius:14px;padding:12px 22px 12px 58px;
-font:17px/34px Literata,Georgia,serif;color:var(--ink);background-color:var(--paper);
-background-image:linear-gradient(90deg,transparent 44px,var(--redbg) 44px,var(--redbg) 46px,transparent 46px),repeating-linear-gradient(var(--paper) 0 33px,var(--rule) 33px 34px);
-background-position:0 12px;background-attachment:local}
-.paper:focus{outline:none;border-color:var(--ink)}
-.next{background:var(--bluebg);border:1px solid transparent;border-left:4px solid var(--blue);border-radius:12px;padding:14px;color:var(--ink)}
+.sw{display:flex;gap:8px;align-items:center;font-size:14px;margin-left:auto;cursor:pointer}.sw input{width:20px;height:20px;accent-color:var(--gold)}
+.paper{width:100%;min-height:520px;resize:vertical;border:1px solid var(--line);border-radius:22px;padding:14px 20px 14px 54px;
+font:17px/34px Literata,Georgia,serif;color:var(--ink);background-color:var(--card);
+background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--redbg) 42px,transparent 42px),repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px);background-position:0 14px;background-attachment:local}
+.paper:focus{outline:none;border-color:var(--gold)}
+.next{background:var(--bluebg);border:1px solid rgba(143,176,255,.25);border-radius:22px;padding:16px}
 .next .k{color:var(--blue);font-weight:700;font-size:13px}
-.next .pat{font-family:Literata,Georgia,serif;font-size:17px;color:var(--blue);margin:4px 0}
-.next .ex{font-family:Literata,Georgia,serif;font-size:14px;color:var(--mute)}
-.next .tip{font-size:14px;margin-top:6px}
+.next .pat{font-family:Literata,Georgia,serif;font-size:18px;color:var(--blue);margin:4px 0}
+.next .ex{font-family:Literata,Georgia,serif;font-size:14px;color:var(--mute)}.next .tip{font-size:14px;margin-top:6px}
 .feed{display:grid;gap:10px}
-.fc{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;animation:in .35s ease}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14px;animation:in .35s ease}
 .fc .orig{font-family:Literata,Georgia,serif;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--red)}
 .fc .fix{font-family:Literata,Georgia,serif;color:var(--red);font-size:15px;margin:4px 0}
 .fc.ok .orig{text-decoration:none;color:var(--ok)}
-.chip{display:block;margin-top:4px}.chip b{color:var(--red);font-weight:700;margin-right:6px}
-.fc button{min-height:36px;padding:0 10px;font-size:13px;margin-top:8px}
+.chip{display:block;margin-top:4px}.chip b{color:var(--red);margin-right:6px}
+.fc button{margin-top:8px}
 @keyframes in{from{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.fc{animation:none}}
-.empty{color:var(--mute);font-size:14px}
-.result{margin-top:18px}
-.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.score .n{font-size:52px;font-weight:700;line-height:1.05;color:var(--red)}
-.score .of{color:var(--mute)}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:12px}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.msg{font-size:14px;color:var(--red);min-height:1.4em}
+.result{margin-top:18px;display:grid;gap:14px}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.score .n{font-size:56px;font-weight:900;line-height:1;color:var(--gold)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .model{font-family:Literata,Georgia,serif;white-space:pre-wrap;line-height:1.7}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
 td.num,th.num{text-align:right;white-space:nowrap}
-.bars{display:grid;gap:8px}.bars .r{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
-.bars .t{height:12px;background:var(--rule);border-radius:6px;overflow:hidden}.bars .t span{display:block;height:100%;background:var(--red)}
-.mic{width:88px;height:88px;border-radius:50%;font-size:15px;font-weight:700}
-.mic.on{background:var(--red);color:#fff;border-color:var(--red)}
-.progress{height:8px;background:var(--rule);border-radius:4px;overflow:hidden;flex:1;min-width:120px}.progress span{display:block;height:100%;width:0;background:var(--red);transition:width .3s linear}
-.partial{color:var(--blue);font-family:Literata,Georgia,serif;min-height:1.6em}
-.strans{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.7 Literata,Georgia,serif;background:var(--paper)}
-.qbig{font-family:Literata,Georgia,serif;font-size:clamp(19px,2.4vw,24px);line-height:1.45;margin:6px 0 12px}
-.tmpl{font-size:14px;display:grid;gap:4px}.tmpl b{color:var(--blue)}
-.msg{font-size:14px;color:var(--red);min-height:1.4em}
-.sgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:1180px){.grid{grid-template-columns:280px minmax(0,1fr)}.margin{grid-column:1/-1}}
-@media(max-width:900px){.grid,.sgrid{grid-template-columns:minmax(0,1fr)}.paper{min-height:420px}}
-@media(max-width:600px){.paper{padding-left:22px;background-image:repeating-linear-gradient(var(--paper) 0 33px,var(--rule) 33px 34px)}.ai{margin-left:0;width:100%}
-table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
+/* speaking */
+.sg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.qbig{font-family:Literata,Georgia,serif;font-size:clamp(19px,2.4vw,24px);line-height:1.45;margin:8px 0 14px}
+.mic{width:92px;height:92px;border-radius:50%;font-size:15px;background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.mic.on{background:var(--red);border-color:var(--red)}
+.progress{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;flex:1;min-width:110px}.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .3s linear}
+.partial{color:var(--blue);font-family:Literata,Georgia,serif;min-height:1.6em;margin:8px 0 0}
+.strans{width:100%;min-height:190px;border:1px solid var(--line);border-radius:18px;padding:14px;font:16px/1.7 Literata,Georgia,serif;background:var(--card2)}
+.tmpl{font-size:14px;display:grid;gap:4px}.tmpl b{color:var(--blue);margin-right:6px}
+/* phrases */
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:0;background:none;color:var(--mute);font-weight:500}.seg button[aria-pressed=true]{background:var(--card2);color:var(--gold);font-weight:700}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
+.ph .e{font-family:Literata,Georgia,serif;font-size:22px;line-height:1.3}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid}
+.st.new{color:var(--blue)}.st.learning{color:var(--red)}.st.mastered{color:var(--ok)}
+.flash{border-color:var(--gold);text-align:center;display:grid;gap:12px;justify-items:center;padding:28px 18px}
+.flash .q{font-size:22px;font-weight:700}.flash .a{font-family:Literata,Georgia,serif;font-size:26px;color:var(--gold)}
+.use{display:grid;gap:8px;margin-top:10px}.use[hidden]{display:none}.use input{width:100%}
+/* log */
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin-top:10px}
+.days div{background:var(--gold);border-radius:6px 6px 2px 2px;min-height:3px}.days div.z{background:var(--card2)}
+.dl{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;font-size:11px;color:var(--mute);text-align:center;margin-top:4px}
+.bars{display:grid;gap:8px}.bars .r{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px}
+.bars .t{height:10px;background:var(--card2);border-radius:5px;overflow:hidden}.bars .t span{display:block;height:100%;background:var(--red)}
+@media(max-width:1180px){.wg{grid-template-columns:280px minmax(0,1fr)}.wg>.margin{grid-column:1/-1}}
+@media(max-width:900px){
+ .top{backdrop-filter:none;background:var(--bg)}
+ .tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;justify-content:space-around;padding:6px;background:rgba(28,28,31,.94);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+ .tabs button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 2px;min-height:58px;font-size:11px;border-radius:999px}
+ .tabs svg{display:block;width:22px;height:22px}
+ .view{padding-bottom:120px}
+ .hero,.sg{grid-template-columns:minmax(0,1fr)}
+ .wg{display:flex;flex-direction:column}.wg>aside,.wg>.center{display:contents}
+ #wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wFeed{order:8}
+ .paper{min-height:380px}
+}
+@media(max-width:600px){.paper{padding-left:18px;background-image:repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px)}
+ .quest{grid-template-columns:minmax(0,1fr)}.ring{width:96px;height:96px}.ai{display:none}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="top">
-  <div class="brand">TOEFL コーチ<small>Writing と Speaking</small></div>
+  <div class="brand"><i aria-hidden="true"></i>TOEFL コーチ</div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="writing" aria-selected="true">Writing</button>
-    <button role="tab" data-tab="speaking" aria-selected="false">Speaking</button>
-    <button role="tab" data-tab="log" aria-selected="false">記録と弱点</button>
+    <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+    <button role="tab" data-tab="writing" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Writing</button>
+    <button role="tab" data-tab="speaking" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speaking</button>
+    <button role="tab" data-tab="phrases" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>表現帳</button>
+    <button role="tab" data-tab="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>記録</button>
   </nav>
   <div class="ai" id="aiState">Claude: <b>接続中…</b></div>
 </header>
 
 <main>
-<section class="view" id="v-writing">
-  <div class="grid">
-    <aside class="col">
-      <div class="card col">
-        <div class="row">
-          <select id="wKind" aria-label="問題形式"><option value="email">Write an Email(7分)</option><option value="discussion">Academic Discussion(10分)</option></select>
-        </div>
-        <div class="row">
-          <select id="wPreset" aria-label="お題を選ぶ"></select>
-          <button id="wNew">AIで新しいお題</button>
-        </div>
+<!-- ホーム -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="card streak">
+      <span class="lbl" id="hStreakLbl">今日から始めよう</span>
+      <div class="big" id="hStreak">0<small>日連続</small></div>
+      <span class="mute" id="hStreakSub">最長記録: 0日</span>
+    </div>
+    <div class="card">
+      <h2>今日のクエスト</h2>
+      <div class="quest">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#1f1f22" stroke-width="12"/><circle id="hRing" cx="60" cy="60" r="50" fill="none" stroke="#f2b544" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/><text id="hRingT" x="60" y="68" text-anchor="middle" fill="#f3f1ec" font-size="24" font-weight="900" font-family="Zen Kaku Gothic New,sans-serif">0/3</text></svg>
+        <ul class="qlist" id="hQuest"></ul>
       </div>
-      <article class="card task" id="wTask"></article>
-      <div class="card">
-        <h3>指示チェック</h3>
-        <ul class="cover" id="wCover"></ul>
-      </div>
-    </aside>
+    </div>
+  </div>
+  <div class="hgrid">
+    <button class="link" id="hReview" type="button"><span class="ic">▶</span><span><b>今日の復習</b><span class="pill" id="hReviewPill" style="color:var(--red)">0問</span><br><span class="mute" id="hReviewSub">採点すると、使える表現がここにたまります</span></span><span class="mute">›</span></button>
+    <button class="link" id="hGoWrite" type="button"><span class="ic g">✎</span><span><b id="hWriteT">Writing を練習する</b><br><span class="mute" id="hWriteSub">7分でメールを1本書く</span></span><span class="mute">›</span></button>
+    <button class="link" id="hGoSpeak" type="button"><span class="ic b">●</span><span><b>Speaking を練習する</b><br><span class="mute">45秒で質問に答える</span></span><span class="mute">›</span></button>
+  </div>
+  <div class="hgrid">
+    <div class="card">
+      <h2>今週の目標 <span class="lbl" id="hWeekPct">0% 達成</span></h2>
+      <p class="mute" id="hWeekSub">月曜から日曜まで</p>
+      <div class="meter"><span>練習時間</span><span class="t"><span id="hWkSecBar" style="width:0"></span></span><span class="v" id="hWkSec">0 / 60分</span></div>
+      <div class="meter"><span>添削した文</span><span class="t"><span id="hWkSenBar" style="width:0"></span></span><span class="v" id="hWkSen">0 / 70文</span></div>
+    </div>
+    <div class="card">
+      <h2>前回の課題</h2>
+      <p id="hFocus" class="mute">まだ採点の記録がありません。まずは1本書いてみましょう。</p>
+      <h3 style="margin-top:12px">最近の答案</h3>
+      <div id="hRecent"><p class="empty">記録はまだありません。</p></div>
+    </div>
+  </div>
+</section>
 
-    <div class="col">
-      <div class="card bar">
+<!-- Writing -->
+<section class="view" id="v-writing" hidden>
+  <div class="wg">
+    <aside class="col">
+      <div class="card col" id="wSetup">
+        <select id="wKind" aria-label="問題形式"><option value="email">Write an Email(7分)</option><option value="discussion">Academic Discussion(10分)</option></select>
+        <div class="row"><select id="wPreset" aria-label="お題を選ぶ"></select><button id="wNew" class="sm">AIで新しいお題</button></div>
+      </div>
+      <details class="card" id="wTaskBox" open><summary id="wTaskTtl">お題</summary><div class="task en" id="wTask" style="margin-top:10px"></div></details>
+      <div class="card" id="wCoverBox"><h3>指示チェック</h3><ul class="cover" id="wCover"></ul></div>
+    </aside>
+    <div class="col center">
+      <div class="card bar" id="wBar">
         <span class="timer" id="wTimer">7:00</span>
-        <button id="wStart" class="primary">開始</button>
-        <button id="wReset">リセット</button>
+        <button id="wStart" class="gold">開始</button>
+        <button id="wReset" class="sm">リセット</button>
         <span class="wc" id="wWords">0 words</span>
         <label class="sw"><input type="checkbox" id="wLive" checked>リアルタイム添削</label>
       </div>
       <textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea>
-      <div class="bar">
-        <button id="wCheck">今の文をチェック</button>
-        <button id="wSubmit" class="red">提出して採点</button>
-        <span class="msg" id="wMsg"></span>
-      </div>
+      <div class="bar" id="wActs"><button id="wCheck">今の文をチェック</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
     </div>
-
     <aside class="col margin">
-      <div class="next" id="wNext">
-        <div class="k">次に書く構文</div>
-        <div class="pat">Dear 〇〇,</div>
-        <div class="tip">1文書いてピリオドを打つと、ここに次の構文が出ます。</div>
-      </div>
+      <div class="next" id="wNext"><div class="k">次に書く構文</div><div class="pat">Dear 〇〇,</div><div class="tip">1文書いてピリオドを打つと、ここに次の構文が出ます。</div></div>
       <div class="feed" id="wFeed"><p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p></div>
     </aside>
   </div>
   <section class="result" id="wResult" hidden></section>
 </section>
 
+<!-- Speaking -->
 <section class="view" id="v-speaking" hidden>
-  <div class="sgrid">
+  <div class="sg">
     <div class="col">
       <div class="card">
-        <div class="row">
-          <select id="sPreset" aria-label="質問を選ぶ"></select>
-          <button id="sNew">AIで新しい質問</button>
-          <button id="sListen">質問を聞く</button>
-        </div>
+        <div class="row"><select id="sPreset" aria-label="質問を選ぶ"></select><button id="sNew" class="sm">AIで新しい質問</button><button id="sListen" class="sm">質問を聞く</button></div>
         <p class="qbig" id="sQ"></p>
-        <div class="bar">
-          <button id="sMic" class="mic">話す</button>
-          <div class="progress" aria-hidden="true"><span id="sBar"></span></div>
-          <span class="timer" id="sTimer">0:45</span>
-        </div>
+        <div class="bar"><button id="sMic" class="mic">話す</button><div class="progress" aria-hidden="true"><span id="sBar"></span></div><span class="timer" id="sTimer">0:45</span></div>
         <p class="partial" id="sPartial"></p>
         <p class="empty" id="sMicNote"></p>
       </div>
       <div class="card col">
-        <h3>文字起こし(タイプして答えても採点できます)</h3>
+        <h3>文字起こし(タイプやキーボードの音声入力でも OK)</h3>
         <textarea id="sTrans" class="strans" spellcheck="false" aria-label="回答の文字起こし"></textarea>
-        <div class="bar"><button id="sGrade" class="red">採点する</button><button id="sClear">クリア</button><span class="msg" id="sMsg"></span></div>
+        <div class="bar"><button id="sGrade" class="coral">採点する</button><button id="sClear" class="sm">クリア</button><span class="msg" id="sMsg"></span></div>
       </div>
     </div>
     <aside class="col">
-      <div class="next">
-        <div class="k">45秒の型</div>
-        <div class="tmpl">
-          <span><b>結論</b> I think ~. / In my opinion, ~.</span>
-          <span><b>理由</b> The main reason is that ~.</span>
-          <span><b>具体例</b> For example, when I ~, I ~.</span>
-          <span><b>まとめ</b> That's why I believe ~.</span>
-        </div>
-      </div>
+      <div class="next"><div class="k">45秒の型</div><div class="tmpl en">
+        <span><b>結論</b>I think ~. / In my opinion, ~.</span><span><b>理由</b>The main reason is that ~.</span>
+        <span><b>具体例</b>For example, when I ~, I ~.</span><span><b>まとめ</b>That's why I believe ~.</span></div></div>
       <div id="sResult" class="col"></div>
     </aside>
   </div>
 </section>
 
+<!-- 表現帳 -->
+<section class="view" id="v-phrases" hidden>
+  <div class="hero">
+    <div class="card col" id="pFlash"></div>
+    <div class="card col">
+      <h2>表現を追加</h2>
+      <p class="mute">採点のたびに「使える表現」が自動で追加されます。自分で足すこともできます。</p>
+      <input type="text" id="pEn" placeholder="英語の表現 例: I'm leaning toward ~" aria-label="英語の表現">
+      <input type="text" id="pJa" placeholder="意味 例: 〜の方に気持ちが傾いている" aria-label="意味">
+      <div class="row"><button id="pAdd" class="gold">追加</button><span class="msg" id="pMsg"></span></div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:18px;justify-content:space-between">
+    <div class="seg" id="pSeg">
+      <button aria-pressed="true" data-f="all">すべて</button><button aria-pressed="false" data-f="learning">練習中</button><button aria-pressed="false" data-f="due">今日の復習</button><button aria-pressed="false" data-f="new">New</button><button aria-pressed="false" data-f="mastered">定着</button>
+    </div>
+    <input type="text" id="pSearch" placeholder="表現を検索" aria-label="表現を検索" style="width:min(100%,260px)">
+  </div>
+  <div class="pgrid" id="pList"></div>
+</section>
+
+<!-- 記録 -->
 <section class="view" id="v-log" hidden>
   <div class="rgrid">
-    <div class="card"><h2 id="lHead">まだ記録がありません</h2><p class="empty" id="lSub">Writing か Speaking で採点すると、ここに記録されます。</p></div>
+    <div class="card"><h2 id="lHead">まだ記録がありません</h2><p class="mute" id="lSub">Writing か Speaking で採点すると、ここに記録されます。</p>
+      <h3 style="margin-top:14px">直近14日の練習時間(分)</h3><div class="days" id="lDays"></div><div class="dl" id="lDayL"></div></div>
     <div class="card"><h3>よくあるミス</h3><div class="bars" id="lBars"><p class="empty">記録が増えると表示されます。</p></div></div>
   </div>
-  <div class="card" style="margin-top:14px">
-    <h3>これまでの答案</h3>
-    <table class="stack"><thead><tr><th>日時</th><th>種類</th><th>お題</th><th class="num">スコア</th></tr></thead><tbody id="lRows"></tbody></table>
-  </div>
-  <p class="empty" id="lStore"></p>
+  <div class="card" style="margin-top:14px"><h3>これまでの答案</h3>
+    <table class="stack"><thead><tr><th>日時</th><th>種類</th><th>お題</th><th class="num">スコア</th></tr></thead><tbody id="lRows"></tbody></table></div>
+  <p class="empty" id="lStore" style="margin-top:12px"></p>
 </section>
 </main>
 
@@ -214,12 +289,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODEL='claude-opus-5-5';
+const p2=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))};
+const stamp=()=>{const d=new Date();return `${dkey(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 
 /* ---------- お題 ---------- */
 const EMAILS=[
- {title:'ハイキングの予定変更',to:'Sarah',text:'You are planning a weekend hiking trip with friends, but you saw a weather forecast predicting heavy rain and thunderstorms. You need to inform your friend, Sarah, who is organizing the trip, and suggest an alternative plan.\n\nWrite an email to Sarah. In your email, do the following:',tasks:['Tell her about the weather forecast.','Explain why you think hiking is not a good idea.','Suggest an alternative indoor activity for the weekend.']},
- {title:'レストランへの苦情',to:'the Restaurant Manager',text:'You recently visited a restaurant with your family to celebrate a special occasion. The food was good, but the service was very slow and your order was mixed up. You want to contact the restaurant manager to provide feedback about your experience.\n\nWrite an email to the Restaurant Manager. In your email, do the following:',tasks:['Describe your experience with the slow service and incorrect order.','Explain why you felt disappointed during your family celebration.','Suggest ways the restaurant could improve its service in the future.']},
- {title:'準備ミーティングを欠席',to:'Tom',text:'You and your coworker Tom are giving a presentation next week. You got sick and cannot attend tomorrow\'s preparation meeting.\n\nWrite an email to Tom. In your email, do the following:',tasks:['Explain why you cannot attend the meeting.','Describe how this may affect the presentation preparation.','Suggest another way to prepare together.']}
+ {title:'ハイキングの予定変更',text:'You are planning a weekend hiking trip with friends, but you saw a weather forecast predicting heavy rain and thunderstorms. You need to inform your friend, Sarah, who is organizing the trip, and suggest an alternative plan.\n\nWrite an email to Sarah. In your email, do the following:',tasks:['Tell her about the weather forecast.','Explain why you think hiking is not a good idea.','Suggest an alternative indoor activity for the weekend.']},
+ {title:'レストランへの苦情',text:'You recently visited a restaurant with your family to celebrate a special occasion. The food was good, but the service was very slow and your order was mixed up. You want to contact the restaurant manager to provide feedback about your experience.\n\nWrite an email to the Restaurant Manager. In your email, do the following:',tasks:['Describe your experience with the slow service and incorrect order.','Explain why you felt disappointed during your family celebration.','Suggest ways the restaurant could improve its service in the future.']},
+ {title:'準備ミーティングを欠席',text:'You and your coworker Tom are giving a presentation next week. You got sick and cannot attend tomorrow\'s preparation meeting.\n\nWrite an email to Tom. In your email, do the following:',tasks:['Explain why you cannot attend the meeting.','Describe how this may affect the presentation preparation.','Suggest another way to prepare together.']}
 ];
 const DISCUSS=[
  {title:'大学でお金の授業を必修に?',text:'Professor Lee:\nMany universities are considering making a personal finance course mandatory for all students. Supporters say it prepares students for real life. Others argue that students should be free to choose their own courses. What do you think? Should universities require a personal finance course? Why?\n\nKenji:\nI think it should be required. Many young people get into debt with credit cards because nobody taught them how to manage money.\n\nMaria:\nI disagree. Students already have many required courses. They can learn about money online for free if they are interested.',tasks:['自分の立場をはっきり述べる','理由と具体例を書く','他の学生の意見に触れて、新しい視点を加える']}
@@ -235,99 +314,166 @@ const QUESTIONS=[
 const cap=n=>(window.claude&&typeof window.claude.use==='function')?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const P={sample:cap('sample'),tts:cap('tts'),dict:cap('dictation'),db:cap('db'),user:cap('user')};
 let tts=null,dict=null,pauseUntil=0;
-const status=(html)=>{$('aiState').innerHTML='Claude: '+html};
+const status=h=>{$('aiState').innerHTML='Claude: '+h};
 P.sample.then(s=>status(s?'<b>準備OK</b>(Opus 5.5)':'<b>このビューでは使えません</b>(claude.ai で開いてください)'));
-P.tts.then(t=>{tts=t;if(!t){$('sListen').hidden=true}});
+P.tts.then(t=>{tts=t;if(!t)$('sListen').hidden=true;renderPhrases()});
 P.dict.then(d=>{dict=d;setupDict()});
-
 function parseJSON(v){
-  if(v&&typeof v==='object'&&typeof v.text==='string'&&Object.keys(v).length<=3&&!v.checks&&!v.score)v=v.text;
+  if(v&&typeof v==='object'&&typeof v.text==='string'&&Object.keys(v).length<=3&&!v.checks&&!v.score&&!('ok' in v))v=v.text;
   if(typeof v!=='string')return v;
-  const a=v.indexOf('{'),b=v.lastIndexOf('}');
-  return JSON.parse(v.slice(a,b+1));
+  return JSON.parse(v.slice(v.indexOf('{'),v.lastIndexOf('}')+1));
 }
 async function askJSON(prompt,opt){
   const s=await P.sample;
   if(!s)throw{code:'unavailable',message:'Claude に接続できません。claude.ai 上でこのページを開いてください。'};
-  if(Date.now()<pauseUntil)throw{code:'rate_limited',message:'少し待ってから再開します。'};
+  if(Date.now()<pauseUntil)throw{code:'rate_limited',message:'混雑しています。少し待ってから再開します。'};
   const o={model:MODEL,...opt};
-  try{
-    const v=typeof s.json==='function'?await s.json(prompt,o):(await s(prompt,o)).text;
-    return parseJSON(v);
-  }catch(e){
-    if(e&&e.code==='rate_limited'){pauseUntil=Date.now()+30000;status('<b>混雑中</b>。30秒後に再開します');}
+  try{return parseJSON(typeof s.json==='function'?await s.json(prompt,o):(await s(prompt,o)).text)}
+  catch(e){
+    if(e&&e.code==='rate_limited'){pauseUntil=Date.now()+30000;status('<b>混雑中</b>。30秒後に再開します')}
     if(e&&e.code==='not_granted')status('<b>利用が許可されていません</b>');
     throw e;
   }
 }
 const errText=e=>(e&&(e.message||e.code))||'うまく取得できませんでした';
 
-/* ---------- 記録の保存 ---------- */
-const LS='toeflCoach.records';
+/* ---------- 保存(アカウント → だめならこのブラウザ) ---------- */
 const store={db:null,uid:null,ready:null,
-  init(){return this.ready||(this.ready=(async()=>{
-    try{const [db,u]=await Promise.all([P.db,P.user]);if(db&&u){this.uid=await u.id();this.db=db;}}catch(e){}
-  })())},
-  col(){return this.db.collection('data/users/'+this.uid)},
-  async list(){
+  init(){return this.ready||(this.ready=(async()=>{try{const [db,u]=await Promise.all([P.db,P.user]);if(db&&u){this.uid=await u.id();this.db=db}}catch(e){}})())},
+  col(n){return this.db.collection(n==='records'?'data/users/'+this.uid:'data/users/'+this.uid+'/lists/'+n)},
+  lsGet(n){try{const v=JSON.parse(localStorage.getItem('toeflCoach.'+n)||'{}');return Array.isArray(v)?Object.fromEntries(v.map(r=>[r.id,r])):v}catch(e){return{}}},
+  async list(n){
     await this.init();
-    if(this.db){
-      try{
-        const snap=await Promise.race([this.col().get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
-        return snap.docs.map(d=>d.data());
-      }catch(e){}
-    }
-    try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}
+    if(this.db){try{const snap=await Promise.race([this.col(n).get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);return Object.fromEntries(snap.docs.map(d=>{const v={...d.data()};return [v.id,v]}))}catch(e){}}
+    return this.lsGet(n);
   },
-  async add(rec){
+  async put(n,rec){
     await this.init();
-    if(this.db){try{await this.col().doc(rec.id).set(rec);return}catch(e){}}
-    try{const a=JSON.parse(localStorage.getItem(LS)||'[]');a.push(rec);localStorage.setItem(LS,JSON.stringify(a.slice(-200)))}catch(e){}
+    if(this.db){try{await this.col(n).doc(rec.id).set(rec);return}catch(e){}}
+    try{const m=this.lsGet(n);m[rec.id]=rec;localStorage.setItem('toeflCoach.'+n,JSON.stringify(m))}catch(e){}
+  },
+  async del(n,id){
+    await this.init();
+    if(this.db){try{await this.col(n).doc(id).delete();return}catch(e){}}
+    try{const m=this.lsGet(n);delete m[id];localStorage.setItem('toeflCoach.'+n,JSON.stringify(m))}catch(e){}
   }
 };
-let records=[];
-const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+let records={},phrases={},days={},loaded=false,sessionTypes=[];
+
+/* ---------- 毎日の活動 ---------- */
+const blankDay=k=>({id:k,date:k,sec:0,sentences:0,writing:0,speaking:0,reviews:0});
+function today(){const k=dkey();return days[k]||(days[k]=blankDay(k))}
+let dayDirty=false,saving=false;
+function bump(field,n=1){today()[field]+=n;dayDirty=true;renderHome()}
+async function saveDay(){
+  if(!dayDirty||saving||!loaded)return;
+  saving=true;dayDirty=false;
+  try{await store.put('days',{...today()})}catch(e){dayDirty=true}
+  saving=false;
+}
+setInterval(saveDay,15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDay()});
+let lastAct=0,curTab='home';
+for(const ev of ['keydown','pointerdown','input'])document.addEventListener(ev,()=>{lastAct=Date.now()},true);
+setInterval(()=>{
+  if(document.hidden||!['writing','speaking','phrases'].includes(curTab))return;
+  if(Date.now()-lastAct>60000&&!timer.running&&!listening)return;
+  today().sec++;dayDirty=true;
+  if(today().sec%60===0)renderHome();
+},1000);
+const active=d=>d&&(d.sec>=60||d.writing||d.speaking||d.reviews||d.sentences);
+function streaks(){
+  let k=dkey(),cur=0;
+  if(!active(days[k]))k=addDays(k,-1);
+  while(active(days[k])){cur++;k=addDays(k,-1)}
+  const ks=Object.keys(days).filter(x=>active(days[x])).sort();let best=0,run=0,prev=null;
+  for(const x of ks){run=(prev&&addDays(prev,1)===x)?run+1:1;best=Math.max(best,run);prev=x}
+  return{cur,best:Math.max(best,cur)};
+}
+function weekTotals(){
+  const d=new Date(),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));
+  let sec=0,sen=0;for(let i=0;i<7;i++){const x=days[dkey(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i))];if(x){sec+=x.sec;sen+=x.sentences}}
+  return{min:Math.floor(sec/60),sen,left:7-((d.getDay()+6)%7)};
+}
+
+/* ---------- 弱点 ---------- */
 function weakList(){
   const c={};
-  for(const r of records)for(const t of r.mistakes||[])c[t]=(c[t]||0)+1;
+  for(const r of Object.values(records))for(const t of r.mistakes||[])c[t]=(c[t]||0)+1;
   for(const t of sessionTypes)c[t]=(c[t]||0)+1;
   return Object.entries(c).sort((a,b)=>b[1]-a[1]);
 }
 const weakText=()=>weakList().slice(0,4).map(([t,n])=>`${t}(${n}回)`).join(', ')||'まだデータなし';
 
 /* ---------- タブ ---------- */
+const TABS=['home','writing','speaking','phrases','log'];
 function showTab(name){
+  curTab=name;
   for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.tab===name);
-  for(const v of ['writing','speaking','log'])$('v-'+v).hidden=v!==name;
-  if(name==='log')renderLog();
-  if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);
+  for(const v of TABS)$('v-'+v).hidden=v!==name;
+  if(name==='home')renderHome();if(name==='log')renderLog();if(name==='phrases')renderPhrases();
+  history.replaceState(null,'',name==='home'?location.pathname+location.search:'#'+name);
+  window.scrollTo(0,0);
 }
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>showTab(b.dataset.tab));
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['writing','speaking','log'].includes(h))showTab(h)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))showTab(h)});
+
+/* ---------- ホーム ---------- */
+function quests(){
+  const t=days[dkey()]||blankDay(dkey());
+  const n=Object.keys(phrases).length;
+  return [
+    {t:'Writing を1本採点する',v:t.writing,goal:1,u:'本'},
+    {t:'Speaking を1回採点する',v:t.speaking,goal:1,u:'回'},
+    n>=5?{t:'表現を5個復習する',v:t.reviews,goal:5,u:'個'}:{t:'添削を10文受ける',v:t.sentences,goal:10,u:'文'}
+  ];
+}
+function renderHome(){
+  const s=streaks(),q=quests(),done=q.filter(x=>x.v>=x.goal).length;
+  $('hStreak').innerHTML=`${s.cur}<small>日連続</small>`;
+  $('hStreakLbl').textContent=s.cur===0?'今日から始めよう':active(days[dkey()])?'今日も練習しました':'今日練習すると記録が続きます';
+  $('hStreakSub').textContent=`最長記録: ${s.best}日`+(s.cur<3?' ・ まずは3日連続を目指しましょう':'');
+  $('hQuest').innerHTML=q.map(x=>`<li class="${x.v>=x.goal?'on':''}"><span class="dot">${x.v>=x.goal?'✓':''}</span><span>${esc(x.t)}</span><span class="n">${Math.min(x.v,x.goal)}/${x.goal}${x.u}</span></li>`).join('');
+  $('hRing').setAttribute('stroke-dashoffset',String(314.16*(1-done/3)));$('hRingT').textContent=`${done}/3`;
+  const w=weekTotals(),pct=Math.round((Math.min(w.min/60,1)+Math.min(w.sen/70,1))/2*100);
+  $('hWeekPct').textContent=pct+'% 達成';$('hWeekSub').textContent=`残り${w.left}日`;
+  $('hWkSec').textContent=`${w.min} / 60分`;$('hWkSecBar').style.width=Math.min(100,w.min/60*100)+'%';
+  $('hWkSen').textContent=`${w.sen} / 70文`;$('hWkSenBar').style.width=Math.min(100,w.sen/70*100)+'%';
+  const due=dueList().length;
+  $('hReviewPill').textContent=`${due}問・約${Math.max(1,Math.ceil(due*0.2))}分`;
+  $('hReviewSub').textContent=Object.keys(phrases).length?(due?'覚えた表現を思い出してみましょう':'今日の復習は終わりました'):'採点すると、使える表現がここにたまります';
+  let dr=null;try{dr=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
+  if(dr&&dr.text&&dr.text.trim()){$('hWriteT').textContent='Writing の続きを書く';$('hWriteSub').textContent=`${dr.title}・${(dr.text.match(/[A-Za-z']+/g)||[]).length} words`}
+  else{$('hWriteT').textContent='Writing を練習する';$('hWriteSub').textContent='7分でメールを1本書く'}
+  const rs=Object.values(records).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $('hFocus').textContent=rs[0]&&rs[0].focus?rs[0].focus:'まだ採点の記録がありません。まずは1本書いてみましょう。';
+  $('hFocus').className=rs[0]&&rs[0].focus?'':'mute';
+  $('hRecent').innerHTML=rs.slice(0,3).map(r=>`<div class="rec"><span class="mute">${esc(r.at)} ・ ${r.skill==='writing'?'Writing':'Speaking'}</span><span><b style="color:var(--gold)">${esc(r.score)}</b> / 5 ・ ${esc(r.title)}</span></div>`).join('')||'<p class="empty">記録はまだありません。</p>';
+}
+$('hReview').addEventListener('click',()=>{pFilter='due';syncSeg();showTab('phrases')});
+$('hGoWrite').addEventListener('click',()=>showTab('writing'));
+$('hGoSpeak').addEventListener('click',()=>showTab('speaking'));
 
 /* ---------- Writing ---------- */
-let task=null,checked=new Set(),covered=[],sessionTypes=[],busy=false,again=false,debounce=0;
+let task=null,checked=new Set(),covered=[],busy=false,again=false,debounce=0;
 const timer={left:420,id:0,running:false};
 const kindLabel=k=>k==='email'?'Write an Email':'Academic Discussion';
-function presets(){return $('wKind').value==='email'?EMAILS:DISCUSS}
-function fillPresets(){
-  $('wPreset').innerHTML=presets().map((p,i)=>`<option value="${i}">${esc(p.title)}</option>`).join('');
-}
+const presets=()=>$('wKind').value==='email'?EMAILS:DISCUSS;
+function fillPresets(){$('wPreset').innerHTML=presets().map((p,i)=>`<option value="${i}">${esc(p.title)}</option>`).join('')}
 function setTask(t){
   task={kind:$('wKind').value,...t};
-  $('wTask').innerHTML=`<span class="ttl">${esc(t.title)}</span>${esc(t.text)}`+(task.kind==='email'?'\n\n'+t.tasks.map(x=>'• '+esc(x)).join('\n'):'');
-  covered=t.tasks.map(()=>false);
-  renderCover();resetWriting(false);
+  $('wTaskTtl').textContent='お題: '+t.title;
+  $('wTask').textContent=t.text+(task.kind==='email'?'\n\n'+t.tasks.map(x=>'• '+x).join('\n'):'');
+  $('wTaskBox').open=true;resetWriting(false);
 }
-function renderCover(){
-  $('wCover').innerHTML=task.tasks.map((x,i)=>`<li class="${covered[i]?'on':''}"><i>${covered[i]?'✓':i+1}</i><span>${esc(x)}</span></li>`).join('');
-}
-function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function limit(){return task.kind==='email'?420:600}
+function renderCover(){$('wCover').innerHTML=task.tasks.map((x,i)=>`<li class="${covered[i]?'on':''}"><span class="dot">${covered[i]?'✓':i+1}</span><span>${esc(x)}</span></li>`).join('')}
+const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+p2(s%60)};
+const limit=()=>task.kind==='email'?420:600;
 function drawTimer(){$('wTimer').textContent=(timer.left<0?'+':'')+fmt(Math.abs(timer.left));$('wTimer').classList.toggle('warn',timer.left<=60)}
 function startTimer(){
   if(timer.running){clearInterval(timer.id);timer.running=false;$('wStart').textContent='再開';return}
-  timer.running=true;$('wStart').textContent='一時停止';$('wText').focus();
+  timer.running=true;$('wStart').textContent='一時停止';
+  if(matchMedia('(max-width:900px)').matches)$('wTaskBox').open=false;
   timer.id=setInterval(()=>{timer.left--;drawTimer();if(timer.left===0)$('wMsg').textContent='時間です。ここまでで提出してみましょう(続けて書くこともできます)。'},1000);
 }
 function resetWriting(clearText=true){
@@ -337,21 +483,15 @@ function resetWriting(clearText=true){
   $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();
 }
 function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';return n}
-function doneSentences(t){
-  const out=[],re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m;
-  while((m=re.exec(t)))if(m[0].trim().length>1)out.push(m[0].trim());
-  return out;
-}
-
+function doneSentences(t){const out=[],re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m;while((m=re.exec(t)))if(m[0].trim().length>1)out.push(m[0].trim());return out}
 async function coach(force){
   if(!task)return;
   if(busy){again=true;return}
   const text=$('wText').value;
   let news=doneSentences(text).filter(s=>!checked.has(s));
-  if(force&&!news.length){const all=doneSentences(text);news=all.slice(-1);}
+  if(force&&!news.length)news=doneSentences(text).slice(-1);
   if(!news.length)return;
-  news=news.slice(-3);
-  busy=true;$('wMsg').textContent='';
+  news=news.slice(-3);busy=true;$('wMsg').textContent='';
   const prompt=`You are a strict but kind TOEFL Writing coach for a Japanese learner who wants a top score.
 Task type: ${kindLabel(task.kind)}
 Task prompt:
@@ -374,23 +514,21 @@ Rules: flag only real problems a TOEFL rater would notice. A salutation line lik
   try{
     const r=await askJSON(prompt,{modelTier:'quick',effort:'low',cache:false});
     for(const s of news)checked.add(s);
-    (r.checks||[]).forEach(c=>{const orig=news[c.i];if(orig!==undefined)addFeed(orig,c)});
+    bump('sentences',news.length);
+    (r.checks||[]).forEach(c=>{const o=news[c.i];if(o!==undefined)addFeed(o,c)});
     if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
-    renderCover();
-    if(r.next)renderNext(r.next);
+    renderCover();if(r.next)renderNext(r.next);
   }catch(e){$('wMsg').textContent=errText(e)}
-  busy=false;
-  if(again){again=false;coach()}
+  busy=false;if(again){again=false;coach()}
 }
 function addFeed(orig,c){
   const box=$('wFeed');box.querySelector('.empty')?.remove();
   const ok=c.ok||!c.issues||!c.issues.length||c.fix===orig;
   const d=document.createElement('div');d.className='fc'+(ok?' ok':'');
-  if(ok){d.innerHTML=`<div class="orig">✓ ${esc(orig)}</div>`}
+  if(ok)d.innerHTML=`<div class="orig">✓ ${esc(orig)}</div>`;
   else{
     for(const i of c.issues)sessionTypes.push(i.type);
-    d.innerHTML=`<div class="orig">${esc(orig)}</div><div class="fix">→ ${esc(c.fix)}</div>`+
-      c.issues.map(i=>`<span class="chip"><b>${esc(i.type)}</b>${esc(i.note)}</span>`).join('')+`<button type="button">この直しを反映</button>`;
+    d.innerHTML=`<div class="orig">${esc(orig)}</div><div class="fix">→ ${esc(c.fix)}</div>`+c.issues.map(i=>`<span class="chip"><b>${esc(i.type)}</b>${esc(i.note)}</span>`).join('')+`<button type="button" class="sm">この直しを反映</button>`;
     d.querySelector('button').addEventListener('click',e=>{
       const ta=$('wText'),v=ta.value,at=v.lastIndexOf(orig);
       if(at<0){e.target.textContent='本文に元の文が見つかりません';return}
@@ -400,11 +538,20 @@ function addFeed(orig,c){
   }
   box.prepend(d);
 }
-function renderNext(n){
-  $('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`;
-}
+function renderNext(n){$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`}
 function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,text:$('wText').value}))}catch(e){}}
 
+function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b><br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
+function corrHTML(list){return (list||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span></div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}
+async function collectPhrases(list,source){
+  let n=0;const have=new Set(Object.values(phrases).map(p=>p.en.toLowerCase().trim()));
+  for(const p of list||[]){
+    if(!p||!p.en||have.has(p.en.toLowerCase().trim()))continue;
+    const rec={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),en:String(p.en),ja:String(p.ja||''),source,box:0,due:dkey(),added:stamp()};
+    phrases[rec.id]=rec;have.add(rec.en.toLowerCase());n++;await store.put('phrases',rec);
+  }
+  return n;
+}
 async function submitWriting(){
   const text=$('wText').value.trim();
   if(words()<15){$('wMsg').textContent='もう少し書いてから提出しましょう。';return}
@@ -431,23 +578,19 @@ Return ONLY JSON:
 Include every sentence that has an error in corrections. Give 3-5 phrases.`;
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
-    renderWResult(r);
+    const added=await collectPhrases(r.phrases,'Writing: '+task.title);
+    const el=$('wResult');el.hidden=false;
+    el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
+    <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="rgrid"><div class="card"><h3>直すべき文</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
+    <div class="card"><h3>高得点の書き直し例</h3><div class="model">${esc(r.rewrite)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy" class="sm">コピー</button></div>
+    <h3 style="margin-top:14px">使える表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>${phraseHTML(r.phrases)}</div></div>`;
+    $('wCopy').addEventListener('click',e=>navigator.clipboard.writeText(r.rewrite||'').then(()=>e.target.textContent='コピーしました',()=>e.target.textContent='コピーできませんでした'));
+    el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
     const rec={id:'w'+Date.now(),at:stamp(),skill:'writing',kind:task.kind,title:task.title,score:+r.score||0,words:words(),mistakes:(r.mistake_types||[]).slice(0,8),text,focus:r.focus||''};
-    await store.add(rec);records.push(rec);sessionTypes=[];
+    records[rec.id]=rec;sessionTypes=[];bump('writing');await store.put('records',rec);saveDay();
   }catch(e){$('wMsg').textContent='採点できませんでした: '+errText(e)}
   btn.disabled=false;btn.textContent='提出して採点';
-}
-function renderWResult(r){
-  const el=$('wResult');el.hidden=false;
-  el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="of">/ 5</span><h2 style="margin:0 0 0 8px">${esc(r.focus||'')}</h2></div><p>${esc(r.summary)}</p>
-  <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="rgrid">
-   <div class="card"><h3>直すべき文</h3><div class="feed">${(r.corrections||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span></div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}</div></div>
-   <div class="card"><h3>高得点の書き直し例</h3><div class="model">${esc(r.rewrite)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy">コピー</button></div>
-   <h3 style="margin-top:14px">使える表現</h3>${(r.phrases||[]).map(p=>`<p style="margin:4px 0"><b class="model">${esc(p.en)}</b><br><span class="empty">${esc(p.ja)}</span></p>`).join('')}</div>
-  </div>`;
-  $('wCopy').addEventListener('click',e=>navigator.clipboard.writeText(r.rewrite||'').then(()=>e.target.textContent='コピーしました',()=>e.target.textContent='コピーできませんでした'));
-  el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 async function newTask(){
   const b=$('wNew');b.disabled=true;b.textContent='作成中…';
@@ -455,7 +598,7 @@ async function newTask(){
   const prompt=kind==='email'
    ?`Create one new TOEFL iBT (2026 format) "Write an Email" task about everyday campus, work or social life. Avoid these topics: ${EMAILS.map(e=>e.title).join(', ')}.
 Return ONLY JSON: {"title":"日本語の短いタイトル","text":"situation paragraph in English, a blank line, then 'Write an email to NAME. In your email, do the following:'","tasks":["three bullet instructions in English"]}`
-   :`Create one new TOEFL iBT "Writing for an Academic Discussion" task. A professor asks a question and two students (different opinions) reply, each 2-3 sentences.
+   :`Create one new TOEFL iBT "Writing for an Academic Discussion" task. A professor asks a question and two students with different opinions reply, each 2-3 sentences.
 Return ONLY JSON: {"title":"日本語の短いタイトル","text":"Professor NAME:\\n...question...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...","tasks":["自分の立場をはっきり述べる","理由と具体例を書く","他の学生の意見に触れて、新しい視点を加える"]}`;
   try{const t=await askJSON(prompt,{modelTier:'default',effort:'low',cache:false});if(t&&t.text&&Array.isArray(t.tasks))setTask(t)}
   catch(e){$('wMsg').textContent='お題を作れませんでした: '+errText(e)}
@@ -464,32 +607,31 @@ Return ONLY JSON: {"title":"日本語の短いタイトル","text":"Professor NA
 $('wKind').addEventListener('change',()=>{fillPresets();setTask(presets()[0])});
 $('wPreset').addEventListener('change',()=>setTask(presets()[+$('wPreset').value]));
 $('wNew').addEventListener('click',newTask);
-$('wStart').addEventListener('click',startTimer);
+$('wStart').addEventListener('click',()=>{startTimer();if(timer.running)$('wText').focus()});
 $('wReset').addEventListener('click',()=>resetWriting(true));
 $('wCheck').addEventListener('click',()=>coach(true));
 $('wSubmit').addEventListener('click',submitWriting);
 $('wText').addEventListener('input',()=>{
   words();saveDraft();
-  if(!timer.running&&timer.left===limit()&&$('wText').value.length===1)startTimer();
+  if(!timer.running&&timer.left===limit()&&$('wText').value.trim().length===1)startTimer();
   clearTimeout(debounce);
   if($('wLive').checked)debounce=setTimeout(()=>coach(false),1400);
 });
 
 /* ---------- Speaking ---------- */
-let sTime={left:45,id:0},listening=false;
+const sTime={left:45,id:0};let listening=false;
 function fillQ(){$('sPreset').innerHTML=QUESTIONS.map((q,i)=>`<option value="${i}">質問 ${i+1}</option>`).join('');$('sQ').textContent=QUESTIONS[0]}
 function setupDict(){
-  if(!dict){$('sMic').hidden=true;$('sMicNote').textContent='このブラウザでは音声入力が使えません。下の欄にタイプして答えても採点できます(音声入力は Chrome か Claude デスクトップアプリで使えます)。';return}
+  if(!dict){$('sMic').hidden=true;$('sMicNote').textContent='ここでは「話す」ボタンが使えません。下の欄にタイプするか、スマホならキーボードのマイクで話して入力してください(「話す」ボタンは PC の Chrome か Claude デスクトップアプリで使えます)。';return}
   $('sMicNote').textContent='「話す」を押すと45秒のカウントが始まります。';
   dict.onPartial(({text})=>{$('sPartial').textContent=text});
   dict.onFinal(({text})=>{const t=$('sTrans');t.value+=(t.value&&!/\s$/.test(t.value)?' ':'')+text;$('sPartial').textContent=''});
-  dict.onState(({state})=>{listening=state==='listening';$('sMic').classList.toggle('on',listening);$('sMic').textContent=listening?'停止':'話す';if(!listening)stopSTimer()});
+  dict.onState(({state})=>{listening=state==='listening';$('sMic').classList.toggle('on',listening);$('sMic').textContent=listening?'停止':'話す';if(!listening)clearInterval(sTime.id)});
 }
-function stopSTimer(){clearInterval(sTime.id)}
 function startSTimer(){
-  stopSTimer();sTime.left=45;$('sTimer').textContent='0:45';$('sBar').style.width='0';
+  clearInterval(sTime.id);sTime.left=45;$('sTimer').textContent='0:45';$('sBar').style.width='0';
   sTime.id=setInterval(()=>{sTime.left--;$('sTimer').textContent=fmt(sTime.left);$('sBar').style.width=((45-sTime.left)/45*100)+'%';
-    if(sTime.left<=0){stopSTimer();if(dict&&listening)dict.stop().catch(()=>{})}},1000);
+    if(sTime.left<=0){clearInterval(sTime.id);if(dict&&listening)dict.stop().catch(()=>{})}},1000);
 }
 $('sMic').addEventListener('click',()=>{
   if(!dict)return;
@@ -524,39 +666,122 @@ Return ONLY JSON:
 "corrections":[{"original":"phrase from the transcript","fix":"corrected","why":"日本語で短く"}],
 "better":"a natural 45-second model answer (about 100 words) that keeps the learner's idea",
 "phrases":[{"en":"useful expression","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
-    $('sResult').innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="of">/ 5</span></div><p>${esc(r.summary)}</p><p class="empty">${esc(r.structure)}</p><p><b>${esc(r.focus)}</b></p></div>
-    <div class="card"><h3>直すところ</h3><div class="feed">${(r.corrections||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span></div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}</div></div>
-    <div class="card"><h3>模範解答</h3><div class="model">${esc(r.better)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay">模範解答を聞く</button></div>':''}
-    <h3 style="margin-top:14px">使える表現</h3>${(r.phrases||[]).map(p=>`<p style="margin:4px 0"><b class="model">${esc(p.en)}</b><br><span class="empty">${esc(p.ja)}</span></p>`).join('')}</div>`;
+    const added=await collectPhrases(r.phrases,'Speaking');
+    $('sResult').innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><p>${esc(r.summary)}</p><p class="mute">${esc(r.structure)}</p><p><b>${esc(r.focus)}</b></p></div>
+    <div class="card"><h3>直すところ</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
+    <div class="card"><h3>模範解答</h3><div class="model">${esc(r.better)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay" class="sm">模範解答を聞く</button></div>':''}
+    <h3 style="margin-top:14px">使える表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>${phraseHTML(r.phrases)}</div>`;
     if(tts)$('sPlay').addEventListener('click',()=>tts.speak(r.better||'',{language:'en'}).catch(()=>{}));
     const rec={id:'s'+Date.now(),at:stamp(),skill:'speaking',kind:'interview',title:q.slice(0,60),score:+r.score||0,words:ans.split(/\s+/).length,mistakes:(r.mistake_types||[]).slice(0,8),text:ans,focus:r.focus||''};
-    await store.add(rec);records.push(rec);
+    records[rec.id]=rec;bump('speaking');await store.put('records',rec);saveDay();
   }catch(err){$('sMsg').textContent='採点できませんでした: '+errText(err)}
   b.disabled=false;b.textContent='採点する';
 });
 
+/* ---------- 表現帳 ---------- */
+const GAPS=[0,1,3,7,14,30];
+const pStatus=p=>p.box>=4?'mastered':p.box>=1?'learning':'new';
+const ST={new:'New',learning:'練習中',mastered:'定着'};
+const dueList=()=>Object.values(phrases).filter(p=>p.due<=dkey()).sort((a,b)=>a.due.localeCompare(b.due));
+let pFilter='all',flash={id:null,shown:false};
+function syncSeg(){for(const b of $('pSeg').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.f===pFilter)}
+function renderFlash(){
+  const due=dueList(),el=$('pFlash');
+  if(!due.length){el.className='card col';el.innerHTML=`<span class="lbl">今日の復習</span><h2>${Object.keys(phrases).length?'今日の復習は完了です':'まだ表現がありません'}</h2><p class="mute">${Object.keys(phrases).length?'明日また出題されます。下の一覧から「使ってみる」で練習もできます。':'Writing か Speaking で採点すると、使える表現が自動でここにたまります。'}</p>`;return}
+  let p=phrases[flash.id];if(!p||p.due>dkey()){p=due[0];flash={id:p.id,shown:false}}
+  el.className='card flash';
+  el.innerHTML=`<span class="lbl">今日の復習 ・ 残り${due.length}問</span><div class="q">${esc(p.ja||'(意味なし)')}</div>
+   ${flash.shown?`<div class="a">${esc(p.en)}</div><div class="row" style="justify-content:center">${tts?'<button type="button" class="sm" id="fPlay">聞く</button>':''}<button type="button" id="fNo">まだ</button><button type="button" class="gold" id="fYes">覚えてた</button></div>`
+   :`<p class="mute">英語で言えるか考えてから、答えを見ましょう</p><button type="button" class="gold" id="fShow">答えを見る</button>`}`;
+  if(!flash.shown)$('fShow').addEventListener('click',()=>{flash.shown=true;renderFlash();if(tts)tts.speak(p.en,{language:'en'}).catch(()=>{})});
+  else{
+    if(tts)$('fPlay').addEventListener('click',()=>tts.speak(p.en,{language:'en'}).catch(()=>{}));
+    $('fYes').addEventListener('click',()=>grade(p,true));$('fNo').addEventListener('click',()=>grade(p,false));
+  }
+}
+async function grade(p,ok){
+  const n={...p,box:ok?Math.min(p.box+1,GAPS.length-1):1};
+  n.due=addDays(dkey(),ok?GAPS[n.box]:1);
+  phrases[p.id]=n;flash={id:null,shown:false};bump('reviews');
+  renderPhrases();await store.put('phrases',n);saveDay();
+}
+function renderPhrases(){
+  if($('v-phrases').hidden&&curTab!=='phrases'){return}
+  renderFlash();
+  const q=$('pSearch').value.trim().toLowerCase();
+  let list=Object.values(phrases);
+  if(pFilter==='due')list=dueList();else if(pFilter!=='all')list=list.filter(p=>pStatus(p)===pFilter);
+  if(q)list=list.filter(p=>(p.en+' '+p.ja).toLowerCase().includes(q));
+  list.sort((a,b)=>String(b.added).localeCompare(String(a.added)));
+  $('pList').innerHTML=list.map(p=>{const s=pStatus(p);return `<div class="card ph" data-id="${esc(p.id)}">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="e">${esc(p.en)}</div><span class="st ${s}">${ST[s]}</span></div>
+    <p style="margin:6px 0 2px">${esc(p.ja)}</p><p class="mute" style="margin:0">${esc(p.source||'')} ・ 次の復習 ${esc(p.due)}</p>
+    <div class="row" style="margin-top:10px">${tts?'<button type="button" class="sm" data-a="play">聞く</button>':''}<button type="button" class="sm" data-a="use">使ってみる</button><button type="button" class="sm" data-a="del">削除</button></div>
+    <div class="use" hidden><input type="text" placeholder="この表現を使って英文を1つ書く" aria-label="英文"><div class="row"><button type="button" class="sm gold" data-a="check">AIに確認</button></div><div class="res"></div></div></div>`}).join('')
+    ||`<p class="empty">${Object.keys(phrases).length?'条件に合う表現はありません。':'まだ表現がありません。'}</p>`;
+}
+$('pList').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const card=b.closest('.ph'),p=phrases[card.dataset.id];if(!p)return;
+  const a=b.dataset.a;
+  if(a==='play'&&tts)tts.speak(p.en,{language:'en'}).catch(()=>{});
+  if(a==='use'){const u=card.querySelector('.use');u.hidden=!u.hidden;if(!u.hidden)u.querySelector('input').focus()}
+  if(a==='del'){if(b.dataset.sure){delete phrases[p.id];renderPhrases();renderHome();await store.del('phrases',p.id)}else{b.dataset.sure='1';b.textContent='本当に削除'}}
+  if(a==='check'){
+    const s=card.querySelector('.use input').value.trim(),res=card.querySelector('.res');
+    if(s.split(/\s+/).length<3){res.innerHTML='<p class="msg">英文を1つ書いてください。</p>';return}
+    b.disabled=true;b.textContent='確認中…';
+    try{
+      const r=await askJSON(`A Japanese learner is practicing the English expression "${p.en}" (meaning: ${p.ja}). Check their sentence for meaning, situation fit and naturalness.
+Sentence: """${s}"""
+Return ONLY JSON: {"ok":true or false,"fix":"a corrected natural version (same if fine)","comment":"日本語で1-2文。意味・場面・自然さについて"}`,{modelTier:'quick',effort:'low',cache:false});
+      res.innerHTML=`<div class="fc ${r.ok?'ok':''}"><div class="orig">${r.ok?'✓ ':''}${esc(s)}</div>${r.ok?'':`<div class="fix">→ ${esc(r.fix)}</div>`}<span class="chip">${esc(r.comment)}</span></div>`;
+      if(r.ok){const n={...p,box:Math.min(p.box+1,GAPS.length-1)};n.due=addDays(dkey(),GAPS[n.box]);phrases[p.id]=n;bump('reviews');store.put('phrases',n);saveDay()}
+    }catch(err){res.innerHTML=`<p class="msg">${esc(errText(err))}</p>`}
+    b.disabled=false;b.textContent='AIに確認';
+  }
+});
+$('pSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pFilter=b.dataset.f;syncSeg();renderPhrases()});
+$('pSearch').addEventListener('input',renderPhrases);
+$('pAdd').addEventListener('click',async()=>{
+  const en=$('pEn').value.trim(),ja=$('pJa').value.trim();
+  if(!en){$('pMsg').textContent='英語の表現を入れてください。';return}
+  const n=await collectPhrases([{en,ja}],'自分で追加');
+  $('pMsg').textContent=n?'':'同じ表現がすでにあります。';
+  if(n){$('pEn').value='';$('pJa').value='';renderPhrases();renderHome()}
+});
+
 /* ---------- 記録 ---------- */
 function renderLog(){
-  const rs=[...records].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const rs=Object.values(records).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   $('lStore').textContent=store.db?'記録はあなたの claude.ai アカウントに保存されています(本人のみ閲覧可)。':'記録はこのブラウザ内に保存されています。';
+  const ks=[];for(let i=13;i>=0;i--)ks.push(addDays(dkey(),-i));
+  const mins=ks.map(k=>Math.floor(((days[k]||{}).sec||0)/60)),mx=Math.max(10,...mins);
+  $('lDays').innerHTML=mins.map((m,i)=>`<div class="${m?'':'z'}" style="height:${Math.max(3,m/mx*100)}%" title="${ks[i]}: ${m}分"></div>`).join('');
+  $('lDayL').innerHTML=ks.map((k,i)=>`<span>${i%2?'':Number(k.slice(8))}</span>`).join('');
   if(!rs.length)return;
   const avg=sk=>{const a=rs.filter(r=>r.skill===sk);return a.length?(a.reduce((s,r)=>s+(+r.score||0),0)/a.length).toFixed(1):'–'};
-  $('lHead').textContent=`${rs.length}回 練習しました`;
-  $('lSub').textContent=`平均スコア Writing ${avg('writing')} / Speaking ${avg('speaking')}(5点満点)`+(rs[0].focus?` ・前回の課題: ${rs[0].focus}`:'');
+  $('lHead').textContent=`${rs.length}回 採点しました`;
+  $('lSub').textContent=`平均スコア Writing ${avg('writing')} / Speaking ${avg('speaking')}(5点満点)`;
   const w=weakList().slice(0,8),max=w.length?w[0][1]:1;
-  $('lBars').innerHTML=w.map(([t,n])=>`<div class="r"><span>${esc(t)}</span><span class="t"><span style="width:${n/max*100}%"></span></span><span class="num">${n}回</span></div>`).join('')||'<p class="empty">ミスの記録はまだありません。</p>';
+  $('lBars').innerHTML=w.map(([t,n])=>`<div class="r"><span>${esc(t)}</span><span class="t"><span style="width:${n/max*100}%"></span></span><span>${n}回</span></div>`).join('')||'<p class="empty">ミスの記録はまだありません。</p>';
   $('lRows').innerHTML=rs.map(r=>`<tr><td>${esc(r.at)}</td><td>${r.skill==='writing'?'Writing':'Speaking'}</td><td>${esc(r.title)}</td><td class="num">${esc(r.score)}</td></tr>`).join('');
 }
 
 /* ---------- 起動 ---------- */
 fillPresets();fillQ();
 let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
-if(draft&&draft.kind){$('wKind').value=draft.kind;fillPresets();}
-const start=presets().findIndex(p=>draft&&p.title===draft.title);
-setTask(presets()[start<0?0:start]);if(start>=0)$('wPreset').value=start;
-if(draft&&draft.text&&start>=0){$('wText').value=draft.text;words()}
-store.list().then(r=>{records=r;if(!$('v-log').hidden)renderLog()});
-const h=location.hash.slice(1);if(['speaking','log'].includes(h))showTab(h);
+if(draft&&draft.kind){$('wKind').value=draft.kind;fillPresets()}
+const si=presets().findIndex(p=>draft&&p.title===draft.title);
+setTask(presets()[si<0?0:si]);if(si>=0)$('wPreset').value=si;
+if(draft&&draft.text&&si>=0){$('wText').value=draft.text;words()}
+renderHome();
+Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
+  records=r;phrases=p;
+  for(const [k,v] of Object.entries(days)){const o=d[k]||blankDay(k);for(const f of ['sec','sentences','writing','speaking','reviews'])o[f]=(o[f]||0)+(v[f]||0);d[k]=o;dayDirty=true}
+  days=d;loaded=true;renderHome();renderPhrases();if(curTab==='log')renderLog();saveDay();
+});
+const h=location.hash.slice(1);if(TABS.includes(h)&&h!=='home')showTab(h);
 }
 </script>
 </body>
