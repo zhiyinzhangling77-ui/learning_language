@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TOEFL 完全対策コーチ</title>
-<meta name="claude:search" content="TOEFL の Writing と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
+<meta name="claude:search" content="TOEFL の Writing(Build a Sentence の並べ替え10問・Write an Email・Academic Discussion)と Speaking を毎日練習するコーチアプリ。英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -126,6 +126,28 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .opt{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card2)}
 .opt .lb{font-size:12px;font-weight:700;color:var(--blue)}.opt.hi .lb{color:var(--gold)}
 .opt .en{font-size:17px;margin:2px 0 8px}
+/* Writing の形式タブ・並べ替え */
+.wg[hidden]{display:none!important}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.modes button{display:grid;justify-items:start;gap:0;min-height:56px;padding:8px 16px;border-radius:16px;text-align:left;background:var(--card);font-weight:700}
+.modes button small{font-weight:400;color:var(--mute);font-size:12px}
+.modes button[aria-pressed=true]{border-color:var(--gold);background:var(--goldbg);color:var(--gold)}
+.bwrap{max-width:860px;margin:0 auto}
+.bctx{font-size:19px;margin:14px 0 10px}
+.who{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--mute);font:700 13px "Zen Kaku Gothic New",sans-serif;margin-right:10px;vertical-align:middle}
+.bline{display:flex;gap:0;align-items:flex-start}
+.slots{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+.slot{min-width:64px;min-height:46px;border-radius:12px;border:1.5px dashed var(--line);background:none;font:17px Literata,Georgia,serif;padding:0 12px}
+.slot.on{border-style:solid;border-color:var(--gold);color:var(--ink);background:var(--goldbg)}
+.slot.fx{border:0;background:none;color:var(--mute);padding:0 4px;min-width:0}
+.slot:disabled{opacity:1;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.chipb{font:17px Literata,Georgia,serif;border-radius:12px;min-height:46px;background:var(--card2)}
+.chipb:disabled{opacity:.25}
+.live.mini .todo,.live.mini .ladder,.live.mini .meterb,.live.mini .crit{display:none!important}
+.live .top2{cursor:pointer}
+.live .latest{margin-top:8px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--card2)}
+.live .latest .fix{font-family:Literata,Georgia,serif;color:var(--red)}
 /* live score */
 .live{border-color:var(--gold);padding:16px 18px}
 .live .top2{display:flex;align-items:center;gap:14px}
@@ -225,10 +247,16 @@ td.num,th.num{text-align:right;white-space:nowrap}
 
 <!-- Writing -->
 <section class="view" id="v-writing" hidden>
+  <div class="modes" id="wModes" role="group" aria-label="Writing の問題形式">
+    <button type="button" data-m="build" aria-pressed="false">1. Build a Sentence<small>並べ替え 10問・約7分</small></button>
+    <button type="button" data-m="email" aria-pressed="true">2. Write an Email<small>メール・7分</small></button>
+    <button type="button" data-m="discussion" aria-pressed="false">3. Academic Discussion<small>授業の掲示板・10分</small></button>
+  </div>
+  <section class="bwrap" id="wBuild" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Build a Sentence</h2><span class="timer" id="bTimer">6:50</span></div><p class="mute" style="margin:4px 0 0">語句をタップして、B の返事を正しい順に並べます。置いた語句をタップすると戻せます。余分な語句が1つ混ざることがあります。</p><div class="bq"></div></div></section>
   <div class="wg">
     <aside class="col">
       <div class="card col" id="wSetup">
-        <select id="wKind" aria-label="問題形式"><option value="email">Write an Email(7分)</option><option value="discussion">Academic Discussion(10分)</option></select>
+        <select id="wKind" aria-label="問題形式" hidden><option value="email">Write an Email(7分)</option><option value="discussion">Academic Discussion(10分)</option></select>
         <div class="row"><select id="wPreset" aria-label="お題を選ぶ"></select><button id="wNew" class="sm">AIで新しいお題</button></div>
       </div>
       <details class="card" id="wTaskBox" open><summary id="wTaskTtl">お題</summary><div class="task en" id="wTask" style="margin-top:10px"></div></details>
@@ -334,6 +362,8 @@ const EMAILS=[
  {title:'準備ミーティングを欠席',text:'You and your coworker Tom are giving a presentation next week. You got sick and cannot attend tomorrow\'s preparation meeting.\n\nWrite an email to Tom. In your email, do the following:',tasks:['Explain why you cannot attend the meeting.','Describe how this may affect the presentation preparation.','Suggest another way to prepare together.']}
 ];
 const DISCUSS=[
+ {title:'都心への車の乗り入れ禁止',text:'Professor Smith:\nSome cities have banned private cars from their downtown areas to reduce traffic and pollution. Supporters say this makes city centers healthier and more pleasant. Critics say it hurts local businesses and makes life harder for people who need to drive. Should more cities ban cars from downtown areas? Why or why not?\n\nAna:\nYes. When my city closed its main street to cars, more people started walking there, and new cafes opened. The air is cleaner too.\n\nDavid:\nI don\'t agree. Many older people and delivery workers depend on cars. Banning them completely seems unfair.',tasks:['自分の立場をはっきり述べる','理由と具体例を書く','他の学生の意見に触れて、新しい視点を加える']},
+ {title:'大学入学前のギャップイヤー',text:'Professor Brown:\nIn some countries, it is common for students to take a "gap year" between high school and university to work, travel or volunteer. Do you think taking a gap year is a good idea for most students? Explain your opinion.\n\nYuki:\nI think it is a great idea. Working for a year helped my brother decide what he really wanted to study.\n\nOmar:\nI am not sure. A year away from school can make it hard to get back into studying, and some students lose motivation.',tasks:['自分の立場をはっきり述べる','理由と具体例を書く','他の学生の意見に触れて、新しい視点を加える']},
  {title:'大学でお金の授業を必修に?',text:'Professor Lee:\nMany universities are considering making a personal finance course mandatory for all students. Supporters say it prepares students for real life. Others argue that students should be free to choose their own courses. What do you think? Should universities require a personal finance course? Why?\n\nKenji:\nI think it should be required. Many young people get into debt with credit cards because nobody taught them how to manage money.\n\nMaria:\nI disagree. Students already have many required courses. They can learn about money online for free if they are interested.',tasks:['自分の立場をはっきり述べる','理由と具体例を書く','他の学生の意見に触れて、新しい視点を加える']}
 ];
 const QUESTIONS=[
@@ -481,7 +511,7 @@ function renderHome(){
   const rs=Object.values(records).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   $('hFocus').textContent=rs[0]&&rs[0].focus?rs[0].focus:'まだ採点の記録がありません。まずは1本書いてみましょう。';
   $('hFocus').className=rs[0]&&rs[0].focus?'':'mute';
-  $('hRecent').innerHTML=rs.slice(0,3).map(r=>`<div class="rec"><span class="mute">${esc(r.at)} ・ ${r.skill==='writing'?'Writing':'Speaking'}</span><span><b style="color:var(--gold)">${esc(r.score)}</b> / 5 ・ ${esc(r.title)}</span></div>`).join('')||'<p class="empty">記録はまだありません。</p>';
+  $('hRecent').innerHTML=rs.slice(0,3).map(r=>`<div class="rec"><span class="mute">${esc(r.at)} ・ ${r.skill==='writing'?'Writing':'Speaking'}</span><span><b style="color:var(--gold)">${esc(r.score)}</b> / ${r.max||5} ・ ${esc(r.title)}</span></div>`).join('')||'<p class="empty">記録はまだありません。</p>';
 }
 $('hReview').addEventListener('click',()=>{pFilter='due';syncSeg();showTab('phrases')});
 $('hGoWrite').addEventListener('click',()=>showTab('writing'));
@@ -512,7 +542,7 @@ function startTimer(){
 function resetWriting(clearText=true){
   clearInterval(timer.id);timer.running=false;timer.left=limit();drawTimer();$('wStart').textContent='開始';
   if(clearText){$('wText').value='';try{localStorage.removeItem('toeflCoach.draft')}catch(e){}}
-  wEst={};wPrev=0;checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
+  wEst={};wPrev=0;latestFb='';checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
   $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();updateWScore();
 }
 function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';return n}
@@ -576,6 +606,7 @@ function addFeed(orig,c){
     });
   }
   box.prepend(d);
+  latestFb=ok?`最新の添削: <span style="color:var(--ok)">✓ ${esc(orig.slice(0,60))}</span>`:`最新の添削: <span class="fix">→ ${esc(c.fix)}</span>`;
 }
 function renderNext(n){$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`}
 function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,text:$('wText').value}))}catch(e){}}
@@ -806,12 +837,12 @@ function renderLog(){
   $('lDays').innerHTML=mins.map((m,i)=>`<div class="${m?'':'z'}" style="height:${Math.max(3,m/mx*100)}%" title="${ks[i]}: ${m}分"></div>`).join('');
   $('lDayL').innerHTML=ks.map((k,i)=>`<span>${i%2?'':Number(k.slice(8))}</span>`).join('');
   if(!rs.length)return;
-  const avg=sk=>{const a=rs.filter(r=>r.skill===sk);return a.length?(a.reduce((s,r)=>s+(+r.score||0),0)/a.length).toFixed(1):'–'};
+  const avg=sk=>{const a=rs.filter(r=>r.skill===sk&&!r.max);return a.length?(a.reduce((s,r)=>s+(+r.score||0),0)/a.length).toFixed(1):'–'};
   $('lHead').textContent=`${rs.length}回 採点しました`;
   $('lSub').textContent=`平均スコア Writing ${avg('writing')} / Speaking ${avg('speaking')}(5点満点)`;
   const w=weakList().slice(0,8),max=w.length?w[0][1]:1;
   $('lBars').innerHTML=w.map(([t,n])=>`<div class="r"><span>${esc(t)}</span><span class="t"><span style="width:${n/max*100}%"></span></span><span>${n}回</span></div>`).join('')||'<p class="empty">ミスの記録はまだありません。</p>';
-  $('lRows').innerHTML=rs.map(r=>`<tr><td>${esc(r.at)}</td><td>${r.skill==='writing'?'Writing':'Speaking'}</td><td>${esc(r.title)}</td><td class="num">${esc(r.score)}</td></tr>`).join('');
+  $('lRows').innerHTML=rs.map(r=>`<tr><td>${esc(r.at)}</td><td>${r.skill==='writing'?'Writing':'Speaking'}</td><td>${esc(r.title)}</td><td class="num">${esc(r.score)}${r.max?' / '+r.max:''}</td></tr>`).join('');
 }
 
 /* ---------- ETS公式の採点基準(Scoring Guide の要約和訳) ---------- */
@@ -852,6 +883,7 @@ function animNum(el,from,to){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===to){el.textContent=to;return}
   const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/600);el.textContent=(Math.round((from+(to-from)*k)*2)/2).toString();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
 }
+let latestFb='';
 function renderRubric(el,kind,est,prev,extra){
   const R=RUBRIC[kind],lv=est.levels||{};
   const has=typeof est.overall==='number';
@@ -860,10 +892,11 @@ function renderRubric(el,kind,est,prev,extra){
   const wasOpen=el.querySelector('details')?.open;
   const need=R.crit.filter(c=>c.d[target]&&!c.audio&&!(lv[c.k]>=target)).map(c=>`<li>・<b>${esc(c.ja)}</b>: ${esc(c.d[target])}</li>`);
     const dots=n=>[1,2,3,4,5].map(i=>`<span style="color:${i<=n?'var(--gold)':'var(--line)'}">●</span>`).join('');
-  el.innerHTML=`<div class="top2"><span class="num">${has?prev:'–'}</span><span class="of">/ 5<br>${has?'いまの見込み':'書き始めると判定します'}</span><span class="bump"></span></div>
+  el.innerHTML=`<div class="top2"><span class="num">${has?prev:'–'}</span><span class="of">/ 5<br>${has?'いまの見込み':'書き始めると判定します'}</span><span class="mute" style="margin-left:auto;font-size:12px">${el.classList.contains('mini')?'開く ▾':'たたむ ▴'}</span><span class="bump"></span></div>
    <div class="meterb"><span style="width:${has?s/5*100:0}%"></span></div>
    <div class="crit" style="display:grid;gap:2px;margin-top:10px;font-size:13px">${R.crit.map(c=>`<div class="row" style="justify-content:space-between;gap:6px"><span>${esc(c.ja)}</span><span>${c.audio?'<span class="mute">音声で判定</span>':lv[c.k]?dots(lv[c.k]):'<span class="mute">–</span>'}</span></div>`).join('')}${extra||''}</div>
    <div class="todo">${est.advice?`<p style="margin:0 0 6px;color:var(--blue)"><b style="color:var(--blue)">いまやること:</b> ${esc(est.advice)}</p>`:''}<b>${s===5?'5点を保つには':`次は ${target}点の基準(ETS)`}</b><ul style="list-style:none;margin:4px 0 0;padding:0">${s===5?'<li>ミスがないか最後に見直しましょう。</li>':need.join('')||'<li>文字で判定できる項目は満たしています。</li>'}</ul></div>
+   ${el.id==='wScore'&&latestFb?`<div class="latest">${latestFb}</div>`:''}
    <details class="ladder"${wasOpen?' open':''}><summary>ETS公式の採点基準(5〜0点すべて)</summary>${[5,4,3,2,1].map(b=>`<div class="band ${s!==null&&s>=b?'done':''} ${b===target?'next':''}"><span class="bn">${b}</span><ul><li style="grid-template-columns:1fr"><b>${esc(R.general[b])}</b></li>${R.crit.filter(c=>c.d[b]).map(c=>`<li class="${!c.audio&&lv[c.k]>=b?'on':''}"><i>${c.audio?'・':lv[c.k]>=b?'✓':'○'}</i><span>${esc(c.ja)}: ${esc(c.d[b])}${c.audio?'(音声の項目。文字起こしでは判定できないので録音を聞いて確認)':''}</span></li>`).join('')}</ul></div>`).join('')}
    <div class="band"><span class="bn">0</span><ul><li style="grid-template-columns:1fr">${esc(R.general[0])}</li></ul></div>
    <p class="mute" style="font-size:12px;margin:8px 0 0">出典: <a href="${R.src}" style="color:var(--blue)">ETS ${esc(R.name)} Scoring Guide</a>(英語原文を要約して和訳)。語数の指定は公式基準にありません。見込み点数は Claude がこの基準で判定した練習用の目安です。</p></details>`;
@@ -899,6 +932,101 @@ Return ONLY JSON: {"overall":number 0-5 in halves,"levels":{"content":1-5,"lang"
   }catch(e){}
   sLiveBusy=false;
 }
+
+/* ---------- Build a Sentence(並べ替え) ---------- */
+const BUILD_SET=[
+ {ctx:"Why weren't you at the meeting yesterday?",chunks:["I","didn't","know","that it","had been","moved","to Tuesday."],fixed:[0],distractor:"was",type:'過去完了の受動態',point:'「移動されていた」は had been moved(過去完了の受動態)。'},
+ {ctx:"I need help with the printer again.",chunks:["Do you","know","where","the technician's office","is?"],fixed:[],distractor:"does",type:'間接疑問文',point:'Do you know の後ろは「疑問詞+主語+動詞」の語順(where the office is)。'},
+ {ctx:"How was your trip to Kyoto?",chunks:["It","was","much","more relaxing","than","I","expected."],fixed:[0],distractor:"most",type:'比較',point:'比較級を強めるのは much。much more ~ than I expected。'},
+ {ctx:"Did the professor say anything about the exam?",chunks:["She","asked","us","to review","chapters","three and four."],fixed:[0],distractor:"for",type:'不定詞',point:'ask + 人 + to do(人に〜するよう頼む)。'},
+ {ctx:"Are you coming to the concert tonight?",chunks:["I","would","go","if","I","didn't have","an exam tomorrow."],fixed:[0],distractor:"will",type:'仮定法',point:'現在の事実に反する仮定は would + 動詞の原形 ~ if + 過去形。'},
+ {ctx:"What did your advisor want to talk about?",chunks:["She","wanted","to know","whether","I","had chosen","a major yet."],fixed:[0],distractor:"did",type:'間接疑問文',point:'whether の後ろも「主語+動詞」の語順。過去の話なので had chosen。'},
+ {ctx:"The cafeteria is so crowded today.",chunks:["Do you","want","to get","lunch","somewhere","else?"],fixed:[],distractor:"for",type:'不定詞',point:'want to do。somewhere else は「どこか別の場所」。'},
+ {ctx:"Who is giving the guest lecture on Friday?",chunks:["It's","a scientist","who","used to","work","at NASA."],fixed:[0],distractor:"using",type:'関係代名詞',point:'人を説明する who + used to do(以前は〜していた)。'},
+ {ctx:"Could you help me move this weekend?",chunks:["I'd","be happy","to help","as long as","it's","in the afternoon."],fixed:[0],distractor:"unless",type:'接続詞',point:'as long as(〜する限り)で条件を付ける。'},
+ {ctx:"Have you decided which class to take?",chunks:["I'm","still","trying","to figure out","which one","fits","my schedule."],fixed:[0],distractor:"what",type:'間接疑問文',point:'which one fits my schedule は「疑問詞+動詞」の名詞節。'}
+];
+const BUILD_TIME=410;
+const B={items:BUILD_SET,i:0,slots:[],pool:[],res:[],left:BUILD_TIME,id:0,done:false,checked:false};
+function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r}
+function bLoadItem(){
+  const it=B.items[B.i];B.checked=false;
+  B.slots=it.chunks.map((c,k)=>it.fixed.includes(k)?{fixed:true,t:c}:null);
+  const loose=it.chunks.filter((c,k)=>!it.fixed.includes(k)).concat(it.distractor?[it.distractor]:[]);
+  let p=shuffle(loose.map((t,k)=>({t,id:k})));
+  B.pool=p;renderBuild();
+}
+function bStart(items){
+  B.items=items;B.i=0;B.res=[];B.done=false;B.left=BUILD_TIME;clearInterval(B.id);
+  B.id=setInterval(()=>{if(curTab!=='writing'||wMode!=='build'||B.done)return;B.left--;$('bTimer').textContent=fmt(Math.max(0,B.left));$('bTimer').classList.toggle('warn',B.left<=60);if(B.left<=0)bFinish()},1000);
+  bLoadItem();
+}
+function renderBuild(){
+  const el=$('wBuild');
+  if(B.done)return bRenderEnd();
+  const it=B.items[B.i];
+  const sl=B.slots.map((s,k)=>s?`<button type="button" class="slot ${s.fixed?'fx':'on'}" data-k="${k}" ${s.fixed||B.checked?'disabled':''}>${esc(s.t)}</button>`:`<button type="button" class="slot" data-k="${k}" disabled>&nbsp;</button>`).join('');
+  const chips=B.pool.map((c,k)=>`<button type="button" class="chipb" data-p="${k}" ${c.used||B.checked?'disabled':''}>${esc(c.t)}</button>`).join('');
+  const full=B.slots.every(Boolean);
+  el.querySelector('.bq').innerHTML=`<div class="row" style="justify-content:space-between"><span class="lbl">問題 ${B.i+1} / ${B.items.length}</span><span class="mute">正解 ${B.res.filter(r=>r.ok).length}</span></div>
+   <p class="bctx en"><span class="who">A</span>${esc(it.ctx)}</p>
+   <div class="bline"><span class="who">B</span><div class="slots">${sl}</div></div>
+   <div class="chips">${chips}</div>
+   <div class="row" style="margin-top:12px">${B.checked?`<button type="button" class="gold" id="bNext">${B.i+1<B.items.length?'次へ':'結果を見る'}</button>`:`<button type="button" id="bClear" class="sm">やり直す</button><button type="button" class="gold" id="bCheck" ${full?'':'disabled'}>答え合わせ</button>`}</div>
+   <div id="bFb"></div>`;
+  if(B.checked){const r=B.res[B.res.length-1];$('bFb').innerHTML=`<div class="fc ${r.ok?'ok':''}" style="margin-top:12px">${r.ok?'<div class="orig">✓ 正解</div>':`<div class="orig">${esc(r.mine)}</div><div class="fix">→ ${esc(it.chunks.join(' '))}</div>`}<span class="chip"><b>${esc(it.type)}</b>${esc(it.point)}</span></div>`}
+}
+$('wBuild').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.p!==undefined){const c=B.pool[+b.dataset.p];const k=B.slots.findIndex(s=>!s);if(k<0)return;B.slots[k]={t:c.t,p:+b.dataset.p};c.used=true;renderBuild()}
+  else if(b.dataset.k!==undefined){const s=B.slots[+b.dataset.k];if(!s||s.fixed)return;B.pool[s.p].used=false;B.slots[+b.dataset.k]=null;renderBuild()}
+  else if(b.id==='bClear'){bLoadItem()}
+  else if(b.id==='bCheck'){
+    const it=B.items[B.i],mine=B.slots.map(s=>s.t).join(' '),ok=B.slots.every((s,k)=>s.t===it.chunks[k]);
+    B.res.push({ok,mine,type:it.type});B.checked=true;if(ok)bump('sentences');renderBuild();
+  }
+  else if(b.id==='bNext'){if(B.i+1<B.items.length){B.i++;bLoadItem()}else bFinish()}
+  else if(b.id==='bAgain'){bStart(B.items)}
+  else if(b.id==='bNew'){bGenerate(b)}
+});
+async function bFinish(){
+  if(B.done)return;B.done=true;clearInterval(B.id);
+  const n=B.res.filter(r=>r.ok).length;
+  const rec={id:'b'+Date.now(),at:stamp(),skill:'writing',kind:'build',title:'Build a Sentence',score:n,max:B.items.length,mistakes:B.res.filter(r=>!r.ok).map(r=>r.type).slice(0,8),text:'',focus:B.res.some(r=>!r.ok)?`並べ替え: ${[...new Set(B.res.filter(r=>!r.ok).map(r=>r.type))].join('・')}を復習`:''};
+  records[rec.id]=rec;bump('writing');renderBuild();await store.put('records',rec);saveDay();
+}
+function bRenderEnd(){
+  const n=B.res.filter(r=>r.ok).length,miss=B.items.map((it,k)=>({it,r:B.res[k]})).filter(x=>!x.r||!x.r.ok);
+  $('wBuild').querySelector('.bq').innerHTML=`<div class="score"><span class="n">${n}</span><span class="mute">/ ${B.items.length} 問正解 ・ 残り時間 ${fmt(Math.max(0,B.left))}</span></div>
+   <p class="mute">Build a Sentence は1問ごとに、全部の位置が合って正解です(部分点なしと言われています)。</p>
+   ${miss.length?`<h3>間違えた・解けなかった問題</h3><div class="feed">${miss.map(x=>`<div class="fc"><div class="orig en" style="text-decoration:none">A: ${esc(x.it.ctx)}</div><div class="fix">B: ${esc(x.it.chunks.join(' '))}</div><span class="chip"><b>${esc(x.it.type)}</b>${esc(x.it.point)}</span></div>`).join('')}</div>`:'<p>全問正解です。</p>'}
+   <div class="row" style="margin-top:12px"><button type="button" id="bAgain">同じ10問をもう一度</button><button type="button" class="gold" id="bNew">AIで新しい10問</button></div><p class="msg" id="bMsg"></p>`;
+}
+async function bGenerate(btn){
+  btn.disabled=true;btn.textContent='作成中…';
+  try{
+    const r=await askJSON(`Create 10 TOEFL iBT (2026) "Build a Sentence" items. In each item, person A says one line in an everyday campus or social situation, and person B's reply must be built by putting word chunks in order.
+Learner's weak grammar: ${weakText()}. Include some of those points.
+Rules: B's reply is 5-9 chunks (a chunk is 1-3 words; the last chunk includes the final punctuation). Exactly ONE order of the chunks must be grammatical and natural. Mix statements and questions. Use varied grammar: indirect questions, conditionals, passive, perfect tenses, relative clauses, comparatives, infinitives and gerunds, conjunctions. "fixed" lists 0-2 chunk indexes shown to the learner in place (often the first). "distractor" is one extra wrong chunk that does not fit (or null).
+Return ONLY JSON: {"items":[{"ctx":"A's line","chunks":["..."],"fixed":[0],"distractor":"...","type":"文法項目の日本語ラベル(短く)","point":"正しい語順になる理由を日本語1文で"}]}`,{modelTier:'default',effort:'medium',cache:false});
+    const items=(r.items||[]).filter(x=>Array.isArray(x.chunks)&&x.chunks.length>=3&&x.ctx).map(x=>({ctx:String(x.ctx),chunks:x.chunks.map(String),fixed:(x.fixed||[]).filter(k=>Number.isInteger(k)&&k>=0&&k<x.chunks.length),distractor:x.distractor?String(x.distractor):null,type:String(x.type||'語順'),point:String(x.point||'')}));
+    if(items.length<5)throw{message:'問題をうまく作れませんでした。もう一度お試しください。'};
+    bStart(items);
+  }catch(e){const m=$('bMsg');if(m)m.textContent=errText(e);btn.disabled=false;btn.textContent='AIで新しい10問'}
+}
+
+/* ---------- Writing の形式切り替え ---------- */
+let wMode='email';
+function setWMode(m){
+  wMode=m;
+  for(const b of $('wModes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===m);
+  const build=m==='build';
+  $('wBuild').hidden=!build;document.querySelector('#v-writing .wg').hidden=build;if(build)$('wResult').hidden=true;
+  try{localStorage.setItem('toeflCoach.wMode',m)}catch(e){}
+  if(build){if(!B.items.length||(!B.res.length&&!B.slots.length))bStart(BUILD_SET);else renderBuild();return}
+  if($('wKind').value!==m){$('wKind').value=m;fillPresets();setTask(presets()[0])}
+}
+$('wModes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWMode(b.dataset.m)});
 
 /* ---------- 日本語で書く → 英語に ---------- */
 const caret={};
@@ -941,6 +1069,8 @@ Keep the learner's meaning. 1-3 sentences each. 2-4 words.`,{modelTier:'default'
 }
 setupJa($('wJa'));setupJa($('sJa'));
 
+for(const id of ['wScore','sScore']){const el=$(id);try{if(localStorage.getItem('toeflCoach.mini.'+id)==='1')el.classList.add('mini')}catch(e){}
+  el.addEventListener('click',e=>{if(!e.target.closest('.top2'))return;el.classList.toggle('mini');try{localStorage.setItem('toeflCoach.mini.'+id,el.classList.contains('mini')?'1':'0')}catch(e){};id==='wScore'?updateWScore():updateSScore()})}
 /* ---------- 起動 ---------- */
 fillPresets();fillQ();
 let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
@@ -950,6 +1080,7 @@ setTask(presets()[si<0?0:si]);if(si>=0)$('wPreset').value=si;
 if(draft&&draft.text&&si>=0){$('wText').value=draft.text;words()}
 
 updateSScore();
+{let m='email';try{m=localStorage.getItem('toeflCoach.wMode')||$('wKind').value}catch(e){}if(m!=='build'&&draft&&draft.text&&draft.kind)m=draft.kind;setWMode(m)}
 renderHome();
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
   records=r;phrases=p;
