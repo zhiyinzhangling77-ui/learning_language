@@ -92,6 +92,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .opt2{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;background:var(--card2)}.opt2 .bt2{font-family:Literata,Georgia,serif;font-size:15px;margin:4px 0}.opt2 .eff{font-size:13px;color:var(--mute)}.opt2 button{margin-top:6px}
 .lvs{font-size:12px;font-weight:700}.lvs.l2{color:var(--red)}.lvs.l3{color:var(--gold)}.lvs.l4{color:var(--blue)}.lvs.l5{color:var(--ok)}
 .nbk{margin-top:10px;padding-top:10px;border-top:1px solid rgba(143,176,255,.25)}.nbi{margin-top:6px}
+#wFeed[hidden]{display:none!important}
 .pwrap{position:relative}.pwrap textarea.paper{position:relative;z-index:1;resize:none;overflow:hidden;display:block}
 .paper.mirror{position:absolute;inset:0;z-index:2;pointer-events:none;background:none!important;border-color:transparent;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;min-height:0}
 .mirror mark{color:transparent;background:none;border-radius:4px;position:relative;text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:7px}
@@ -105,7 +106,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .anntip{position:fixed;z-index:60;background:#1b1b1e;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.7);font-size:14px;line-height:1.6;max-height:60vh;overflow:auto}
 .anntip.l2{border-top-color:var(--red)}.anntip.l4{border-top-color:var(--blue)}.anntip.l5{border-top-color:var(--ok)}
 .anntip.l2 .lvb{color:var(--red)}.anntip.l3 .lvb{color:var(--gold)}.anntip.l4 .lvb{color:var(--blue)}.anntip.l5 .lvb{color:var(--ok)}
-.anntip .sec{margin-top:8px}.anntip .k{display:block;font-size:12px;color:var(--mute)}.anntip .bt{font-family:Literata,Georgia,serif;font-size:15px;color:var(--ok)}
+.anntip .sec{margin-top:8px}.anntip .fx{font-family:Literata,Georgia,serif;color:var(--red);font-size:15px;margin:4px 0}.anntip .chip{display:inline-block;margin:2px 0}.anntip .k{display:block;font-size:12px;color:var(--mute)}.anntip .bt{font-family:Literata,Georgia,serif;font-size:15px;color:var(--ok)}
 .anntip .x{background:none;border:0;color:var(--mute);font-size:18px;padding:0 4px;min-height:0}.anntip .note{margin:8px 0 0;font-size:11px;color:var(--mute)}
 .next{background:var(--bluebg);border:1px solid rgba(143,176,255,.25);border-radius:22px;padding:16px}
 .next .k{color:var(--blue);font-weight:700;font-size:13px}
@@ -322,7 +323,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <aside class="col margin">
       <div class="card live" id="wScore"></div>
       <div class="next" id="wNext"><div class="k">次に書く構文</div><div class="pat">Dear 〇〇,</div><div class="tip">1文書いてピリオドを打つと、ここに次の構文が出ます。</div></div>
-      <div class="feed" id="wFeed"><p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p></div>
+      <div class="feed" id="wFeed" hidden><p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p></div>
     </aside>
   </div>
   <section class="result" id="wResult" hidden></section>
@@ -753,7 +754,9 @@ Include every sentence that has an error in corrections. Give 3-5 phrases. In "s
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
     const added=await collectPhrases(r.phrases,'Writing: '+task.title);
-    lastW=r;for(const x of r.sentences||[])setAnn(x.s,x);saveWDraft();setWBusy('');setTimeout(()=>coach(true),300);if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
+    lastW=r;for(const x of r.sentences||[])setAnn(x.s,{...x,ok:undefined});
+    for(const c of r.corrections||[]){const ss=allSentences($('wText').value,true);const k=ss.find(x=>x===String(c.original||'').trim())||ss.find(x=>String(c.original||'').trim().length>15&&x.includes(String(c.original).trim().slice(0,30)));if(k&&ann[k]){ann[k]={...ann[k],ok:false,fix:c.fix||ann[k].fix,issues:[{type:'直し',note:String(c.why||'')}].concat((ann[k].issues||[]).filter(i=>i.type!=='直し')).slice(0,4)}}}
+    queueAnn();saveWDraft();setWBusy('');setTimeout(()=>coach(true),300);if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
     const el=$('wResult');el.hidden=false;
     el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
     <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
@@ -1433,6 +1436,7 @@ function showAnnTip(mk){
     tip.className='anntip '+LVC(a.level);
     tip.innerHTML=`<div class="row" style="justify-content:space-between;gap:8px"><b class="lvb">この文: ${a.level}点レベル</b><button type="button" class="x" aria-label="閉じる">×</button></div>
       ${a.why?`<div class="sec"><span class="k">${a.level}点の理由</span>${esc(a.why)}</div>`:''}
+      ${(a.issues&&a.issues.length)||(a.fix&&a.fix!==k)?`<div class="sec"><span class="k">まず直すところ</span>${(a.issues||[]).map(i=>`<span class="chip"><b>${esc(i.type)}</b>${esc(i.note)}</span>`).join(' ')}${a.fix&&a.fix!==k?`<div class="en fx">→ ${esc(a.fix)}</div><button type="button" class="sm" data-t="fix">この直しを反映</button>`:''}</div>`:''}
       ${a.level<5&&a.to5?`<div class="sec"><span class="k">5点にするには</span>${esc(a.to5)}</div>`:''}
       ${a.level<5&&a.better&&a.better!==k?`<div class="sec"><span class="k">5点の書き方</span><div class="en bt">${esc(a.better)}</div></div>`:''}
       <div class="row" style="margin-top:8px">${a.level<5&&a.better&&a.better!==k?'<button type="button" class="sm gold" data-t="rep">この文に置き換え</button>':''}<button type="button" class="sm" data-t="ask">この文について質問</button></div>
@@ -1478,6 +1482,10 @@ function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('an
     if(b.dataset.t==='score'||b.dataset.t==='scoreall'){if(b.dataset.t==='score')annTries[k]=0;hideAnnTip(0);if(busy){again=true;return}coach(b.dataset.t==='scoreall');return}
     if(!a)return;
     if(b.dataset.o!==undefined){const o=annOpts[k]&&annOpts[k].options&&annOpts[k].options[+b.dataset.o];if(o)applyOpt(k,o);return}
+    if(b.dataset.t==='fix'&&a.fix){
+      const v=ta.value,at=v.lastIndexOf(k);if(at<0)return;
+      ta.value=v.slice(0,at)+a.fix+v.slice(at+k.length);hideAnnTip(0);words();saveDraft();updateWScore();if($('wLive').checked)setTimeout(()=>coach(false),300);return;
+    }
     if(b.dataset.t==='rep'){
       const v=ta.value,at=v.lastIndexOf(k);if(at<0)return;
       ta.value=v.slice(0,at)+a.better+v.slice(at+k.length);
