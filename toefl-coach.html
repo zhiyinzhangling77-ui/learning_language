@@ -79,6 +79,21 @@ details.card>summary::after{content:"開く";float:right;color:var(--mute);font-
 font:17px/34px Literata,Georgia,serif;color:var(--ink);background-color:var(--card);
 background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--redbg) 42px,transparent 42px),repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px);background-position:0 14px;background-attachment:local}
 .paper:focus{outline:none;border-color:var(--gold)}
+.pwrap{position:relative}.pwrap textarea.paper{position:relative;z-index:1;resize:none;overflow:hidden;display:block}
+.paper.mirror{position:absolute;inset:0;z-index:2;pointer-events:none;background:none!important;border-color:transparent;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;min-height:0}
+.mirror mark{color:transparent;background:none;border-radius:4px;position:relative;text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:7px}
+.mirror mark::before{content:attr(data-lv);position:absolute;left:-6px;top:-9px;font:700 10px/16px system-ui,sans-serif;color:#111;border-radius:8px;min-width:16px;text-align:center}
+.mirror .l2{text-decoration-color:var(--red);background:rgba(255,107,94,.07)}.mirror .l2::before{background:var(--red)}
+.mirror .l3{text-decoration-color:var(--gold);background:rgba(242,181,68,.06)}.mirror .l3::before{background:var(--gold)}
+.mirror .l4{text-decoration-color:var(--blue)}.mirror .l4::before{background:var(--blue)}
+.mirror .l5{text-decoration-color:var(--ok)}.mirror .l5::before{background:var(--ok)}
+.annhint{font-size:13px;color:var(--mute);margin:6px 4px 0}.annhint .lg{display:inline-flex;gap:6px;align-items:center;margin-left:8px;white-space:nowrap}
+.annhint i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:4px}.annhint i.l2{background:var(--red)}.annhint i.l3{background:var(--gold)}.annhint i.l4{background:var(--blue)}.annhint i.l5{background:var(--ok)}
+.anntip{position:fixed;z-index:60;background:#1b1b1e;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.7);font-size:14px;line-height:1.6;max-height:60vh;overflow:auto}
+.anntip.l2{border-top-color:var(--red)}.anntip.l4{border-top-color:var(--blue)}.anntip.l5{border-top-color:var(--ok)}
+.anntip.l2 .lvb{color:var(--red)}.anntip.l3 .lvb{color:var(--gold)}.anntip.l4 .lvb{color:var(--blue)}.anntip.l5 .lvb{color:var(--ok)}
+.anntip .sec{margin-top:8px}.anntip .k{display:block;font-size:12px;color:var(--mute)}.anntip .bt{font-family:Literata,Georgia,serif;font-size:15px;color:var(--ok)}
+.anntip .x{background:none;border:0;color:var(--mute);font-size:18px;padding:0 4px;min-height:0}.anntip .note{margin:8px 0 0;font-size:11px;color:var(--mute)}
 .next{background:var(--bluebg);border:1px solid rgba(143,176,255,.25);border-radius:22px;padding:16px}
 .next .k{color:var(--blue);font-weight:700;font-size:13px}
 .next .pat{font-family:Literata,Georgia,serif;font-size:18px;color:var(--blue);margin:4px 0}
@@ -197,7 +212,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
  .wg{display:flex;flex-direction:column;align-items:stretch}.wg>aside,.wg>.center{display:contents}
   .sg{display:flex;flex-direction:column;align-items:stretch}.sg>.col{display:contents}
  #sScore{order:-1;position:sticky;top:60px;z-index:4;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.6)}#sScore .num{font-size:40px}#sScore .crit,#wScore .crit{display:none!important}
- #wScore{order:0;position:sticky;top:60px;padding:12px 16px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}#wScore .num{font-size:40px}#wScore .meterb{margin-top:8px}.ladder[open]{max-height:45vh;overflow:auto}#wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wText{order:6}#wActs{order:7}#wJa{order:8}#wFeed{order:9}#wAsk{order:10}
+ #wScore{order:0;position:sticky;top:60px;padding:12px 16px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.6)}#wScore .num{font-size:40px}#wScore .meterb{margin-top:8px}.ladder[open]{max-height:45vh;overflow:auto}#wSetup{order:1}#wTaskBox{order:2}#wCoverBox{order:3}#wNext{order:4}#wBar{order:5}#wPaper{order:6}#wAnnHint{order:6}#wActs{order:7}#wJa{order:8}#wFeed{order:9}#wAsk{order:10}
  .paper{min-height:380px}
 }
 @media(max-width:600px){.paper{padding-left:18px;background-image:repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px)}
@@ -282,7 +297,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
         <span class="wc" id="wWords">0 words</span>
         <label class="sw"><input type="checkbox" id="wLive" checked>リアルタイム添削</label>
       </div>
-      <textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea>
+      <div class="pwrap" id="wPaper"><div class="paper mirror" id="wMirror" aria-hidden="true"></div><textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea></div>
+      <p class="annhint" id="wAnnHint" hidden>下線の文にカーソルを合わせる(スマホはタップ)と、<b>その文が何点レベルか・理由・5点にする方法</b>が文の上に出ます。<span class="lg"><i class="l2"></i>1〜2点 <i class="l3"></i>3点 <i class="l4"></i>4点 <i class="l5"></i>5点</span></p>
+      <div id="annTip" class="anntip" hidden role="tooltip"></div>
       <div class="bar" id="wActs"><button id="wCheck">今の文をチェック</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
       <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
       <div class="card ask" id="wAsk" data-mode="writing"></div>
@@ -557,10 +574,10 @@ function startTimer(){
 function resetWriting(clearText=true){
   clearInterval(timer.id);timer.running=false;timer.left=limit();drawTimer();$('wStart').textContent='開始';
   if(clearText){$('wText').value='';try{localStorage.removeItem('toeflCoach.draft')}catch(e){}}
-  wEst={};wPrev=0;latestFb='';wFbLog=[];lastW=null;if(ASK.wAsk)resetAsk('wAsk');checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
+  wEst={};wPrev=0;latestFb='';wFbLog=[];ann={};lastW=null;if(ASK.wAsk)resetAsk('wAsk');checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
   $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();updateWScore();
 }
-function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';return n}
+function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';if(typeof queueAnn==='function')queueAnn();return n}
 function doneSentences(t){const out=[],re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m;while((m=re.exec(t)))if(m[0].trim().length>1)out.push(m[0].trim());return out}
 async function coach(force){
   if(!task)return;
@@ -585,7 +602,7 @@ Newly finished lines to check:
 ${news.map((s,i)=>`[${i}] ${s}`).join('\n')}
 
 Return ONLY JSON, no prose:
-{"checks":[{"i":0,"ok":true,"fix":"corrected sentence (identical to original if ok)","issues":[{"type":"one of: 文法, 冠詞, 時制, 語法, スペル, 句読点, 文の断片, 不自然, 問題文の写し, 具体性不足","note":"日本語で短く1文"}]}],
+{"checks":[{"i":0,"ok":true,"fix":"corrected sentence (identical to original if ok)","level":1-5 (what score level THIS sentence shows on the official guide: language range, precision and accuracy, and how well it serves the task),"why":"日本語1文: この文がその点のレベルである理由(具体的に)","to5":"日本語1文: この文を5点レベルにするには何を変えるか(5なら空)","better":"a 5-level version of this sentence that keeps the idea (same as original if already 5)","issues":[{"type":"one of: 文法, 冠詞, 時制, 語法, スペル, 句読点, 文の断片, 不自然, 問題文の写し, 具体性不足","note":"日本語で短く1文"}]}],
 "covered":[true or false for each required point, judged on the whole draft],
 "next":{"part":"次に書く部分(日本語, 例: 指示2:理由)","pattern":"English sentence pattern with ~ for blanks","example":"one natural example sentence that fits this task","tip":"日本語のコツ1文"},
 "overall":number 0-5 in halves (the score the WHOLE draft would get now under the official guide below; an unfinished draft scores lower),
@@ -598,7 +615,7 @@ Rules: flag only real problems a TOEFL rater would notice. A salutation line lik
     const r=await askJSON(prompt,{modelTier:'quick',effort:'low',cache:false});
     for(const s of news)checked.add(s);
     bump('sentences',news.length);
-    (r.checks||[]).forEach(c=>{const o=news[c.i];if(o!==undefined)addFeed(o,c)});
+    (r.checks||[]).forEach(c=>{const o=news[c.i];if(o!==undefined){addFeed(o,c);setAnn(o,c)}});
     if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
     if(typeof r.overall==='number')wEst={overall:r.overall,levels:r.levels||{},advice:r.advice||''};
     renderCover();if(r.next)renderNext(r.next);updateWScore();
@@ -625,7 +642,7 @@ function addFeed(orig,c){
   latestFb=ok?`最新の添削: <span style="color:var(--ok)">✓ ${esc(orig.slice(0,60))}</span>`:`最新の添削: <span class="fix">→ ${esc(c.fix)}</span>`;
 }
 function renderNext(n){$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`}
-function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,text:$('wText').value}))}catch(e){}}
+function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}}
 
 function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b><br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
 function corrHTML(list){return (list||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span>${askBtn(`「${c.original}」→「${c.fix}」について質問: `)}</div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}
@@ -664,12 +681,13 @@ Return ONLY JSON:
 "phrases":[{"en":"useful expression","ja":"意味と使いどころ"}],
 "mistake_types":["short Japanese labels like 冠詞, 文の断片, 前置詞, 具体性不足"],
 "focus":"次回いちばん意識すること(日本語1文)",
-"levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},"advice":"次の点に上げるために一番効くこと(日本語1文)"}
-Include every sentence that has an error in corrections. Give 3-5 phrases.`;
+"levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},"advice":"次の点に上げるために一番効くこと(日本語1文)",
+"sentences":[{"s":"the learner's sentence copied EXACTLY","level":1-5,"why":"日本語1文: この文がその点のレベルである理由","to5":"日本語1文: 5点レベルにするには(5なら空)","better":"5-level version keeping the idea"}]}
+Include every sentence that has an error in corrections. Give 3-5 phrases. In "sentences", include EVERY sentence of the response except the salutation and sign-off, in order.`;
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
     const added=await collectPhrases(r.phrases,'Writing: '+task.title);
-    lastW=r;if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
+    lastW=r;for(const x of r.sentences||[])setAnn(x.s,x);if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
     const el=$('wResult');el.hidden=false;
     el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
     <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
@@ -1231,13 +1249,93 @@ Return ONLY JSON: {"items":[{"id":"...","cat":"category id","ja":"意味(短く)
 function setOrgMsg(t){const m=$('pOrgMsg');if(m)m.textContent=t}
 $('pOrg').addEventListener('click',()=>organizePhrases(true));
 
+/* ---------- 答案の上に、文ごとの点数の理由と5点にする方法 ---------- */
+var ann={},annRaf=0,annKey=null,annHideT=0;
+const LVC=l=>l>=5?'l5':l>=4?'l4':l>=3?'l3':'l2';
+function setAnn(s,a){const k=String(s||'').trim();if(!k||!a)return;const nw=k.split(/\s+/).length;if(nw<=2||(/,$/.test(k)&&nw<=4))return;const lv=Math.max(1,Math.min(5,Math.round(+a.level||0)));if(!lv)return;
+  ann[k]={level:lv,why:String(a.why||''),to5:String(a.to5||''),better:String(a.better||'')};queueAnn();saveDraft()}
+function queueAnn(){cancelAnimationFrame(annRaf);annRaf=requestAnimationFrame(renderAnn)}
+function renderAnn(){
+  const ta=$('wText'),mir=$('wMirror');if(!ta||!mir)return;
+  ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+2,0)+'px';
+  const t=ta.value,re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m,last=0,html='',n=0;
+  while((m=re.exec(t))){
+    const raw=m[0],k=raw.trim(),a=ann[k];if(!a)continue;
+    const start=m.index+raw.indexOf(k);
+    html+=esc(t.slice(last,start))+`<mark class="an ${LVC(a.level)}" data-k="${esc(k)}" data-lv="${a.level}">${esc(k)}</mark>`;last=start+k.length;n++;
+  }
+  mir.innerHTML=html+esc(t.slice(last))+'\n ';
+  $('wAnnHint').hidden=!n;
+}
+function annAt(x,y){
+  for(const mk of $('wMirror').querySelectorAll('mark.an'))for(const r of mk.getClientRects())if(x>=r.left-2&&x<=r.right+2&&y>=r.top-4&&y<=r.bottom+4)return mk;
+  return null;
+}
+function showAnnTip(mk){
+  const k=mk.dataset.k,a=ann[k];if(!a)return;
+  clearTimeout(annHideT);
+  const tip=$('annTip');
+  if(annKey!==k){
+    annKey=k;
+    tip.className='anntip '+LVC(a.level);
+    tip.innerHTML=`<div class="row" style="justify-content:space-between;gap:8px"><b class="lvb">この文: ${a.level}点レベル</b><button type="button" class="x" aria-label="閉じる">×</button></div>
+      ${a.why?`<div class="sec"><span class="k">${a.level}点の理由</span>${esc(a.why)}</div>`:''}
+      ${a.level<5&&a.to5?`<div class="sec"><span class="k">5点にするには</span>${esc(a.to5)}</div>`:''}
+      ${a.level<5&&a.better&&a.better!==k?`<div class="sec"><span class="k">5点の書き方</span><div class="en bt">${esc(a.better)}</div></div>`:''}
+      <div class="row" style="margin-top:8px">${a.level<5&&a.better&&a.better!==k?'<button type="button" class="sm gold" data-t="rep">この文に置き換え</button>':''}<button type="button" class="sm" data-t="ask">この文について質問</button></div>
+      <p class="note">文ごとの目安です。公式の点数は答案全体で決まります(ETS)。</p>`;
+  }
+  tip.hidden=false;
+  const r=mk.getClientRects()[0],tw=Math.min(380,innerWidth-16);
+  tip.style.width=tw+'px';
+  const left=Math.max(8,Math.min(innerWidth-tw-8,r.left));
+  tip.style.left=left+'px';
+  const h=tip.offsetHeight;
+  tip.style.top=(r.top-h-10>64?r.top-h-10:r.bottom+10)+'px';
+}
+function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('annTip').hidden=true;annKey=null},delay??0)}
+{
+  const ta=$('wText'),tip=$('annTip');
+  let mv=0;
+  ta.addEventListener('mousemove',e=>{cancelAnimationFrame(mv);mv=requestAnimationFrame(()=>{const mk=annAt(e.clientX,e.clientY);if(mk)showAnnTip(mk);else if(!tip.hidden)hideAnnTip(350)})});
+  ta.addEventListener('mouseleave',()=>{if(!tip.hidden)hideAnnTip(350)});
+  tip.addEventListener('mouseenter',()=>clearTimeout(annHideT));
+  tip.addEventListener('mouseleave',()=>hideAnnTip(300));
+  // スマホ(タップ)とキーボード: カーソルのある文を表示
+  const byCaret=()=>{
+    const pos=ta.selectionStart,t=ta.value,re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m;
+    while((m=re.exec(t))){const k=m[0].trim(),st=m.index+m[0].indexOf(k);if(pos>=st&&pos<=st+k.length&&ann[k]){const mk=[...$('wMirror').querySelectorAll('mark.an')].find(x=>x.dataset.k===k);if(mk){showAnnTip(mk);return}}}
+    if(!tip.hidden)hideAnnTip(0);
+  };
+  ta.addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)byCaret()});
+  ta.addEventListener('keyup',e=>{if(e.key==='Escape'){hideAnnTip(0);return}if(/^Arrow/.test(e.key))byCaret()});
+  ta.addEventListener('input',()=>{if(!tip.hidden)hideAnnTip(0)});
+  addEventListener('scroll',()=>{if(!tip.hidden)hideAnnTip(0)},{passive:true});
+  addEventListener('resize',queueAnn);
+  tip.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('x')){hideAnnTip(0);return}
+    const k=annKey,a=ann[k];if(!a)return;
+    if(b.dataset.t==='rep'){
+      const v=ta.value,at=v.lastIndexOf(k);if(at<0)return;
+      ta.value=v.slice(0,at)+a.better+v.slice(at+k.length);
+      ann[a.better.trim()]={level:5,why:'5点の書き方に置き換えた文です。',to5:'',better:''};checked.add(a.better.trim());
+      hideAnnTip(0);words();saveDraft();updateWScore();
+    }
+    if(b.dataset.t==='ask'){
+      hideAnnTip(0);const box=$('wAsk'),q=box.querySelector('textarea');
+      q.value=`「${k}」は${a.level}点レベルと出ました。`;box.scrollIntoView({behavior:'smooth',block:'center'});q.focus();
+    }
+  });
+}
+
 /* ---------- 起動 ---------- */
 fillPresets();fillQ();
 let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
 if(draft&&draft.kind){$('wKind').value=draft.kind;fillPresets()}
 const si=presets().findIndex(p=>draft&&p.title===draft.title);
 setTask(presets()[si<0?0:si]);if(si>=0)$('wPreset').value=si;
-if(draft&&draft.text&&si>=0){$('wText').value=draft.text;words()}
+if(draft&&draft.text&&si>=0){$('wText').value=draft.text;if(draft.ann&&typeof draft.ann==='object')ann=draft.ann;words()}
 
 updateSScore();
 {let m='email';try{m=localStorage.getItem('toeflCoach.wMode')||$('wKind').value}catch(e){}if(m!=='build'&&draft&&draft.text&&draft.kind)m=draft.kind;setWMode(m)}
