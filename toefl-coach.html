@@ -661,7 +661,7 @@ Return ONLY JSON, no prose:
 "advice":"次の点に上げるために一番効くこと(日本語1文、具体的に)"}
 ${rubricEN(task.kind)}
 Judge strictly like a real ETS rater.
-${nb.length?`The learner's phrase notebook (use for next.notebook, 0-2 items, only phrases that truly fit the next part):\n${nb.map(p=>'- '+p.en).join('\n')}\n`:'next.notebook must be an empty list.\n'}Every item in checks MUST have a numeric level, why and to5. Return one check for every line index. Rules: flag only real problems a TOEFL rater would notice. A salutation line like "Dear Sarah," is fine as English. If a line copies the task prompt almost word for word, flag 問題文の写し. Keep fixes minimal and keep the learner's ideas.`;
+${nb.length?`The learner's phrase notebook (use for next.notebook, 0-2 items, only phrases that truly fit the next part):\n${nb.map(p=>'- '+p.en).join('\n')}\n`:'next.notebook must be an empty list.\n'}Every item in checks MUST have a numeric level, why and to5. Every spelling mistake (e.g. cinario, possiblity), wrong apostrophe (don`t), missing article or grammar error MUST be listed in issues and corrected in fix; a sentence with such an error cannot be level 4 or 5, and ok must be false. Return one check for every line index. Rules: flag only real problems a TOEFL rater would notice. A salutation line like "Dear Sarah," is fine as English. If a line copies the task prompt almost word for word, flag 問題文の写し. Keep fixes minimal and keep the learner's ideas.`;
   try{
     const r=await askJSON(prompt,{modelTier:'quick',effort:'low',cache:false});
     const seen=new Set(news.filter(k=>checked.has(k)));
@@ -749,7 +749,7 @@ Return ONLY JSON:
 "mistake_types":["short Japanese labels like 冠詞, 文の断片, 前置詞, 具体性不足"],
 "focus":"次回いちばん意識すること(日本語1文)",
 "levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},"advice":"次の点に上げるために一番効くこと(日本語1文)",
-"sentences":[{"s":"the learner's sentence copied EXACTLY","level":1-5,"why":"日本語1文: この文がその点のレベルである理由","to5":"日本語1文: 5点レベルにするには(5なら空)","better":"5-level version keeping the idea"}]}
+"sentences":[{"s":"the learner's sentence copied EXACTLY","level":1-5 (a sentence with any spelling or grammar error cannot be 4 or 5),"why":"日本語1文: この文がその点のレベルである理由","to5":"日本語1文: 5点レベルにするには(5なら空)","better":"5-level version keeping the idea"}]}
 Include every sentence that has an error in corrections. Give 3-5 phrases. In "sentences", include EVERY sentence and line of the response in order, including the salutation and sign-off (judge their register).`;
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
