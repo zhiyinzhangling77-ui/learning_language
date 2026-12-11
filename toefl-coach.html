@@ -84,7 +84,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .gstate.busy{color:var(--gold);font-weight:700}.gstate.ok{color:var(--ok)}.gstate.todo{color:var(--blue)}
 .gstate .dot,.note .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.gstate .dot,.note .dot,.mirror mark.pend{animation:none}}
-.mini-only{display:none}.live.mini .mini-only{display:inline-flex}
+.mini-only{display:none}.live.mini .mini-only,.live.auto .mini-only{display:inline-flex}
 #wBar .gstate{flex-basis:100%;order:9}#wBar .gstate:empty{display:none}
 .mirror mark.pend{text-decoration:underline dotted;text-decoration-color:var(--mute);text-underline-offset:7px;animation:pulse 1.2s ease-in-out infinite}
 .mirror mark.pend::before{background:var(--mute)}
@@ -185,6 +185,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .chipb{font:17px Literata,Georgia,serif;border-radius:12px;min-height:46px;background:var(--card2)}
 .chipb:disabled{opacity:.25}
 .live.mini .todo,.live.mini .ladder,.live.mini .meterb,.live.mini .crit{display:none!important}
+.live.auto .todo,.live.auto .ladder,.live.auto .meterb,.live.auto .crit,.live.auto .latest,.live.auto>.gstate{display:none!important}.live.auto{padding-block:8px!important}.live.auto .num{font-size:30px!important}
 .live .top2{cursor:pointer}
 .live .latest{margin-top:8px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--card2)}
 .live .latest .fix{font-family:Literata,Georgia,serif;color:var(--red)}
@@ -577,7 +578,7 @@ function setTask(t){
   $('wTask').textContent=t.text+(task.kind==='email'?'\n\n'+t.tasks.map(x=>'• '+x).join('\n'):'');
   $('wTaskBox').open=true;resetWriting(false);
   const d=drafts[wDraftId(task.kind,task.title)];
-  $('wText').value=d?d.text||'':'';ann=d&&d.ann?d.ann:{};if(d&&typeof d.score==='number')$('wMsg').textContent=`保管庫から続きを開きました(最後の採点 ${d.score}/5)`;else if(d&&d.text)$('wMsg').textContent='保管庫から続きを開きました';words();
+  $('wText').value=d?d.text||'':'';ann=d&&d.ann?d.ann:{};rebuildFeed();if(d&&typeof d.score==='number')$('wMsg').textContent=`保管庫から続きを開きました(最後の採点 ${d.score}/5)`;else if(d&&d.text)$('wMsg').textContent='保管庫から続きを開きました';words();
   try{localStorage.setItem('toeflCoach.last.'+task.kind,task.title)}catch(e){}
   fillPresets();saveDraft();
   if(d&&d.text&&$('wLive').checked)setTimeout(()=>coach(false),700);
@@ -595,7 +596,7 @@ function startTimer(){
 function resetWriting(clearText=true){
   clearInterval(timer.id);timer.running=false;timer.left=limit();drawTimer();$('wStart').textContent='開始';
   if(clearText){$('wText').value='';try{localStorage.removeItem('toeflCoach.draft')}catch(e){}}
-  wEst={};wPrev=0;latestFb='';wFbLog=[];ann={};annOpts={};annTries={};lastW=null;if(ASK.wAsk)resetAsk('wAsk');checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
+  wEst={};wPrev=0;latestFb='';wFbLog=[];ann={};feedShown=new Map();annOpts={};annTries={};lastW=null;if(ASK.wAsk)resetAsk('wAsk');checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
   $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();updateWScore();
 }
 function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';if(typeof queueAnn==='function')queueAnn();return n}
@@ -668,7 +669,7 @@ ${nb.length?`The learner's phrase notebook (use for next.notebook, 0-2 items, on
     const base=cs.length&&!cs.some(c=>+c.i===0)&&cs.every(c=>+c.i>=1&&+c.i<=news.length)?1:0;
     const nrm=x=>String(x||'').toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
     for(const k of news)annTries[k]=(annTries[k]||0)+1;
-    cs.forEach(c=>{const o=news.find(k=>c.line&&nrm(k)===nrm(c.line))??news[+c.i-base];if(o===undefined)return;if(!seen.has(o))addFeed(o,c);setAnn(o,c);
+    cs.forEach(c=>{const o=news.find(k=>c.line&&nrm(k)===nrm(c.line))??news[+c.i-base];if(o===undefined)return;setAnn(o,c);addFeed(o,c);
       if(!ann[o]&&annTries[o]>=2)setAnn(o,{level:c.ok?3:2,why:'(簡易判定) '+(c.issues&&c.issues[0]?c.issues[0].note:'大きなミスはありません。'),to5:'「この文について質問」で詳しく聞けます。',better:c.fix&&c.fix!==o?c.fix:''})});
     if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
     if(typeof r.overall==='number')wEst={overall:r.overall,levels:r.levels||{},advice:r.advice||''};
@@ -682,8 +683,10 @@ ${nb.length?`The learner's phrase notebook (use for next.notebook, 0-2 items, on
   const more=allSentences($('wText').value,force).some(k=>!ann[k]&&(annTries[k]||0)<3);
   if(again||more){again=false;coachLoop=true;coach(force)}else coachLoop=false;
 }
-function addFeed(orig,c){
+var feedShown=new Map();
+function addFeed(orig,c,quiet){
   const box=$('wFeed');box.querySelector('.empty')?.remove();
+  if(feedShown.has(orig))feedShown.get(orig).remove();
   const ok=c.ok||!c.issues||!c.issues.length||c.fix===orig;
   const d=document.createElement('div');d.className='fc'+(ok?' ok':'');
   if(ok)d.innerHTML=`<div class="orig">✓ ${esc(orig)}</div>`;
@@ -698,7 +701,9 @@ function addFeed(orig,c){
       e.target.textContent='反映しました';e.target.disabled=true;
     });
   }
-  box.prepend(d);
+  const lvA=ann[orig];if(lvA){const t=document.createElement('span');t.className='lvs l'+Math.max(2,lvA.level);t.style.cssText='float:right;margin-left:8px';t.textContent=lvA.level+'点';d.prepend(t)}
+  feedShown.set(orig,d);box.prepend(d);
+  if(quiet)return;
   latestFb=ok?`最新の添削: <span style="color:var(--ok)">✓ ${esc(orig.slice(0,60))}</span>`:`最新の添削: <span class="fix">→ ${esc(c.fix)}</span>`;
 }
 function renderNext(n){const nb=(n.notebook||[]).filter(x=>x&&x.phrase);$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`+(nb.length?`<div class="nbk"><div class="k">表現帳の表現を使うなら</div>${nb.map(x=>`<div class="nbi"><span class="pill">${esc(x.phrase)}</span><div class="ex">${esc(x.example||'')}</div><div class="tip" style="margin-top:2px">${esc(x.effect||'')}</div></div>`).join('')}</div>`:'')}
@@ -994,7 +999,7 @@ function renderRubric(el,kind,est,prev,extra){
   const wasOpen=el.querySelector('details')?.open;
   const need=R.crit.filter(c=>c.d[target]&&!c.audio&&!(lv[c.k]>=target)).map(c=>`<li>・<b>${esc(c.ja)}</b>: ${esc(c.d[target])}</li>`);
     const dots=n=>[1,2,3,4,5].map(i=>`<span style="color:${i<=n?'var(--gold)':'var(--line)'}">●</span>`).join('');
-  el.innerHTML=`<div class="top2"><span class="num">${has?prev:'–'}</span><span class="of">/ 5<br>${has?'いまの見込み':'書き始めると判定します'}</span>${(el.id==='wScore'?wBusyText:el.id==='sScore'?sBusyText:'')?'<span class="gstate busy mini-only"><span class="dot"></span>採点中</span>':''}<span class="mute" style="margin-left:auto;font-size:12px">${el.classList.contains('mini')?'開く ▾':'たたむ ▴'}</span><span class="bump"></span></div>
+  el.innerHTML=`<div class="top2"><span class="num">${has?prev:'–'}</span><span class="of">/ 5<br>${has?'いまの見込み':'書き始めると判定します'}</span>${(el.id==='wScore'?wBusyText:el.id==='sScore'?sBusyText:'')?'<span class="gstate busy mini-only"><span class="dot"></span>採点中</span>':''}<span class="mute" style="margin-left:auto;font-size:12px">${el.classList.contains('mini')||el.classList.contains('auto')?'開く ▾':'たたむ ▴'}</span><span class="bump"></span></div>
    <div class="meterb"><span style="width:${has?s/5*100:0}%"></span></div>
    <div class="crit" style="display:grid;gap:2px;margin-top:10px;font-size:13px">${R.crit.map(c=>`<div class="row" style="justify-content:space-between;gap:6px"><span>${esc(c.ja)}</span><span>${c.audio?'<span class="mute">音声で判定</span>':lv[c.k]?dots(lv[c.k]):'<span class="mute">–</span>'}</span></div>`).join('')}${extra||''}</div>
    <div class="todo">${est.advice?`<p style="margin:0 0 6px;color:var(--blue)"><b style="color:var(--blue)">いまやること:</b> ${esc(est.advice)}</p>`:''}<b>${s===5?'5点を保つには':`次は ${target}点の基準(ETS)`}</b><ul style="list-style:none;margin:4px 0 0;padding:0">${s===5?'<li>ミスがないか最後に見直しましょう。</li>':need.join('')||'<li>文字で判定できる項目は満たしています。</li>'}</ul></div>
@@ -1379,11 +1384,17 @@ function applyOpt(k,o){
 }
 
 /* ---------- 答案の上に、文ごとの点数の理由と5点にする方法 ---------- */
+function rebuildFeed(){
+  const box=$('wFeed');box.innerHTML='';feedShown=new Map();
+  const ss=allSentences($('wText').value,true).filter(k=>ann[k]);
+  if(!ss.length){box.innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';return}
+  for(const k of ss){const a=ann[k];addFeed(k,{ok:a.ok!==undefined?a.ok:!(a.issues&&a.issues.length),fix:a.fix||k,issues:a.issues||[]},true)}
+}
 var ann={},annRaf=0,annKey=null,annHideT=0;
 const LVC=l=>l>=5?'l5':l>=4?'l4':l>=3?'l3':'l2';
 function setAnn(s,a){let k=String(s||'').trim();if(!k||!a)return;
   {const ss=allSentences($('wText').value,true);if(!ss.includes(k)){const n=x=>x.toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();const nk=n(k);const hit=ss.find(x=>n(x)===nk)||ss.find(x=>nk.length>20&&(n(x).startsWith(nk.slice(0,25))));if(hit)k=hit}}const raw=+a.level;if(!isFinite(raw)||raw<=0)return;const lv=Math.max(1,Math.min(5,Math.round(raw)));
-  ann[k]={level:lv,why:String(a.why||''),to5:String(a.to5||''),better:String(a.better||'')};queueAnn();saveDraft()}
+  ann[k]={level:lv,why:String(a.why||''),to5:String(a.to5||''),better:String(a.better||''),ok:a.ok!==undefined?!!a.ok:(ann[k]&&ann[k].ok),fix:a.fix!==undefined?String(a.fix):(ann[k]&&ann[k].fix),issues:Array.isArray(a.issues)?a.issues.slice(0,4):(ann[k]&&ann[k].issues)};queueAnn();saveDraft()}
 function queueAnn(){cancelAnimationFrame(annRaf);annRaf=requestAnimationFrame(renderAnn)}
 function renderAnn(){
   const ta=$('wText'),mir=$('wMirror');if(!ta||!mir)return;
@@ -1556,6 +1567,17 @@ $('lVault').addEventListener('click',async e=>{
 });
 $('wVault').addEventListener('click',()=>{showTab('log');setTimeout(()=>$('lVaultCard').scrollIntoView({block:'start'}),50)});
 
+/* ---------- スマホ: 答案を見ている間は点数カードを1行に ---------- */
+{
+  const mq=matchMedia('(max-width:900px)');
+  for(const [cid,tid] of [['wScore','wPaper'],['sScore','sTrans']]){
+    const card=$(cid);let inView=false;
+    const apply=()=>{const on=mq.matches&&inView&&!card.dataset.open;if(card.classList.contains('auto')!==on){card.classList.toggle('auto',on);cid==='wScore'?updateWScore():updateSScore()}};
+    new IntersectionObserver(es=>{inView=es[0].isIntersecting;if(!inView)delete card.dataset.open;apply()},{rootMargin:'-140px 0px -35% 0px'}).observe($(tid));
+    mq.addEventListener('change',apply);
+    card.addEventListener('click',e=>{if(!e.target.closest('.top2')||!card.classList.contains('auto'))return;e.stopImmediatePropagation();card.dataset.open='1';card.classList.remove('mini');try{localStorage.setItem('toeflCoach.mini.'+cid,'0')}catch(x){}apply();cid==='wScore'?updateWScore():updateSScore()},true);
+  }
+}
 /* ---------- 起動 ---------- */
 let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
 {let lq=null;try{lq=localStorage.getItem('toeflCoach.lastQ')}catch(e){}if(lq&&!QUESTIONS.includes(lq))customQ.push(lq);curQ=lq||QUESTIONS[0];$('sQ').textContent=curQ;fillQ()}
@@ -1564,7 +1586,7 @@ fillPresets();
 {const si=presets().findIndex(p=>draft&&p.title===draft.title);
  const t=si>=0?presets()[si]:draft&&draft.task&&draft.task.text?{...draft.task,custom:true}:lastTaskOf($('wKind').value);
  setTask(t);
- if(draft&&draft.title===t.title&&draft.text){$('wText').value=draft.text;if(draft.ann&&typeof draft.ann==='object')ann=draft.ann;words();saveWDraft()}}
+ if(draft&&draft.title===t.title&&draft.text){$('wText').value=draft.text;if(draft.ann&&typeof draft.ann==='object')ann=draft.ann;rebuildFeed();words();saveWDraft()}}
 
 updateSScore();
 {let m='email';try{m=localStorage.getItem('toeflCoach.wMode')||$('wKind').value}catch(e){}if(m!=='build'&&draft&&draft.text&&draft.kind)m=draft.kind;setWMode(m)}
@@ -1573,7 +1595,7 @@ store.list('drafts').then(dr=>{
   for(const [k,v] of Object.entries(dr))if(!drafts[k]||String(v.updated)>String(drafts[k].updated))drafts[k]=v;
   for(const d of Object.values(drafts))if(d.type==='speaking'&&d.custom&&d.q&&!customQ.includes(d.q))customQ.push(d.q);
   const wd=task&&drafts[wDraftId(task.kind,task.title)];
-  if(wd&&!$('wText').value.trim()&&wd.text){$('wText').value=wd.text;ann=wd.ann||{};words()}
+  if(wd&&!$('wText').value.trim()&&wd.text){$('wText').value=wd.text;ann=wd.ann||{};rebuildFeed();words()}
   const sd=curQ&&drafts[sDraftId(curQ)];
   if(sd&&!$('sTrans').value.trim()&&sd.text){$('sTrans').value=sd.text;updateSScore()}
   fillPresets();fillQ();renderVault();renderVaultCount();
