@@ -88,6 +88,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #wBar .gstate{flex-basis:100%;order:9}#wBar .gstate:empty{display:none}
 .mirror mark.pend{text-decoration:underline dotted;text-decoration-color:var(--mute);text-underline-offset:7px;animation:pulse 1.2s ease-in-out infinite}
 .mirror mark.pend::before{background:var(--mute)}
+.mirror mark.un{text-decoration:underline dotted;text-decoration-color:var(--mute);text-underline-offset:7px}.mirror mark.un::before{background:var(--line);color:var(--ink)}
 .opt2{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;background:var(--card2)}.opt2 .bt2{font-family:Literata,Georgia,serif;font-size:15px;margin:4px 0}.opt2 .eff{font-size:13px;color:var(--mute)}.opt2 button{margin-top:6px}
 .lvs{font-size:12px;font-weight:700}.lvs.l2{color:var(--red)}.lvs.l3{color:var(--gold)}.lvs.l4{color:var(--blue)}.lvs.l5{color:var(--ok)}
 .nbk{margin-top:10px;padding-top:10px;border-top:1px solid rgba(143,176,255,.25)}.nbi{margin-top:6px}
@@ -564,7 +565,7 @@ $('hGoWrite').addEventListener('click',()=>showTab('writing'));
 $('hGoSpeak').addEventListener('click',()=>showTab('speaking'));
 
 /* ---------- Writing ---------- */
-let task=null,checked=new Set(),covered=[],busy=false,again=false,debounce=0;
+let coachLoop=false,coachRetryT=0,coachErr=0,task=null,checked=new Set(),covered=[],busy=false,again=false,debounce=0;
 const timer={left:420,id:0,running:false};
 const kindLabel=k=>k==='email'?'Write an Email':'Academic Discussion';
 const presets=()=>{const k=$('wKind').value;const base=k==='email'?EMAILS:DISCUSS;const cu=Object.values(drafts).filter(d=>d.type==='writing'&&d.kind===k&&d.custom&&d.task&&!base.some(b=>b.title===d.task.title)).sort((a,b)=>String(a.updated).localeCompare(String(b.updated))).map(d=>({...d.task,custom:true}));return [...base,...cu]};
@@ -624,10 +625,13 @@ async function coach(force){
   if(busy){again=true;return}
   const text=$('wText').value;
   const all=allSentences(text,force);
+  if(force&&!coachLoop)for(const k of all)if(!ann[k])annTries[k]=0;
   let news=all.filter(k=>!ann[k]&&(annTries[k]||0)<3);
-  if(!news.length){if(force)$('wMsg').textContent='書いた文はすべて採点済みです。';renderGradeState();return}
-  const left=news.length;news=news.slice(0,6);busy=true;$('wMsg').textContent='';
-  for(const k of news)annTries[k]=(annTries[k]||0)+1;
+  if(!news.length){if(force&&!coachLoop)$('wMsg').textContent='書いた文はすべて採点済みです。';coachLoop=false;renderGradeState();return}
+  const left=news.length;
+  const fresh=news.filter(k=>!annTries[k]);
+  news=fresh.length?fresh.slice(0,3):news.slice(0,1);
+  busy=true;$('wMsg').textContent='';
   annPending=new Set(news);setWBusy(`採点中… ${news.length}文${left>news.length?`(全${left}文のうち)`:''}`);
   const nb=notebookList(40);
   const prompt=`You are a strict but kind TOEFL Writing coach for a Japanese learner who wants a top score.
@@ -643,9 +647,10 @@ Whole draft so far:
 
 Lines to check (score EVERY line, including greetings like "Dear Sarah," and closings like "Best regards," — for those, judge register and politeness):
 ${news.map((s,i)=>`[${i}] ${s}`).join('\n')}
+(${news.length} line${news.length>1?'s':''}: return exactly ${news.length} item${news.length>1?'s':''} in checks, i from 0 to ${news.length-1}, each with "line" copied exactly.)
 
 Return ONLY JSON, no prose:
-{"checks":[{"i":0,"ok":true,"fix":"corrected sentence (identical to original if ok)","level":1-5 (what score level THIS sentence shows on the official guide: language range, precision and accuracy, and how well it serves the task),"why":"日本語1文: この文がその点のレベルである理由(具体的に)","to5":"日本語1文: この文を5点レベルにするには何を変えるか(5なら空)","better":"a 5-level version of this sentence that keeps the idea (same as original if already 5)","issues":[{"type":"one of: 文法, 冠詞, 時制, 語法, スペル, 句読点, 文の断片, 不自然, 問題文の写し, 具体性不足","note":"日本語で短く1文"}]}],
+{"checks":[{"i":0,"line":"the line copied exactly","ok":true,"fix":"corrected sentence (identical to original if ok)","level":1-5 (what score level THIS sentence shows on the official guide: language range, precision and accuracy, and how well it serves the task),"why":"日本語1文: この文がその点のレベルである理由(具体的に)","to5":"日本語1文: この文を5点レベルにするには何を変えるか(5なら空)","better":"a 5-level version of this sentence that keeps the idea (same as original if already 5)","issues":[{"type":"one of: 文法, 冠詞, 時制, 語法, スペル, 句読点, 文の断片, 不自然, 問題文の写し, 具体性不足","note":"日本語で短く1文"}]}],
 "covered":[true or false for each required point, judged on the whole draft],
 "next":{"part":"次に書く部分(日本語, 例: 指示2:理由)","pattern":"English sentence pattern with ~ for blanks","example":"one natural example sentence that fits this task","tip":"日本語のコツ1文","notebook":[{"phrase":"a phrase from the learner's notebook (exactly as listed) that fits the next part","example":"how it would read in this response","effect":"日本語1文: 使うと何が良くなるか"}]},
 "overall":number 0-5 in halves (the score the WHOLE draft would get now under the official guide below; an unfinished draft scores lower),
@@ -659,15 +664,23 @@ ${nb.length?`The learner's phrase notebook (use for next.notebook, 0-2 items, on
     const seen=new Set(news.filter(k=>checked.has(k)));
     for(const s of news)checked.add(s);
     bump('sentences',news.length-seen.size);
-    (r.checks||[]).forEach(c=>{const o=news[c.i];if(o===undefined)return;if(!seen.has(o))addFeed(o,c);setAnn(o,c);
+    const cs=Array.isArray(r.checks)?r.checks:[];
+    const base=cs.length&&!cs.some(c=>+c.i===0)&&cs.every(c=>+c.i>=1&&+c.i<=news.length)?1:0;
+    const nrm=x=>String(x||'').toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+    for(const k of news)annTries[k]=(annTries[k]||0)+1;
+    cs.forEach(c=>{const o=news.find(k=>c.line&&nrm(k)===nrm(c.line))??news[+c.i-base];if(o===undefined)return;if(!seen.has(o))addFeed(o,c);setAnn(o,c);
       if(!ann[o]&&annTries[o]>=2)setAnn(o,{level:c.ok?3:2,why:'(簡易判定) '+(c.issues&&c.issues[0]?c.issues[0].note:'大きなミスはありません。'),to5:'「この文について質問」で詳しく聞けます。',better:c.fix&&c.fix!==o?c.fix:''})});
     if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
     if(typeof r.overall==='number')wEst={overall:r.overall,levels:r.levels||{},advice:r.advice||''};
     renderCover();if(r.next)renderNext(r.next);updateWScore();
-  }catch(e){$('wMsg').textContent='採点できませんでした: '+errText(e);annPending=new Set();busy=false;setWBusy('');return}
-  annPending=new Set();busy=false;setWBusy('');
+  }catch(e){
+    annPending=new Set();busy=false;coachLoop=false;
+    if(e&&e.code==='rate_limited'){const f=force;$('wMsg').textContent='混雑しています。30秒後に自動で採点を続けます。';setWBusy('混雑中… 30秒後に採点を再開');clearTimeout(coachRetryT);coachRetryT=setTimeout(()=>{setWBusy('');coach(f)},31000);return}
+    if(e&&e.code!=='unavailable'&&e.code!=='not_granted'&&coachErr<3){coachErr++;const f=force;setWBusy(`うまく取れなかったので再試行中…(${coachErr}/3)`);clearTimeout(coachRetryT);coachRetryT=setTimeout(()=>coach(f),1500*coachErr);return}
+    coachErr=0;$('wMsg').textContent='採点できませんでした: '+errText(e)+'(「未採点の文を採点」でやり直せます)';setWBusy('');return}
+  coachErr=0;annPending=new Set();busy=false;setWBusy('');
   const more=allSentences($('wText').value,force).some(k=>!ann[k]&&(annTries[k]||0)<3);
-  if(again||more){again=false;coach(force)}
+  if(again||more){again=false;coachLoop=true;coach(force)}else coachLoop=false;
 }
 function addFeed(orig,c){
   const box=$('wFeed');box.querySelector('.empty')?.remove();
@@ -1368,7 +1381,8 @@ function applyOpt(k,o){
 /* ---------- 答案の上に、文ごとの点数の理由と5点にする方法 ---------- */
 var ann={},annRaf=0,annKey=null,annHideT=0;
 const LVC=l=>l>=5?'l5':l>=4?'l4':l>=3?'l3':'l2';
-function setAnn(s,a){const k=String(s||'').trim();if(!k||!a)return;const raw=+a.level;if(!isFinite(raw)||raw<=0)return;const lv=Math.max(1,Math.min(5,Math.round(raw)));
+function setAnn(s,a){let k=String(s||'').trim();if(!k||!a)return;
+  {const ss=allSentences($('wText').value,true);if(!ss.includes(k)){const n=x=>x.toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();const nk=n(k);const hit=ss.find(x=>n(x)===nk)||ss.find(x=>nk.length>20&&(n(x).startsWith(nk.slice(0,25))));if(hit)k=hit}}const raw=+a.level;if(!isFinite(raw)||raw<=0)return;const lv=Math.max(1,Math.min(5,Math.round(raw)));
   ann[k]={level:lv,why:String(a.why||''),to5:String(a.to5||''),better:String(a.better||'')};queueAnn();saveDraft()}
 function queueAnn(){cancelAnimationFrame(annRaf);annRaf=requestAnimationFrame(renderAnn)}
 function renderAnn(){
@@ -1377,7 +1391,7 @@ function renderAnn(){
   const t=ta.value;let last=0,html='',n=0;
   for(const sp of sentSpans(t)){
     const k=sp.k,a=ann[k];
-    if(!a){if(!annPending.has(k))continue;const st=sp.start;html+=esc(t.slice(last,st))+`<mark class="pend" data-lv="…">${esc(k)}</mark>`;last=st+k.length;continue}
+    if(!a){if(sp.tail&&!annPending.has(k))continue;const st=sp.start,pd=annPending.has(k);html+=esc(t.slice(last,st))+`<mark class="${pd?'pend':'un'}" data-k="${esc(k)}" data-lv="${pd?'…':'?'}">${esc(k)}</mark>`;last=st+k.length;continue}
     const start=sp.start;
     html+=esc(t.slice(last,start))+`<mark class="an ${LVC(a.level)}" data-k="${esc(k)}" data-lv="${a.level}">${esc(k)}</mark>`;last=start+k.length;n++;
   }
@@ -1385,14 +1399,23 @@ function renderAnn(){
   $('wAnnHint').hidden=!n;renderGradeState();
 }
 function annAt(x,y){
-  for(const mk of $('wMirror').querySelectorAll('mark.an'))for(const r of mk.getClientRects())if(x>=r.left-2&&x<=r.right+2&&y>=r.top-4&&y<=r.bottom+4)return mk;
+  for(const mk of $('wMirror').querySelectorAll('mark.an,mark.un'))for(const r of mk.getClientRects())if(x>=r.left-2&&x<=r.right+2&&y>=r.top-4&&y<=r.bottom+4)return mk;
   return null;
 }
 function showAnnTip(mk){
-  const k=mk.dataset.k,a=ann[k];if(!a)return;
+  const k=mk.dataset.k,a=ann[k];
   clearTimeout(annHideT);
   const tip=$('annTip');
-  if(annKey!==k){
+  if(!a){
+    annKey=k;tip.dataset.k='';tip.className='anntip';
+    tip.innerHTML=`<div class="row" style="justify-content:space-between;gap:8px"><b>この文はまだ点数がありません</b><button type="button" class="x" aria-label="閉じる">×</button></div>
+      <p class="note" style="font-size:13px">${busy?'いま採点しています。少し待つと点数が付きます。':'採点が途中で止まった文です。ボタンで採点できます。'}</p>
+      <div class="row" style="margin-top:6px"><button type="button" class="sm gold" data-t="score">この文を採点</button><button type="button" class="sm" data-t="scoreall">未採点の文をすべて採点</button></div>`;
+    tip.hidden=false;
+    const r=mk.getClientRects()[0],tw=Math.min(340,innerWidth-16);tip.style.width=tw+'px';tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left))+'px';
+    const h=tip.offsetHeight;tip.style.top=(r.top-h-10>64?r.top-h-10:r.bottom+10)+'px';return;
+  }
+  if(annKey!==k||!tip.querySelector('.lvb')){
     annKey=k;
     tip.className='anntip '+LVC(a.level);
     tip.innerHTML=`<div class="row" style="justify-content:space-between;gap:8px"><b class="lvb">この文: ${a.level}点レベル</b><button type="button" class="x" aria-label="閉じる">×</button></div>
@@ -1423,7 +1446,7 @@ function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('an
   // スマホ(タップ)とキーボード: カーソルのある文を表示
   const byCaret=()=>{
     const pos=ta.selectionStart,t=ta.value;
-    for(const sp of sentSpans(t)){const k=sp.k,st=sp.start;if(pos>=st&&pos<=st+k.length&&ann[k]){const mk=[...$('wMirror').querySelectorAll('mark.an')].find(x=>x.dataset.k===k);if(mk){showAnnTip(mk);return}}}
+    for(const sp of sentSpans(t)){const k=sp.k,st=sp.start;if(pos>=st&&pos<=st+k.length){const mk=[...$('wMirror').querySelectorAll('mark.an,mark.un')].find(x=>x.dataset.k===k);if(mk){showAnnTip(mk);return}}}
     if(!tip.hidden)hideAnnTip(0);
   };
   ta.addEventListener('click',()=>{if(matchMedia('(hover:none)').matches)byCaret()});
@@ -1434,7 +1457,9 @@ function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('an
   tip.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('x')){hideAnnTip(0);return}
-    const k=annKey,a=ann[k];if(!a)return;
+    const k=annKey,a=ann[k];
+    if(b.dataset.t==='score'||b.dataset.t==='scoreall'){if(b.dataset.t==='score')annTries[k]=0;hideAnnTip(0);if(busy){again=true;return}coach(b.dataset.t==='scoreall');return}
+    if(!a)return;
     if(b.dataset.o!==undefined){const o=annOpts[k]&&annOpts[k].options&&annOpts[k].options[+b.dataset.o];if(o)applyOpt(k,o);return}
     if(b.dataset.t==='rep'){
       const v=ta.value,at=v.lastIndexOf(k);if(at<0)return;
@@ -1552,6 +1577,7 @@ store.list('drafts').then(dr=>{
   const sd=curQ&&drafts[sDraftId(curQ)];
   if(sd&&!$('sTrans').value.trim()&&sd.text){$('sTrans').value=sd.text;updateSScore()}
   fillPresets();fillQ();renderVault();renderVaultCount();
+  setTimeout(()=>{if($('wLive').checked&&$('wText').value.trim())coach(false)},900);
 });
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
   records=r;phrases=p;
