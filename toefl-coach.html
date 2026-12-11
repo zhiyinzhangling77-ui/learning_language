@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TOEFL 完全対策コーチ</title>
-<meta name="claude:search" content="TOEFL の Writing(Build a Sentence の並べ替え10問・Write an Email・Academic Discussion)と Speaking を毎日練習するコーチアプリ。自分の答案や添削について日本語で質問でき、英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点される。連続学習日数、今日のクエスト、週の目標、覚えた表現を使う場面ごとに自動で整理して復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
+<meta name="claude:search" content="TOEFL の Writing(Build a Sentence の並べ替え10問・Write an Email・Academic Discussion)と Speaking を毎日練習するコーチアプリ。自分の答案や添削について日本語で質問でき、英文を書いている途中に文ごとの添削と次に書く構文が出て、見込み点数がETS公式の採点基準に沿ってリアルタイムで上がり、日本語で書いた言いたいことを英語にして答案に挿入でき、各点数に必要なことのチェックリストが常に見える。提出すると5点満点で採点され、文ごとの点数レベルと5点にする方法が答案の文の上に出る。答案はお題ごとに保管庫へ自動保存される。連続学習日数、今日のクエスト、週の目標、覚えた表現を使う場面ごとに自動で整理して復習する表現帳がある。黒地にゴールドの差し色のダークなスマホアプリ風デザイン。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,7 @@ details.card>summary::after{content:"開く";float:right;color:var(--mute);font-
 font:17px/34px Literata,Georgia,serif;color:var(--ink);background-color:var(--card);
 background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--redbg) 42px,transparent 42px),repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px);background-position:0 14px;background-attachment:local}
 .paper:focus{outline:none;border-color:var(--gold)}
+.vlist{display:grid;gap:10px;margin-top:10px}.vrow{display:flex;gap:12px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card2)}.vmain{display:grid;gap:4px;flex:1}.vprev{font-size:14px}.vact{flex:none}@media(max-width:600px){.vrow{flex-direction:column;align-items:stretch}}
 .pwrap{position:relative}.pwrap textarea.paper{position:relative;z-index:1;resize:none;overflow:hidden;display:block}
 .paper.mirror{position:absolute;inset:0;z-index:2;pointer-events:none;background:none!important;border-color:transparent;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;min-height:0}
 .mirror mark{color:transparent;background:none;border-radius:4px;position:relative;text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:7px}
@@ -284,7 +285,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <aside class="col">
       <div class="card col" id="wSetup">
         <select id="wKind" aria-label="問題形式" hidden><option value="email">Write an Email(7分)</option><option value="discussion">Academic Discussion(10分)</option></select>
-        <div class="row"><select id="wPreset" aria-label="お題を選ぶ"></select><button id="wNew" class="sm">AIで新しいお題</button></div>
+        <div class="row"><select id="wPreset" aria-label="お題を選ぶ"></select><button id="wNew" class="sm">AIで新しいお題</button><button id="wVault" class="sm" title="書いた答案はお題ごとに自動保存されます">保管庫 <b id="wVaultN" style="color:var(--gold)"></b></button></div>
+        <p class="mute" style="margin:0;font-size:12px">答案はお題ごとに自動保存。別のお題に切り替えても消えません(✎ = 書きかけあり)。</p>
       </div>
       <details class="card" id="wTaskBox" open><summary id="wTaskTtl">お題</summary><div class="task en" id="wTask" style="margin-top:10px"></div></details>
       <div class="card" id="wCoverBox"><h3>指示チェック</h3><ul class="cover" id="wCover"></ul></div>
@@ -371,7 +373,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <h3 style="margin-top:14px">直近14日の練習時間(分)</h3><div class="days" id="lDays"></div><div class="dl" id="lDayL"></div></div>
     <div class="card"><h3>よくあるミス</h3><div class="bars" id="lBars"><p class="empty">記録が増えると表示されます。</p></div></div>
   </div>
-  <div class="card" style="margin-top:14px"><h3>これまでの答案</h3>
+  <div class="card" id="lVaultCard" style="margin-top:14px;scroll-margin-top:80px"><h3>保管庫 <span class="mute" style="font-weight:400;font-size:13px">お題ごとの書きかけ・書いた答案(自動保存)</span></h3><div id="lVault" class="vlist"></div></div>
+  <div class="card" style="margin-top:14px"><h3>これまでの答案(採点の記録)</h3>
     <table class="stack"><thead><tr><th>日時</th><th>種類</th><th>お題</th><th class="num">スコア</th></tr></thead><tbody id="lRows"></tbody></table></div>
   <p class="empty" id="lStore" style="margin-top:12px"></p>
 </section>
@@ -553,13 +556,18 @@ $('hGoSpeak').addEventListener('click',()=>showTab('speaking'));
 let task=null,checked=new Set(),covered=[],busy=false,again=false,debounce=0;
 const timer={left:420,id:0,running:false};
 const kindLabel=k=>k==='email'?'Write an Email':'Academic Discussion';
-const presets=()=>$('wKind').value==='email'?EMAILS:DISCUSS;
-function fillPresets(){$('wPreset').innerHTML=presets().map((p,i)=>`<option value="${i}">${esc(p.title)}</option>`).join('')}
+const presets=()=>{const k=$('wKind').value;const base=k==='email'?EMAILS:DISCUSS;const cu=Object.values(drafts).filter(d=>d.type==='writing'&&d.kind===k&&d.custom&&d.task&&!base.some(b=>b.title===d.task.title)).sort((a,b)=>String(a.updated).localeCompare(String(b.updated))).map(d=>({...d.task,custom:true}));return [...base,...cu]};
+function fillPresets(){const k=$('wKind').value;$('wPreset').innerHTML=presets().map((p,i)=>{const d=drafts[wDraftId(k,p.title)];return `<option value="${i}">${esc(p.title)}${p.custom?'(AI)':''}${d&&d.text&&d.text.trim()?` ✎ ${d.words}語`:''}</option>`}).join('');if(task&&task.kind===k){const i=presets().findIndex(p=>p.title===task.title);if(i>=0)$('wPreset').value=i}}
 function setTask(t){
+  if(task)saveWDraft();
   task={kind:$('wKind').value,...t};
   $('wTaskTtl').textContent='お題: '+t.title;
   $('wTask').textContent=t.text+(task.kind==='email'?'\n\n'+t.tasks.map(x=>'• '+x).join('\n'):'');
   $('wTaskBox').open=true;resetWriting(false);
+  const d=drafts[wDraftId(task.kind,task.title)];
+  $('wText').value=d?d.text||'':'';ann=d&&d.ann?d.ann:{};if(d&&typeof d.score==='number')$('wMsg').textContent=`保管庫から続きを開きました(最後の採点 ${d.score}/5)`;else if(d&&d.text)$('wMsg').textContent='保管庫から続きを開きました';words();
+  try{localStorage.setItem('toeflCoach.last.'+task.kind,task.title)}catch(e){}
+  fillPresets();saveDraft();
 }
 function renderCover(){$('wCover').innerHTML=task.tasks.map((x,i)=>`<li class="${covered[i]?'on':''}"><span class="dot">${covered[i]?'✓':i+1}</span><span>${esc(x)}</span></li>`).join('')}
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+p2(s%60)};
@@ -642,7 +650,7 @@ function addFeed(orig,c){
   latestFb=ok?`最新の添削: <span style="color:var(--ok)">✓ ${esc(orig.slice(0,60))}</span>`:`最新の添削: <span class="fix">→ ${esc(c.fix)}</span>`;
 }
 function renderNext(n){$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`}
-function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}}
+function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,custom:!!task.custom},text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}saveWDraft()}
 
 function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b><br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
 function corrHTML(list){return (list||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span>${askBtn(`「${c.original}」→「${c.fix}」について質問: `)}</div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}
@@ -678,7 +686,7 @@ Return ONLY JSON:
 {"score":number 0-5 (halves allowed),"summary":"日本語で総評2-3文","tasks":[{"point":"指示の要約(日本語)","rating":"◎ or ○ or △ or ✕","comment":"日本語1文"}],
 "corrections":[{"original":"exact sentence from the response","fix":"corrected","why":"日本語で短く"}],
 "rewrite":"a high-scoring version that keeps the learner's ideas, natural and complete",
-"phrases":[{"en":"useful expression","ja":"意味と使いどころ"}],
+"phrases":[{"en":"a reusable chunk or sentence frame with ~ for the topic-specific part (NOT a full example sentence)","ja":"意味と使いどころ"}],
 "mistake_types":["short Japanese labels like 冠詞, 文の断片, 前置詞, 具体性不足"],
 "focus":"次回いちばん意識すること(日本語1文)",
 "levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},"advice":"次の点に上げるために一番効くこと(日本語1文)",
@@ -687,7 +695,7 @@ Include every sentence that has an error in corrections. Give 3-5 phrases. In "s
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
     const added=await collectPhrases(r.phrases,'Writing: '+task.title);
-    lastW=r;for(const x of r.sentences||[])setAnn(x.s,x);if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
+    lastW=r;for(const x of r.sentences||[])setAnn(x.s,x);saveWDraft();if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
     const el=$('wResult');el.hidden=false;
     el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
     <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
@@ -709,11 +717,11 @@ async function newTask(){
 Return ONLY JSON: {"title":"日本語の短いタイトル","text":"situation paragraph in English, a blank line, then 'Write an email to NAME. In your email, do the following:'","tasks":["three bullet instructions in English"]}`
    :`Create one new TOEFL iBT "Writing for an Academic Discussion" task. A professor asks a question and two students with different opinions reply, each 2-3 sentences.
 Return ONLY JSON: {"title":"日本語の短いタイトル","text":"Professor NAME:\\n...question...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...","tasks":["自分の立場をはっきり述べる","理由と具体例を書く","他の学生の意見に触れて、新しい視点を加える"]}`;
-  try{const t=await askJSON(prompt,{modelTier:'default',effort:'low',cache:false});if(t&&t.text&&Array.isArray(t.tasks))setTask(t)}
+  try{const t=await askJSON(prompt,{modelTier:'default',effort:'low',cache:false});if(t&&t.text&&Array.isArray(t.tasks)){t.custom=true;if(presets().some(p=>p.title===t.title))t.title+=' 2';setTask(t)}}
   catch(e){$('wMsg').textContent='お題を作れませんでした: '+errText(e)}
   b.disabled=false;b.textContent='AIで新しいお題';
 }
-$('wKind').addEventListener('change',()=>{fillPresets();setTask(presets()[0])});
+$('wKind').addEventListener('change',()=>{fillPresets();setTask(lastTaskOf($('wKind').value))});
 $('wPreset').addEventListener('change',()=>setTask(presets()[+$('wPreset').value]));
 $('wNew').addEventListener('click',newTask);
 $('wStart').addEventListener('click',()=>{startTimer();if(timer.running)$('wText').focus()});
@@ -729,7 +737,7 @@ $('wText').addEventListener('input',()=>{
 
 /* ---------- Speaking ---------- */
 const sTime={left:45,id:0};let listening=false;
-function fillQ(){$('sPreset').innerHTML=QUESTIONS.map((q,i)=>`<option value="${i}">質問 ${i+1}</option>`).join('');$('sQ').textContent=QUESTIONS[0]}
+
 function setupDict(){
   if(!dict){$('sMic').hidden=true;$('sMicNote').textContent='ここでは「話す」ボタンが使えません。下の欄にタイプするか、スマホならキーボードのマイクで話して入力してください(「話す」ボタンは PC の Chrome か Claude デスクトップアプリで使えます)。';return}
   $('sMicNote').textContent='「話す」を押すと45秒のカウントが始まります。';
@@ -750,13 +758,13 @@ $('sMic').addEventListener('click',()=>{
   startSTimer();
 });
 $('sListen').addEventListener('click',()=>{if(tts)tts.speak($('sQ').textContent,{language:'en'}).catch(()=>{})});
-$('sPreset').addEventListener('change',()=>{$('sQ').textContent=QUESTIONS[+$('sPreset').value];$('sResult').innerHTML=''});
+$('sPreset').addEventListener('change',()=>{const q=sQuestions()[+$('sPreset').value];setQ(q,!QUESTIONS.includes(q))});
 $('sClear').addEventListener('click',()=>{$('sTrans').value='';$('sPartial').textContent='';$('sResult').innerHTML='';lastS=null;resetAsk('sAsk');sEst={};sPrev=0;sLiveAt=0;sElapsed=0;updateSScore()});
 $('sTrans').addEventListener('input',()=>{clearTimeout(scoreT);scoreT=setTimeout(updateSScore,250)});
 $('sNew').addEventListener('click',async e=>{
   const b=e.currentTarget;b.disabled=true;b.textContent='作成中…';
   try{const r=await askJSON(`Create one new TOEFL iBT speaking interview question about campus life, studies, technology or daily life that a test taker answers in 45 seconds. Return ONLY JSON: {"question":"..."}`,{modelTier:'default',effort:'low',cache:false});
-    if(r&&r.question){$('sQ').textContent=r.question;$('sResult').innerHTML=''}}
+    if(r&&r.question)setQ(r.question,true)}
   catch(err){$('sMsg').textContent=errText(err)}
   b.disabled=false;b.textContent='AIで新しい質問';
 });
@@ -776,8 +784,8 @@ Return ONLY JSON:
 {"score":number 0-5 (halves allowed),"summary":"日本語で総評2文","structure":"展開(理由・具体例)とつなぎの表現について日本語で1文",
 "corrections":[{"original":"phrase from the transcript","fix":"corrected","why":"日本語で短く"}],
 "better":"a natural 45-second model answer (about 100 words) that keeps the learner's idea",
-"phrases":[{"en":"useful expression","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)","levels":{"content":1-5,"lang":1-5},"advice":"次の点に上げるために一番効くこと(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
-    lastS=r;const added=await collectPhrases(r.phrases,'Speaking');
+"phrases":[{"en":"a reusable chunk or sentence frame with ~ (NOT a full example sentence)","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)","levels":{"content":1-5,"lang":1-5},"advice":"次の点に上げるために一番効くこと(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
+    lastS=r;saveSDraft();const added=await collectPhrases(r.phrases,'Speaking');
     $('sResult').innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><p>${esc(r.summary)}</p><p class="mute">${esc(r.structure)}</p><p><b>${esc(r.focus)}</b></p></div>
     <div class="card"><h3>直すところ</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
     <div class="card"><h3>模範解答</h3><div class="model">${esc(r.better)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay" class="sm">模範解答を聞く</button></div>':''}
@@ -829,8 +837,7 @@ function renderPhrases(){
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="e">${esc(p.en)}</div><span class="st ${s}">${ST[s]}</span></div>
     <p style="margin:6px 0 2px">${esc(p.ja)}</p>
     ${p.use?`<p class="puse"><b>使う場面</b>${esc(p.use)}</p>`:''}
-    ${p.ex?`<p class="pex en">${esc(p.ex)}</p>`:''}
-    ${p.alt&&p.alt.length?`<p class="mute" style="margin:4px 0 0">言い換え: <span class="en">${p.alt.map(esc).join(' / ')}</span></p>`:''}
+    
     <p class="mute" style="margin:6px 0 0;font-size:12px">${esc(p.source||'')} ・ 次の復習 ${esc(p.due)}</p>
     <div class="row" style="margin-top:10px">${tts?'<button type="button" class="sm" data-a="play">聞く</button>':''}<button type="button" class="sm" data-a="use">使ってみる</button><button type="button" class="sm" data-a="del">削除</button></div>
     <div class="use" hidden><input type="text" placeholder="この表現を使って英文を1つ書く" aria-label="英文"><div class="row"><button type="button" class="sm gold" data-a="check">AIに確認</button></div><div class="res"></div></div></div>`};
@@ -871,7 +878,7 @@ $('pAdd').addEventListener('click',async()=>{
 });
 
 /* ---------- 記録 ---------- */
-function renderLog(){
+function renderLog(){renderVault();
   const rs=Object.values(records).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   $('lStore').textContent=store.db?'記録はあなたの claude.ai アカウントに保存されています(本人のみ閲覧可)。':'記録はこのブラウザ内に保存されています。';
   const ks=[];for(let i=13;i>=0;i--)ks.push(addDays(dkey(),-i));
@@ -953,6 +960,7 @@ function updateWScore(){
   wPrev=renderRubric($('wScore'),task.kind,est,wPrev);
 }
 function updateSScore(){
+  if(typeof saveSDraft==='function')saveSDraft();
   const t=$('sTrans').value.trim(),w=(t.match(/[A-Za-z']+/g)||[]).length;
   const wpm=sElapsed>=10&&w?Math.round(w/sElapsed*60):null;
   const extra=wpm?`<div class="row" style="justify-content:space-between"><span class="mute">話す速さ(目安)</span><span>${wpm} 語/分</span></div>`:'';
@@ -1066,7 +1074,7 @@ function setWMode(m){
   $('wBuild').hidden=!build;document.querySelector('#v-writing .wg').hidden=build;if(build)$('wResult').hidden=true;
   try{localStorage.setItem('toeflCoach.wMode',m)}catch(e){}
   if(build){if(!B.items.length||(!B.res.length&&!B.slots.length))bStart(BUILD_SET);else renderBuild();return}
-  if($('wKind').value!==m){$('wKind').value=m;fillPresets();setTask(presets()[0])}
+  if($('wKind').value!==m){$('wKind').value=m;fillPresets();setTask(lastTaskOf(m))}
 }
 $('wModes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWMode(b.dataset.m)});
 
@@ -1163,7 +1171,7 @@ Return ONLY JSON: {"answer":"日本語の回答(改行は \\n)","examples":[{"en
       const ex=(r.examples||[]).filter(x=>x&&x.en);
       item.querySelector('.qa-a').className='qa-a';
       item.querySelector('.qa-a').innerHTML=esc(r.answer||'').replace(/\n/g,'<br>')+
-        (ex.length?`<div class="qex">${ex.map(x=>`<div><b class="en">${esc(x.en)}</b><br><span class="mute">${esc(x.ja||'')}</span></div>`).join('')}<button type="button" class="sm sv">例文を表現帳に追加</button></div>`:'');
+        (ex.length?`<div class="qex">${ex.map(x=>`<div><b class="en">${esc(x.en)}</b><br><span class="mute">${esc(x.ja||'')}</span></div>`).join('')}<button type="button" class="sm sv">使える型を表現帳に追加</button></div>`:'');
       const sv=item.querySelector('.sv');
       if(sv)sv.addEventListener('click',async()=>{const n=await collectPhrases(ex,'質問から');sv.textContent=n?`表現帳に${n}個追加しました`:'すでに表現帳にあります';sv.disabled=true;renderHome()});
       const fu=(r.followups||[]).filter(Boolean).slice(0,3);
@@ -1213,30 +1221,33 @@ const PCAT=Object.fromEntries(PCATS.map(c=>[c[0],c]));
 let orgBusy=false,orgAgain=false;
 async function organizePhrases(all){
   if(orgBusy){orgAgain=true;return}
-  const todo=Object.values(phrases).filter(p=>all||!p.cat);
+  const todo=Object.values(phrases).filter(p=>all||!p.cat||!p.gen);
   if(!todo.length)return;
   orgBusy=true;setOrgMsg(`${todo.length}個を整理しています…`);
   try{
     for(let i=0;i<todo.length;i+=25){
       const batch=todo.slice(i,i+25);
       const known=Object.values(phrases).filter(p=>p.cat&&!batch.includes(p)).slice(0,80).map(p=>`${p.id}: ${p.en}`).join('\n');
-      const r=await askJSON(`Organize a Japanese TOEFL learner's phrase notebook. For each phrase, choose ONE category id, rewrite the Japanese meaning clearly, say in Japanese when to use it on the TOEFL, and give one short natural example sentence.
+      const r=await askJSON(`Organize a Japanese TOEFL learner's phrase notebook. The notebook must keep ONLY the reusable, general part of each phrase, not a full example sentence. For each phrase: turn it into the shortest reusable chunk or sentence frame, replacing topic-specific words with ~ (e.g. "I was wondering if you could help me move the meeting." -> "I was wondering if you could ~"; "Online classes save students a lot of time." -> "save ~ a lot of time"); keep single useful words or collocations as they are. Then choose ONE category id, write the Japanese meaning of the chunk clearly, and say in Japanese when to use it on the TOEFL.
 Categories (id: name — when):
 ${PCATS.map(c=>`${c[0]}: ${c[1]} — ${c[2]}`).join('\n')}
 Phrases already in the notebook (id: phrase):
 ${known||'(none)'}
 Phrases to organize:
 ${batch.map(p=>`${p.id}: ${p.en} | ${p.ja}`).join('\n')}
-If a phrase to organize means the same as one already in the notebook (or another one in this list) and is only a small variation, set "dup_of" to that id; otherwise null.
-Return ONLY JSON: {"items":[{"id":"...","cat":"category id","ja":"意味(短く)","use":"使う場面(日本語1文。例: 苦情メールで相手を責めずに問題を伝えるとき)","ex":"one natural English example using the phrase","dup_of":null}]}`,{modelTier:'default',effort:'low',cache:false});
+If the reusable chunk is the same as (or only a small variation of) one already in the notebook or another one in this list, set "dup_of" to that id; otherwise null.
+Return ONLY JSON: {"items":[{"id":"...","en":"the reusable chunk with ~","cat":"category id","ja":"意味(短く)","use":"使う場面(日本語1文。例: 苦情メールで相手を責めずに問題を伝えるとき)","dup_of":null}]}`,{modelTier:'default',effort:'low',cache:false});
       for(const it of r.items||[]){
         const p=phrases[it.id];if(!p)continue;
         if(it.dup_of&&it.dup_of!==p.id&&phrases[it.dup_of]&&!batch.some(b=>b.id===it.dup_of&&b.added>p.added)){
           const keep=phrases[it.dup_of];
-          if(!keep.alt)keep.alt=[];if(!keep.alt.includes(p.en)&&keep.alt.length<4)keep.alt.push(p.en);
-          delete phrases[p.id];await store.del('phrases',p.id);await store.put('phrases',keep);continue;
+          delete phrases[p.id];await store.del('phrases',p.id);continue;
         }
-        const n={...p,cat:PCAT[it.cat]?it.cat:'vocab',ja:String(it.ja||p.ja),use:String(it.use||''),ex:String(it.ex||'')};
+        const en=String(it.en||p.en).trim();
+        const same=Object.values(phrases).find(o=>o.id!==p.id&&o.en.toLowerCase().trim()===en.toLowerCase());
+        if(same){delete phrases[p.id];await store.del('phrases',p.id);continue}
+        const n={...p,en,cat:PCAT[it.cat]?it.cat:'vocab',ja:String(it.ja||p.ja),use:String(it.use||''),gen:true};delete n.ex;
+        if(en!==p.en&&!n.orig)n.orig=p.en;
         phrases[p.id]=n;await store.put('phrases',n);
       }
       renderPhrases();
@@ -1329,21 +1340,114 @@ function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('an
   });
 }
 
+/* ---------- 保管庫: お題ごとに答案を自動保存(アカウント → だめならこのブラウザ) ---------- */
+var drafts={},draftT=0,dirtyD=new Set(),curQ=null,customQ=[];
+const hkey=s=>{let h=5381;for(const c of String(s))h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+const wDraftId=(kind,title)=>'w_'+kind+'_'+hkey(title);
+const sDraftId=q=>'s_'+hkey(q);
+function touchDraft(id){dirtyD.add(id);clearTimeout(draftT);draftT=setTimeout(flushDrafts,1200);renderVaultCount()}
+async function flushDrafts(){clearTimeout(draftT);const ids=[...dirtyD];dirtyD.clear();for(const id of ids){if(drafts[id])await store.put('drafts',drafts[id]);else await store.del('drafts',id)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDrafts()});
+addEventListener('pagehide',()=>flushDrafts());
+function saveWDraft(){
+  if(!task)return;
+  const id=wDraftId(task.kind,task.title),old=drafts[id],text=$('wText').value;
+  const custom=!!(task.custom||(old&&old.custom));
+  if(!text.trim()&&!custom){if(old){delete drafts[id];touchDraft(id)}return}
+  drafts[id]={...(old||{}),id,type:'writing',kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks},custom,text,ann:ann||{},
+    words:(text.match(/[A-Za-z0-9'’-]+/g)||[]).length,updated:stamp(),score:lastW&&typeof lastW.score==='number'?lastW.score:(old?old.score:undefined)};
+  touchDraft(id);
+}
+function saveSDraft(){
+  if(!curQ)return;
+  const id=sDraftId(curQ),old=drafts[id],text=$('sTrans').value,custom=customQ.includes(curQ)||!!(old&&old.custom);
+  if(!text.trim()&&!custom){if(old){delete drafts[id];touchDraft(id)}return}
+  if(old&&old.text===text&&old.custom===custom)return;
+  drafts[id]={...(old||{}),id,type:'speaking',kind:'interview',title:curQ.slice(0,80),q:curQ,custom,text,words:(text.match(/[A-Za-z']+/g)||[]).length,updated:stamp(),score:lastS&&typeof lastS.score==='number'?lastS.score:(old?old.score:undefined)};
+  touchDraft(id);
+}
+const sQuestions=()=>[...QUESTIONS,...customQ.filter(q=>!QUESTIONS.includes(q))];
+function fillQ(){
+  const qs=sQuestions();
+  $('sPreset').innerHTML=qs.map((q,i)=>{const d=drafts[sDraftId(q)];return `<option value="${i}">質問 ${i+1}${i>=QUESTIONS.length?'(AI)':''}${d&&d.text&&d.text.trim()?` ✎ ${d.words}語`:''} ・ ${esc(q.slice(0,28))}…</option>`}).join('');
+  const i=qs.indexOf(curQ);if(i>=0)$('sPreset').value=i;
+}
+function setQ(q,custom){
+  if(curQ)saveSDraft();
+  if(custom&&!customQ.includes(q))customQ.push(q);
+  curQ=q;$('sQ').textContent=q;
+  const d=drafts[sDraftId(q)];
+  $('sTrans').value=d?d.text||'':'';$('sPartial').textContent='';$('sResult').innerHTML='';
+  lastS=null;if(ASK.sAsk)resetAsk('sAsk');sEst={};sPrev=0;sLiveAt=0;sElapsed=0;
+  if(custom)saveSDraft();
+  fillQ();updateSScore();
+  try{localStorage.setItem('toeflCoach.lastQ',q)}catch(e){}
+}
+function openWTask(kind,t){
+  if(wMode!==kind){wMode=kind;for(const b of $('wModes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===kind);$('wBuild').hidden=true;document.querySelector('#v-writing .wg').hidden=false;try{localStorage.setItem('toeflCoach.wMode',kind)}catch(e){}}
+  if($('wKind').value!==kind){$('wKind').value=kind;fillPresets()}
+  setTask(t);
+}
+function lastTaskOf(kind){let ttl=null;try{ttl=localStorage.getItem('toeflCoach.last.'+kind)}catch(e){}
+  const list=kind==='email'?EMAILS:DISCUSS;const all=[...list,...Object.values(drafts).filter(d=>d.type==='writing'&&d.kind===kind&&d.custom&&d.task).map(d=>({...d.task,custom:true}))];
+  return all.find(p=>p.title===ttl)||all[0]}
+function renderVaultCount(){const n=Object.values(drafts).filter(d=>d.text&&d.text.trim()).length;const el=$('wVaultN');if(el)el.textContent=n||''}
+function renderVault(){
+  const el=$('lVault');if(!el)return;
+  const list=Object.values(drafts).filter(d=>(d.text&&d.text.trim())||d.custom).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+  const lab={email:'Email',discussion:'Discussion',interview:'Speaking'};
+  el.innerHTML=list.length?list.map(d=>`<div class="vrow" data-id="${esc(d.id)}">
+     <div class="vmain"><div class="row" style="gap:8px"><span class="pill">${lab[d.kind]||d.kind}</span>${d.custom?'<span class="pill" style="color:var(--blue)">AIのお題</span>':''}<b>${esc(d.title)}</b></div>
+     <div class="mute vprev en">${d.text&&d.text.trim()?esc(d.text.replace(/\s+/g,' ').slice(0,110))+(d.text.length>110?'…':''):'(まだ書いていません)'}</div>
+     <div class="mute" style="font-size:12px">${d.words||0}語 ・ ${esc(String(d.updated||'').replace('T',' ').slice(0,16))}${typeof d.score==='number'?` ・ 最後の採点 ${d.score}/5`:''}</div></div>
+     <div class="row vact"><button type="button" class="sm gold" data-v="open">開いて続きを書く</button><button type="button" class="sm" data-v="del">削除</button></div></div>`).join('')
+   :'<p class="empty">まだありません。Writing や Speaking で書く(話す)と、お題ごとにここへ自動で保存されます。</p>';
+}
+$('lVault').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-v]');if(!b)return;
+  const d=drafts[b.closest('.vrow').dataset.id];if(!d)return;
+  if(b.dataset.v==='open'){
+    if(d.type==='speaking'){showTab('speaking');setQ(d.q,d.custom)}
+    else{showTab('writing');openWTask(d.kind,{...d.task,custom:d.custom})}
+    scrollTo({top:0});
+  }else if(b.dataset.v==='del'){
+    if(!b.dataset.sure){b.dataset.sure='1';b.textContent='本当に削除';return}
+    const cur=(d.type==='writing'&&task&&wDraftId(task.kind,task.title)===d.id)||(d.type==='speaking'&&curQ&&sDraftId(curQ)===d.id);
+    delete drafts[d.id];touchDraft(d.id);await flushDrafts();
+    if(d.type==='speaking'){customQ=customQ.filter(q=>q!==d.q);if(cur){curQ=null;setQ(QUESTIONS[0])}else fillQ()}
+    else if(cur){$('wText').value='';ann={};task={...task,custom:false};if(d.custom)openWTask(d.kind,(d.kind==='email'?EMAILS:DISCUSS)[0]);else{words();fillPresets()}}
+    else fillPresets();
+    renderVault();renderVaultCount();
+  }
+});
+$('wVault').addEventListener('click',()=>{showTab('log');setTimeout(()=>$('lVaultCard').scrollIntoView({block:'start'}),50)});
+
 /* ---------- 起動 ---------- */
-fillPresets();fillQ();
 let draft=null;try{draft=JSON.parse(localStorage.getItem('toeflCoach.draft')||'null')}catch(e){}
-if(draft&&draft.kind){$('wKind').value=draft.kind;fillPresets()}
-const si=presets().findIndex(p=>draft&&p.title===draft.title);
-setTask(presets()[si<0?0:si]);if(si>=0)$('wPreset').value=si;
-if(draft&&draft.text&&si>=0){$('wText').value=draft.text;if(draft.ann&&typeof draft.ann==='object')ann=draft.ann;words()}
+{let lq=null;try{lq=localStorage.getItem('toeflCoach.lastQ')}catch(e){}if(lq&&!QUESTIONS.includes(lq))customQ.push(lq);curQ=lq||QUESTIONS[0];$('sQ').textContent=curQ;fillQ()}
+if(draft&&draft.kind){$('wKind').value=draft.kind}
+fillPresets();
+{const si=presets().findIndex(p=>draft&&p.title===draft.title);
+ const t=si>=0?presets()[si]:draft&&draft.task&&draft.task.text?{...draft.task,custom:true}:lastTaskOf($('wKind').value);
+ setTask(t);
+ if(draft&&draft.title===t.title&&draft.text){$('wText').value=draft.text;if(draft.ann&&typeof draft.ann==='object')ann=draft.ann;words();saveWDraft()}}
 
 updateSScore();
 {let m='email';try{m=localStorage.getItem('toeflCoach.wMode')||$('wKind').value}catch(e){}if(m!=='build'&&draft&&draft.text&&draft.kind)m=draft.kind;setWMode(m)}
 renderHome();
+store.list('drafts').then(dr=>{
+  for(const [k,v] of Object.entries(dr))if(!drafts[k]||String(v.updated)>String(drafts[k].updated))drafts[k]=v;
+  for(const d of Object.values(drafts))if(d.type==='speaking'&&d.custom&&d.q&&!customQ.includes(d.q))customQ.push(d.q);
+  const wd=task&&drafts[wDraftId(task.kind,task.title)];
+  if(wd&&!$('wText').value.trim()&&wd.text){$('wText').value=wd.text;ann=wd.ann||{};words()}
+  const sd=curQ&&drafts[sDraftId(curQ)];
+  if(sd&&!$('sTrans').value.trim()&&sd.text){$('sTrans').value=sd.text;updateSScore()}
+  fillPresets();fillQ();renderVault();renderVaultCount();
+});
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
   records=r;phrases=p;
   for(const [k,v] of Object.entries(days)){const o=d[k]||blankDay(k);for(const f of ['sec','sentences','writing','speaking','reviews'])o[f]=(o[f]||0)+(v[f]||0);d[k]=o;dayDirty=true}
-  days=d;loaded=true;renderHome();renderPhrases();if(Object.values(phrases).some(p=>!p.cat))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
+  days=d;loaded=true;renderHome();renderPhrases();if(Object.values(phrases).some(p=>!p.cat||!p.gen))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
 });
 const h=location.hash.slice(1);if(TABS.includes(h)&&h!=='home')showTab(h);
 }
