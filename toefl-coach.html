@@ -80,6 +80,17 @@ font:17px/34px Literata,Georgia,serif;color:var(--ink);background-color:var(--ca
 background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--redbg) 42px,transparent 42px),repeating-linear-gradient(var(--card) 0 33px,var(--rule) 33px 34px);background-position:0 14px;background-attachment:local}
 .paper:focus{outline:none;border-color:var(--gold)}
 .vlist{display:grid;gap:10px;margin-top:10px}.vrow{display:flex;gap:12px;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card2)}.vmain{display:grid;gap:4px;flex:1}.vprev{font-size:14px}.vact{flex:none}@media(max-width:600px){.vrow{flex-direction:column;align-items:stretch}}
+.gstate{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gstate.busy{color:var(--gold);font-weight:700}.gstate.ok{color:var(--ok)}.gstate.todo{color:var(--blue)}
+.gstate .dot,.note .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.gstate .dot,.note .dot,.mirror mark.pend{animation:none}}
+.mini-only{display:none}.live.mini .mini-only{display:inline-flex}
+#wBar .gstate{flex-basis:100%;order:9}#wBar .gstate:empty{display:none}
+.mirror mark.pend{text-decoration:underline dotted;text-decoration-color:var(--mute);text-underline-offset:7px;animation:pulse 1.2s ease-in-out infinite}
+.mirror mark.pend::before{background:var(--mute)}
+.opt2{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;background:var(--card2)}.opt2 .bt2{font-family:Literata,Georgia,serif;font-size:15px;margin:4px 0}.opt2 .eff{font-size:13px;color:var(--mute)}.opt2 button{margin-top:6px}
+.lvs{font-size:12px;font-weight:700}.lvs.l2{color:var(--red)}.lvs.l3{color:var(--gold)}.lvs.l4{color:var(--blue)}.lvs.l5{color:var(--ok)}
+.nbk{margin-top:10px;padding-top:10px;border-top:1px solid rgba(143,176,255,.25)}.nbi{margin-top:6px}
 .pwrap{position:relative}.pwrap textarea.paper{position:relative;z-index:1;resize:none;overflow:hidden;display:block}
 .paper.mirror{position:absolute;inset:0;z-index:2;pointer-events:none;background:none!important;border-color:transparent;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;min-height:0}
 .mirror mark{color:transparent;background:none;border-radius:4px;position:relative;text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:7px}
@@ -296,13 +307,13 @@ td.num,th.num{text-align:right;white-space:nowrap}
         <span class="timer" id="wTimer">7:00</span>
         <button id="wStart" class="gold">開始</button>
         <button id="wReset" class="sm">リセット</button>
-        <span class="wc" id="wWords">0 words</span>
+        <span class="wc" id="wWords">0 words</span><span class="gstate" id="wGrade" aria-live="polite"></span>
         <label class="sw"><input type="checkbox" id="wLive" checked>リアルタイム添削</label>
       </div>
       <div class="pwrap" id="wPaper"><div class="paper mirror" id="wMirror" aria-hidden="true"></div><textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea></div>
       <p class="annhint" id="wAnnHint" hidden>下線の文にカーソルを合わせる(スマホはタップ)と、<b>その文が何点レベルか・理由・5点にする方法</b>が文の上に出ます。<span class="lg"><i class="l2"></i>1〜2点 <i class="l3"></i>3点 <i class="l4"></i>4点 <i class="l5"></i>5点</span></p>
       <div id="annTip" class="anntip" hidden role="tooltip"></div>
-      <div class="bar" id="wActs"><button id="wCheck">今の文をチェック</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
+      <div class="bar" id="wActs"><button id="wCheck">未採点の文を採点</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
       <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
       <div class="card ask" id="wAsk" data-mode="writing"></div>
     </div>
@@ -582,7 +593,7 @@ function startTimer(){
 function resetWriting(clearText=true){
   clearInterval(timer.id);timer.running=false;timer.left=limit();drawTimer();$('wStart').textContent='開始';
   if(clearText){$('wText').value='';try{localStorage.removeItem('toeflCoach.draft')}catch(e){}}
-  wEst={};wPrev=0;latestFb='';wFbLog=[];ann={};lastW=null;if(ASK.wAsk)resetAsk('wAsk');checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
+  wEst={};wPrev=0;latestFb='';wFbLog=[];ann={};annOpts={};annTries={};lastW=null;if(ASK.wAsk)resetAsk('wAsk');checked=new Set();$('wFeed').innerHTML='<p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p>';
   $('wResult').hidden=true;$('wMsg').textContent='';covered=task.tasks.map(()=>false);renderCover();words();updateWScore();
 }
 function words(){const n=($('wText').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('wWords').textContent=n+' words';if(typeof queueAnn==='function')queueAnn();return n}
@@ -591,10 +602,14 @@ async function coach(force){
   if(!task)return;
   if(busy){again=true;return}
   const text=$('wText').value;
-  let news=doneSentences(text).filter(s=>!checked.has(s));
-  if(force&&!news.length)news=doneSentences(text).slice(-1);
-  if(!news.length)return;
-  news=news.slice(-3);busy=true;$('wMsg').textContent='';
+  const all=allSentences(text,force);
+  for(const k of all)if(isGreeting(k))checked.add(k);
+  let news=all.filter(k=>!isGreeting(k)&&!ann[k]&&(annTries[k]||0)<2);
+  if(!news.length){if(force)$('wMsg').textContent='書いた文はすべて採点済みです。';renderGradeState();return}
+  const left=news.length;news=news.slice(0,6);busy=true;$('wMsg').textContent='';
+  for(const k of news)annTries[k]=(annTries[k]||0)+1;
+  annPending=new Set(news);setWBusy(`採点中… ${news.length}文${left>news.length?`(全${left}文のうち)`:''}`);
+  const nb=notebookList(40);
   const prompt=`You are a strict but kind TOEFL Writing coach for a Japanese learner who wants a top score.
 Task type: ${kindLabel(task.kind)}
 Task prompt:
@@ -612,13 +627,13 @@ ${news.map((s,i)=>`[${i}] ${s}`).join('\n')}
 Return ONLY JSON, no prose:
 {"checks":[{"i":0,"ok":true,"fix":"corrected sentence (identical to original if ok)","level":1-5 (what score level THIS sentence shows on the official guide: language range, precision and accuracy, and how well it serves the task),"why":"日本語1文: この文がその点のレベルである理由(具体的に)","to5":"日本語1文: この文を5点レベルにするには何を変えるか(5なら空)","better":"a 5-level version of this sentence that keeps the idea (same as original if already 5)","issues":[{"type":"one of: 文法, 冠詞, 時制, 語法, スペル, 句読点, 文の断片, 不自然, 問題文の写し, 具体性不足","note":"日本語で短く1文"}]}],
 "covered":[true or false for each required point, judged on the whole draft],
-"next":{"part":"次に書く部分(日本語, 例: 指示2:理由)","pattern":"English sentence pattern with ~ for blanks","example":"one natural example sentence that fits this task","tip":"日本語のコツ1文"},
+"next":{"part":"次に書く部分(日本語, 例: 指示2:理由)","pattern":"English sentence pattern with ~ for blanks","example":"one natural example sentence that fits this task","tip":"日本語のコツ1文","notebook":[{"phrase":"a phrase from the learner's notebook (exactly as listed) that fits the next part","example":"how it would read in this response","effect":"日本語1文: 使うと何が良くなるか"}]},
 "overall":number 0-5 in halves (the score the WHOLE draft would get now under the official guide below; an unfinished draft scores lower),
 "levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},
 "advice":"次の点に上げるために一番効くこと(日本語1文、具体的に)"}
 ${rubricEN(task.kind)}
 Judge strictly like a real ETS rater.
-Rules: flag only real problems a TOEFL rater would notice. A salutation line like "Dear Sarah," is fine. If a line copies the task prompt almost word for word, flag 問題文の写し. Keep fixes minimal and keep the learner's ideas.`;
+${nb.length?`The learner's phrase notebook (use for next.notebook, 0-2 items, only phrases that truly fit the next part):\n${nb.map(p=>'- '+p.en).join('\n')}\n`:'next.notebook must be an empty list.\n'}Rules: flag only real problems a TOEFL rater would notice. A salutation line like "Dear Sarah," is fine. If a line copies the task prompt almost word for word, flag 問題文の写し. Keep fixes minimal and keep the learner's ideas.`;
   try{
     const r=await askJSON(prompt,{modelTier:'quick',effort:'low',cache:false});
     for(const s of news)checked.add(s);
@@ -627,8 +642,9 @@ Rules: flag only real problems a TOEFL rater would notice. A salutation line lik
     if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
     if(typeof r.overall==='number')wEst={overall:r.overall,levels:r.levels||{},advice:r.advice||''};
     renderCover();if(r.next)renderNext(r.next);updateWScore();
-  }catch(e){$('wMsg').textContent=errText(e)}
-  busy=false;if(again){again=false;coach()}
+  }catch(e){$('wMsg').textContent='採点できませんでした: '+errText(e);annPending=new Set();busy=false;setWBusy('');return}
+  annPending=new Set();busy=false;setWBusy('');
+  if(again||left>news.length){again=false;coach(force)}
 }
 function addFeed(orig,c){
   const box=$('wFeed');box.querySelector('.empty')?.remove();
@@ -649,7 +665,7 @@ function addFeed(orig,c){
   box.prepend(d);
   latestFb=ok?`最新の添削: <span style="color:var(--ok)">✓ ${esc(orig.slice(0,60))}</span>`:`最新の添削: <span class="fix">→ ${esc(c.fix)}</span>`;
 }
-function renderNext(n){$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`}
+function renderNext(n){const nb=(n.notebook||[]).filter(x=>x&&x.phrase);$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`+(nb.length?`<div class="nbk"><div class="k">表現帳の表現を使うなら</div>${nb.map(x=>`<div class="nbi"><span class="pill">${esc(x.phrase)}</span><div class="ex">${esc(x.example||'')}</div><div class="tip" style="margin-top:2px">${esc(x.effect||'')}</div></div>`).join('')}</div>`:'')}
 function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,custom:!!task.custom},text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}saveWDraft()}
 
 function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b><br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
@@ -668,7 +684,7 @@ async function submitWriting(){
   const text=$('wText').value.trim();
   if(words()<15){$('wMsg').textContent='もう少し書いてから提出しましょう。';return}
   clearInterval(timer.id);timer.running=false;$('wStart').textContent='再開';
-  const btn=$('wSubmit');btn.disabled=true;btn.textContent='採点中…';$('wMsg').textContent='';
+  const btn=$('wSubmit');btn.disabled=true;btn.textContent='採点中…';$('wMsg').textContent='';setWBusy('答案全体を採点中…(30秒ほど)');
   const used=limit()-timer.left;
   const prompt=`You are an experienced TOEFL iBT Writing rater and coach. Score this ${kindLabel(task.kind)} response on the official 0-5 scale and coach a Japanese learner.
 Use this official guide:
@@ -695,7 +711,7 @@ Include every sentence that has an error in corrections. Give 3-5 phrases. In "s
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
     const added=await collectPhrases(r.phrases,'Writing: '+task.title);
-    lastW=r;for(const x of r.sentences||[])setAnn(x.s,x);saveWDraft();if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
+    lastW=r;for(const x of r.sentences||[])setAnn(x.s,x);saveWDraft();setWBusy('');setTimeout(()=>coach(true),300);if(typeof r.score==='number'){wEst={overall:r.score,levels:r.levels||wEst.levels||{},advice:r.advice||''};updateWScore()}
     const el=$('wResult');el.hidden=false;
     el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
     <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
@@ -707,6 +723,7 @@ Include every sentence that has an error in corrections. Give 3-5 phrases. In "s
     const rec={id:'w'+Date.now(),at:stamp(),skill:'writing',kind:task.kind,title:task.title,score:+r.score||0,words:words(),mistakes:(r.mistake_types||[]).slice(0,8),text,focus:r.focus||''};
     records[rec.id]=rec;sessionTypes=[];bump('writing');await store.put('records',rec);saveDay();
   }catch(e){$('wMsg').textContent='採点できませんでした: '+errText(e)}
+  if(wBusyText.startsWith('答案全体'))setWBusy('');
   btn.disabled=false;btn.textContent='提出して採点';
 }
 async function newTask(){
@@ -771,7 +788,7 @@ $('sNew').addEventListener('click',async e=>{
 $('sGrade').addEventListener('click',async e=>{
   const ans=$('sTrans').value.trim();
   if(ans.split(/\s+/).length<8){$('sMsg').textContent='もう少し話して(書いて)から採点しましょう。';return}
-  const b=e.currentTarget;b.disabled=true;b.textContent='採点中…';$('sMsg').textContent='';
+  const b=e.currentTarget;b.disabled=true;b.textContent='採点中…';$('sMsg').textContent='';setSBusy('回答を採点中…(30秒ほど)');
   const q=$('sQ').textContent;
   try{
     const r=await askJSON(`You are a TOEFL iBT Speaking rater and coach for a Japanese learner. The answer below is a speech-to-text transcript of a 45-second response, so ignore punctuation and capitalization. You cannot hear pace or pronunciation: score content and language only and say so.
@@ -795,7 +812,7 @@ Return ONLY JSON:
     if(typeof r.score==='number'){sEst={overall:r.score,levels:r.levels||{},advice:r.advice||''};updateSScore()}
     records[rec.id]=rec;bump('speaking');await store.put('records',rec);saveDay();
   }catch(err){$('sMsg').textContent='採点できませんでした: '+errText(err)}
-  b.disabled=false;b.textContent='採点する';
+  setSBusy('');b.disabled=false;b.textContent='採点する';
 });
 
 /* ---------- 表現帳 ---------- */
@@ -941,11 +958,12 @@ function renderRubric(el,kind,est,prev,extra){
   const wasOpen=el.querySelector('details')?.open;
   const need=R.crit.filter(c=>c.d[target]&&!c.audio&&!(lv[c.k]>=target)).map(c=>`<li>・<b>${esc(c.ja)}</b>: ${esc(c.d[target])}</li>`);
     const dots=n=>[1,2,3,4,5].map(i=>`<span style="color:${i<=n?'var(--gold)':'var(--line)'}">●</span>`).join('');
-  el.innerHTML=`<div class="top2"><span class="num">${has?prev:'–'}</span><span class="of">/ 5<br>${has?'いまの見込み':'書き始めると判定します'}</span><span class="mute" style="margin-left:auto;font-size:12px">${el.classList.contains('mini')?'開く ▾':'たたむ ▴'}</span><span class="bump"></span></div>
+  el.innerHTML=`<div class="top2"><span class="num">${has?prev:'–'}</span><span class="of">/ 5<br>${has?'いまの見込み':'書き始めると判定します'}</span>${(el.id==='wScore'?wBusyText:el.id==='sScore'?sBusyText:'')?'<span class="gstate busy mini-only"><span class="dot"></span>採点中</span>':''}<span class="mute" style="margin-left:auto;font-size:12px">${el.classList.contains('mini')?'開く ▾':'たたむ ▴'}</span><span class="bump"></span></div>
    <div class="meterb"><span style="width:${has?s/5*100:0}%"></span></div>
    <div class="crit" style="display:grid;gap:2px;margin-top:10px;font-size:13px">${R.crit.map(c=>`<div class="row" style="justify-content:space-between;gap:6px"><span>${esc(c.ja)}</span><span>${c.audio?'<span class="mute">音声で判定</span>':lv[c.k]?dots(lv[c.k]):'<span class="mute">–</span>'}</span></div>`).join('')}${extra||''}</div>
    <div class="todo">${est.advice?`<p style="margin:0 0 6px;color:var(--blue)"><b style="color:var(--blue)">いまやること:</b> ${esc(est.advice)}</p>`:''}<b>${s===5?'5点を保つには':`次は ${target}点の基準(ETS)`}</b><ul style="list-style:none;margin:4px 0 0;padding:0">${s===5?'<li>ミスがないか最後に見直しましょう。</li>':need.join('')||'<li>文字で判定できる項目は満たしています。</li>'}</ul></div>
    ${el.id==='wScore'&&latestFb?`<div class="latest">${latestFb}</div>`:''}
+   ${(el.id==='wScore'?wBusyText:el.id==='sScore'?sBusyText:'')?`<div class="gstate busy" style="margin-top:8px"><span class="dot"></span>${esc(el.id==='wScore'?wBusyText:sBusyText)}</div>`:''}
    <details class="ladder"${wasOpen?' open':''}><summary>ETS公式の採点基準(5〜0点すべて)</summary>${[5,4,3,2,1].map(b=>`<div class="band ${s!==null&&s>=b?'done':''} ${b===target?'next':''}"><span class="bn">${b}</span><ul><li style="grid-template-columns:1fr"><b>${esc(R.general[b])}</b></li>${R.crit.filter(c=>c.d[b]).map(c=>`<li class="${!c.audio&&lv[c.k]>=b?'on':''}"><i>${c.audio?'・':lv[c.k]>=b?'✓':'○'}</i><span>${esc(c.ja)}: ${esc(c.d[b])}${c.audio?'(音声の項目。文字起こしでは判定できないので録音を聞いて確認)':''}</span></li>`).join('')}</ul></div>`).join('')}
    <div class="band"><span class="bn">0</span><ul><li style="grid-template-columns:1fr">${esc(R.general[0])}</li></ul></div>
    <p class="mute" style="font-size:12px;margin:8px 0 0">出典: <a href="${R.src}" style="color:var(--blue)">ETS ${esc(R.name)} Scoring Guide</a>(英語原文を要約して和訳)。語数の指定は公式基準にありません。見込み点数は Claude がこの基準で判定した練習用の目安です。</p></details>`;
@@ -971,7 +989,7 @@ function updateSScore(){
 let sLiveT=0;
 async function liveSpeak(){
   const t=$('sTrans').value.trim();if(!t||sLiveBusy)return;
-  sLiveBusy=true;sLiveAt=(t.match(/[A-Za-z']+/g)||[]).length;
+  sLiveBusy=true;sLiveAt=(t.match(/[A-Za-z']+/g)||[]).length;if(!sBusyText)setSBusy('見込み点を計算中…');
   try{
     const r=await askJSON(`${rubricEN('interview')}
 You only have a speech-to-text transcript, so you cannot judge pace or pronunciation. Estimate the score from content and language only.
@@ -980,7 +998,7 @@ Transcript so far: """${t}"""
 Return ONLY JSON: {"overall":number 0-5 in halves,"levels":{"content":1-5,"lang":1-5},"advice":"次の点に上げるために一番効くこと(日本語1文)"}`,{modelTier:'quick',effort:'low',cache:false});
     if(r&&typeof r.overall==='number'){sEst=r;updateSScore()}
   }catch(e){}
-  sLiveBusy=false;
+  sLiveBusy=false;if(sBusyText==='見込み点を計算中…')setSBusy('');
 }
 
 /* ---------- Build a Sentence(並べ替え) ---------- */
@@ -1260,6 +1278,70 @@ Return ONLY JSON: {"items":[{"id":"...","en":"the reusable chunk with ~","cat":"
 function setOrgMsg(t){const m=$('pOrgMsg');if(m)m.textContent=t}
 $('pOrg').addEventListener('click',()=>organizePhrases(true));
 
+/* ---------- 採点中の表示 ---------- */
+var wBusyText='',sBusyText='',annPending=new Set();
+function setWBusy(t){wBusyText=t||'';updateWScore();renderGradeState();queueAnn()}
+function setSBusy(t){sBusyText=t||'';updateSScore()}
+var annTries={};
+function isGreeting(k){const nw=k.split(/\s+/).length;return nw<=2||(/,$/.test(k)&&nw<=4)}
+function allSentences(t,withTail){const out=doneSentences(t);if(withTail){const tail=t.slice(t.search(/[^.!?\n]*$/)).trim();if(tail.split(/\s+/).length>=3&&!out.includes(tail))out.push(tail)}return out}
+function renderGradeState(){
+  const el=$('wGrade');if(!el)return;
+  const ss=allSentences($('wText').value,false).filter(k=>!isGreeting(k));
+  const done=ss.filter(k=>ann[k]).length;
+  if(wBusyText){el.className='gstate busy';el.innerHTML=`<span class="dot"></span>${esc(wBusyText)}`}
+  else if(ss.length&&done<ss.length){el.className='gstate todo';el.innerHTML=`採点済み ${done}/${ss.length}文 ・ 未採点 ${ss.length-done}文`}
+  else if(ss.length){el.className='gstate ok';el.innerHTML=`✓ 全${ss.length}文 採点済み`}
+  else{el.className='gstate';el.innerHTML=''}
+}
+
+/* ---------- 表現帳の表現を使った書き換えの選択肢 ---------- */
+var annOpts={};
+function notebookList(n){
+  const rank=p=>p.box>=4?2:p.box>=1?0:1;
+  return Object.values(phrases).sort((a,b)=>rank(a)-rank(b)||String(b.added).localeCompare(String(a.added))).slice(0,n||60);
+}
+async function loadOpts(k){
+  if(annOpts[k])return annOpts[k];
+  const list=notebookList(60);
+  if(!list.length)return annOpts[k]={options:[],empty:true};
+  const p=(async()=>{
+    const r=await askJSON(`A Japanese TOEFL learner wrote this sentence in a ${kindLabel(task.kind)} response. Show how they could rewrite it using expressions from THEIR OWN phrase notebook.
+Task: """${task.text.slice(0,900)}"""
+Text before the sentence: """${$('wText').value.split(k)[0].slice(-500)}"""
+Sentence: "${k}"
+Phrase notebook (~ is a blank):
+${list.map(p=>`- ${p.en} (${p.ja})`).join('\n')}
+Give 1-3 options. Each option uses ONE notebook phrase that genuinely fits this sentence and the task, keeps the learner's idea, and reads naturally. Prefer options that raise the level. If no phrase fits, return an empty list.
+Return ONLY JSON: {"options":[{"phrase":"the notebook phrase exactly as listed","rewrite":"the rewritten sentence","effect":"日本語1文: この表現を使うと何がどう良くなるか(構文の幅・丁寧さ・具体性など)","level":1-5}]}`,{modelTier:'default',effort:'low',cache:false});
+    return {options:(r.options||[]).filter(o=>o&&o.rewrite&&o.phrase).slice(0,3)};
+  })();
+  annOpts[k]=p;
+  try{annOpts[k]=await p}catch(e){delete annOpts[k];throw e}
+  return annOpts[k];
+}
+async function fillOpts(k){
+  const box=$('annTip').querySelector('.opts');if(!box)return;
+  if(!Object.keys(phrases).length){box.innerHTML='<p class="note">表現帳に表現がたまると、ここに「表現帳の表現を使うと」の選択肢が出ます。</p>';return}
+  box.innerHTML='<p class="note"><span class="dot"></span> 表現帳から使える表現を探しています…</p>';
+  try{
+    const r=await loadOpts(k);if(annKey!==k)return;
+    const b=$('annTip').querySelector('.opts');if(!b)return;
+    b.innerHTML=r.options.length?r.options.map((o,i)=>`<div class="opt2"><div class="row" style="justify-content:space-between;gap:6px"><span class="pill">${esc(o.phrase)}</span><span class="lvs l${Math.max(2,Math.min(5,+o.level||3))}">${esc(o.level)}点レベル</span></div>
+      <div class="en bt2">${esc(o.rewrite)}</div><div class="eff">${esc(o.effect)}</div><button type="button" class="sm" data-o="${i}">これに置き換え</button></div>`).join('')
+      :'<p class="note">この文に合う表現は表現帳にまだありません。</p>';
+  }catch(e){const b=$('annTip').querySelector('.opts');if(b&&annKey===k)b.innerHTML=`<p class="note">${esc(errText(e))}</p>`}
+}
+function applyOpt(k,o){
+  const ta=$('wText'),v=ta.value,at=v.lastIndexOf(k);if(at<0)return;
+  ta.value=v.slice(0,at)+o.rewrite+v.slice(at+k.length);
+  const nk=o.rewrite.trim();
+  ann[nk]={level:Math.max(1,Math.min(5,Math.round(+o.level||3))),why:`表現帳の「${o.phrase}」を使った文です。${o.effect||''}`,to5:'',better:''};checked.add(nk);
+  const ph=Object.values(phrases).find(p=>p.en.toLowerCase().trim()===String(o.phrase).toLowerCase().trim());
+  if(ph){const n={...ph,box:Math.min(ph.box+1,GAPS.length-1)};n.due=addDays(dkey(),GAPS[n.box]);phrases[ph.id]=n;store.put('phrases',n);bump('reviews');saveDay()}
+  hideAnnTip(0);words();saveDraft();updateWScore();
+}
+
 /* ---------- 答案の上に、文ごとの点数の理由と5点にする方法 ---------- */
 var ann={},annRaf=0,annKey=null,annHideT=0;
 const LVC=l=>l>=5?'l5':l>=4?'l4':l>=3?'l3':'l2';
@@ -1271,12 +1353,13 @@ function renderAnn(){
   ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight+2,0)+'px';
   const t=ta.value,re=/[^.!?\n]+(?:[.!?]+["')\]]?|\n)/g;let m,last=0,html='',n=0;
   while((m=re.exec(t))){
-    const raw=m[0],k=raw.trim(),a=ann[k];if(!a)continue;
+    const raw=m[0],k=raw.trim(),a=ann[k];
+    if(!a){if(!annPending.has(k))continue;const st=m.index+raw.indexOf(k);html+=esc(t.slice(last,st))+`<mark class="pend" data-lv="…">${esc(k)}</mark>`;last=st+k.length;continue}
     const start=m.index+raw.indexOf(k);
     html+=esc(t.slice(last,start))+`<mark class="an ${LVC(a.level)}" data-k="${esc(k)}" data-lv="${a.level}">${esc(k)}</mark>`;last=start+k.length;n++;
   }
   mir.innerHTML=html+esc(t.slice(last))+'\n ';
-  $('wAnnHint').hidden=!n;
+  $('wAnnHint').hidden=!n;renderGradeState();
 }
 function annAt(x,y){
   for(const mk of $('wMirror').querySelectorAll('mark.an'))for(const r of mk.getClientRects())if(x>=r.left-2&&x<=r.right+2&&y>=r.top-4&&y<=r.bottom+4)return mk;
@@ -1294,8 +1377,10 @@ function showAnnTip(mk){
       ${a.level<5&&a.to5?`<div class="sec"><span class="k">5点にするには</span>${esc(a.to5)}</div>`:''}
       ${a.level<5&&a.better&&a.better!==k?`<div class="sec"><span class="k">5点の書き方</span><div class="en bt">${esc(a.better)}</div></div>`:''}
       <div class="row" style="margin-top:8px">${a.level<5&&a.better&&a.better!==k?'<button type="button" class="sm gold" data-t="rep">この文に置き換え</button>':''}<button type="button" class="sm" data-t="ask">この文について質問</button></div>
+      <div class="sec"><span class="k">表現帳の表現を使うと</span><div class="opts"></div></div>
       <p class="note">文ごとの目安です。公式の点数は答案全体で決まります(ETS)。</p>`;
   }
+  if(tip.dataset.k!==k){tip.dataset.k=k;fillOpts(k)}
   tip.hidden=false;
   const r=mk.getClientRects()[0],tw=Math.min(380,innerWidth-16);
   tip.style.width=tw+'px';
@@ -1304,7 +1389,7 @@ function showAnnTip(mk){
   const h=tip.offsetHeight;
   tip.style.top=(r.top-h-10>64?r.top-h-10:r.bottom+10)+'px';
 }
-function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('annTip').hidden=true;annKey=null},delay??0)}
+function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('annTip').hidden=true;annKey=null;$('annTip').dataset.k=''},delay??0)}
 {
   const ta=$('wText'),tip=$('annTip');
   let mv=0;
@@ -1327,6 +1412,7 @@ function hideAnnTip(delay){clearTimeout(annHideT);annHideT=setTimeout(()=>{$('an
     const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('x')){hideAnnTip(0);return}
     const k=annKey,a=ann[k];if(!a)return;
+    if(b.dataset.o!==undefined){const o=annOpts[k]&&annOpts[k].options&&annOpts[k].options[+b.dataset.o];if(o)applyOpt(k,o);return}
     if(b.dataset.t==='rep'){
       const v=ta.value,at=v.lastIndexOf(k);if(at<0)return;
       ta.value=v.slice(0,at)+a.better+v.slice(at+k.length);
