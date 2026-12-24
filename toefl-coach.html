@@ -137,13 +137,22 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #pQuiz .kpq{scroll-margin-top:130px}
 .cdf{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:8px 0;font-size:19px;line-height:1.6}.cdf>span{font-size:12px;color:var(--mute)}.cdf i,.cdf .gapw{font-style:normal}.cx{color:var(--red);background:rgba(255,107,94,.18);text-decoration:line-through;border-radius:3px;padding:0 1px}.cm{color:var(--ok);background:var(--okbg);border-bottom:2px solid var(--ok);border-radius:3px 3px 0 0;padding:0 1px}.gapw{color:var(--red)}
 .errs{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}.errs summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:13px}.erow{display:grid;grid-template-columns:4em 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);line-height:1.6}.errs summary+.erow{margin-top:8px}.erow i{font-style:normal}.erow .en{font-size:16px}.enote{font-size:12px;color:var(--gold)}.esame{margin-top:8px;color:var(--red);font-weight:700;font-size:13px}
-.rpg{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px 16px;margin-top:10px;align-items:start}#rpGuide{grid-column:1;position:sticky;top:172px;z-index:5}.rpw{grid-column:1}.rpmap{grid-column:2;grid-row:1/span 2;position:sticky;top:172px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.noguide .rpg{grid-template-columns:1fr}.noguide .rpmap{display:none}
+.rpg{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px 16px;margin-top:10px;align-items:start}#rpGuide{grid-column:1;scroll-margin-top:172px}.rpw{grid-column:1}.rpmap{grid-column:2;grid-row:1/span 2;position:sticky;top:172px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.noguide .rpg{grid-template-columns:1fr}.noguide .rpmap{display:none}
 .rpnow{border:1px solid var(--gold);border-radius:16px;padding:14px 16px;background:#1b1811;font-size:14px;line-height:1.7}.rph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:16px}.rph .pill{color:var(--gold);margin:0}.rpnow>div>b:first-child{color:var(--gold);font-size:12px;margin-right:4px}.rpnow>.rph>b{color:var(--ink)!important;font-size:16px!important}.rpja{font-size:16px}.rpf .en{font-size:17px;color:var(--gold)}
 .rpc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rpc>div{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card);font-size:14px;line-height:1.5}.rpc small{display:block;font-size:11px;color:var(--mute)}.rpc .en{display:block;color:var(--gold);letter-spacing:.02em}.rpc .ok{border-color:rgba(95,208,142,.45)}.rpc .ok small{color:var(--ok)}.rpc .cur{border-color:var(--gold);background:var(--goldbg)}.rpc .cur small{color:var(--gold);font-weight:700}
 .rpp{font-size:11px;color:var(--mute);margin:8px 0 2px}.rpp:first-child{margin-top:0}.rpi{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 6px;border-radius:8px;min-height:0;font-size:13px;font-weight:500;color:var(--mute)}.rpi.ok{color:var(--ink)}.rpi.ok b{color:var(--ok)}.rpi.fix b{color:var(--red)}.rpi.cur{background:var(--goldbg);color:var(--gold);font-weight:700}
-.rpr{border-left:3px solid var(--line);padding:4px 12px;margin-top:10px;font-size:14px;line-height:1.6}.rpr.ok{border-color:var(--ok)}.rpr.fix{border-color:var(--red)}.rpr .en{font-size:16px}.rpr del{color:var(--red)}.rpr ins{color:var(--ok);text-decoration:none;border-bottom:2px solid var(--ok)}.rpr .why{color:var(--mute)}.rpr summary{cursor:pointer;color:var(--gold);font-size:13px}
-@media(max-height:850px){#rpGuide{position:static}}
-@media(max-width:900px){.rpg{grid-template-columns:1fr}.rpmap{grid-column:1;grid-row:auto;order:3;position:static}#rpGuide{position:static}}
+.rpn{display:inline-grid;place-items:center;flex:none;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font:700 12px/1 system-ui,sans-serif;font-style:normal}
+#rpTip{position:fixed;z-index:70;max-width:320px;background:#1b1b1e;border:1px solid var(--gold);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.6;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}#rpTip[hidden]{display:none}#rpTip b{color:var(--gold)}#rpTip .bad{color:var(--red);font-weight:700}
+#rpBk .foc{background:rgba(245,185,66,.13)}#rpBk .hov{background:rgba(143,176,255,.22)}.rpi.hov{outline:1px solid var(--blue)}.rpr.hov{outline:1px solid var(--blue)}.rpr.foc{background:var(--goldbg)}
+.rpt{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:auto;max-height:max(262px,calc(100vh - 560px))}.rpt:focus-within{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.repro .rpt textarea{position:relative;display:block;margin:0;background:transparent;border:0;outline:0;overflow:hidden;resize:none;min-height:240px;padding:18px 16px 16px 24px;line-height:2.25}#rpBk{position:absolute;inset:0 0 auto 0;padding:18px 16px 16px 24px;font-family:Literata,Georgia,serif;font-size:16px;line-height:2.25;white-space:pre-wrap;overflow-wrap:break-word;color:transparent}#rpBk span{position:relative;border-bottom:2px solid transparent}#rpBk .ok{border-color:rgba(95,208,142,.5)}#rpBk .fix{border-color:var(--red)}#rpBk u{text-decoration:none;background:rgba(255,107,94,.3);border-radius:3px}
+#rpBk span>i{position:absolute;left:-1px;top:-11px;font:700 10px/1 system-ui,sans-serif;color:var(--mute)}#rpBk span>i::before{content:attr(data-n)}#rpBk .ok>i{color:var(--ok)}#rpBk .fix>i{color:var(--red)}
+.rpi{display:grid!important;grid-template-columns:auto 1fr auto;gap:2px 7px;align-items:center}.rpi small{grid-column:2/-1;color:var(--red);font-size:11.5px;font-weight:500;line-height:1.4}.rpi.fix .rpn,.rpr.fix .rpn{border-color:var(--red);color:var(--red)}.rpi.ok .rpn,.rpr.ok .rpn{border-color:var(--ok);color:var(--ok)}
+.rpfh{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;margin-top:18px;font-size:15px}.rpfh span{font-size:12px}#rpFb .rpp{font-size:13px;font-weight:700;color:var(--gold);margin:16px 0 0;border-bottom:1px solid var(--line);padding-bottom:3px}
+.rprh{display:flex;gap:8px;align-items:center;width:100%;min-height:0;border:0;background:none;padding:2px 0;text-align:left;border-radius:6px}.rprh .stt{margin-left:auto;font-size:12px}.rpr.fix .stt{color:var(--red)}.rpr.ok .stt{color:var(--ok)}.rpr dl{display:grid;grid-template-columns:4.2em 1fr;gap:6px 10px;margin:6px 0 0}.rpr dt{font-size:12px;color:var(--mute);padding-top:3px}.rpr dd{margin:0}.rpr .okl{color:var(--mute);font-size:15px!important}
+.rpis{list-style:none;margin:0;padding:0}.rpis li+li{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.rpis .ty{display:inline-block;font-size:12px;font-weight:700;color:var(--red);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:8px}.rpis .en{font-size:16px}.rpis del,.rpnow del{color:var(--red)}.rpis ins,.rpnow ins{color:var(--ok);text-decoration:none}.rpbad{border:1px solid var(--red);border-radius:12px;padding:8px 12px;margin:8px 0}.rpbad>b{color:var(--red)!important;display:block}
+.rpnl{list-style:none;padding:0}.rpnl li{margin:8px 0}.rptg{font-size:12.5px;color:var(--gold);margin-left:6px}
+.rpr{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 14px;margin-top:8px;font-size:14px;line-height:1.6}.rpr.ok{border-color:var(--ok)}.rpr.fix{border-color:var(--red)}.rpr .en{font-size:16px}.rpr del{color:var(--red)}.rpr ins{color:var(--ok);text-decoration:none;border-bottom:2px solid var(--ok)}.rpr .why{color:var(--mute)}.rpr summary{cursor:pointer;color:var(--gold);font-size:13px}
+@media(max-width:900px){.rpg{grid-template-columns:1fr}.rpmap{grid-column:1;grid-row:auto;order:3;position:static}}
 .cnote{margin:4px 0;padding:0;list-style:none}.cnote li{margin:3px 0}.cnote b{display:inline-block;font-size:12px;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:4px}.cwhy{margin-top:6px;line-height:1.7}
 .flow{display:flex;gap:6px;align-items:stretch;position:sticky;top:80px;z-index:6;flex-wrap:wrap;padding:10px 12px}
 .flow .st{flex:1 1 0;min-width:112px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;color:var(--mute);font-size:13px;line-height:1.3;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
@@ -1194,12 +1203,12 @@ function openRepro(){
     <p class="sub" style="font-size:13px;color:var(--mute);margin:6px 0 0">完璧に覚えていなくて大丈夫です。ガイドを見ながら1文ずつ書きましょう。書き終えた文はすぐに添削します。</p>
     <div class="tg" id="wReproTg" hidden>${list.map(p=>`<span data-en="${esc(p.en)}">${esc(p.en)}</span>`).join('')}</div>
     <div class="rpg"><div id="rpGuide"><div id="rpNow" class="rpnow"></div></div>
-    <div class="rpw"><textarea id="wReproIn" spellcheck="false" placeholder="Dear ...">${esc((f.reproDraft)||'')}</textarea>
+    <div class="rpw"><div class="rpt"><div id="rpBk" aria-hidden="true"></div><textarea id="wReproIn" spellcheck="false" placeholder="Dear ...">${esc((f.reproDraft)||'')}</textarea></div>
     <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-rp="check">確認する</button><span class="mute" id="wReproWc"></span></div><div id="rpFb"></div></div>
-    <nav id="rpMap" class="rpmap" aria-label="文章の設計図"></nav></div><div id="wReproRes"></div>`;
+    <nav id="rpMap" class="rpmap" aria-label="文章の設計図"></nav></div><div id="wReproRes"></div><div id="rpTip" hidden></div>`;
   const ta=$('wReproIn');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const wcU=()=>{$('wReproWc').textContent=wc(ta.value)+' words'};wcU();
-  let dt=0;ta.addEventListener('input',()=>{wcU();clearTimeout(dt);dt=setTimeout(()=>flowSet('reproDraft',ta.value),800);clearTimeout(rpT);rpT=setTimeout(rpCheck,500);rpRender()});
-  for(const ev of ['keyup','click'])ta.addEventListener(ev,rpRender);
+  let dt=0;ta.addEventListener('input',()=>{wcU();clearTimeout(dt);dt=setTimeout(()=>flowSet('reproDraft',ta.value),800);clearTimeout(rpT);rpT=setTimeout(rpCheck,500);rpRender();rpFeed()});
+  for(const ev of ['keyup','click'])ta.addEventListener(ev,rpRender);ta.addEventListener('input',()=>rpHover(-1));
   rpStart();
   stepTop();
 }
@@ -1238,21 +1247,26 @@ const rpW=s=>cCanon(s).split(' ').filter(Boolean),RPST=new Set('i a an the to of
 function rpSim(a,b){const A=[...new Set(rpW(a))],B=new Set(rpW(b)),w=x=>RPST.has(x)?.25:1;let s=0,n=0;for(const x of A){n+=w(x);if(B.has(x))s+=w(x)}return n?s/n:0}
 /* 答案の各文がどのステップにあたるか、いまカーソルがどの文にあるか */
 function rpLocate(text,cur){
-  const sp=sentSpans(text),done=new Map();let last=-1,at=-1,typing='';const N=rpSteps.length;
+  const sp=sentSpans(text),done=new Map();let last=-1,at=-1,typing='',foc=null;const N=rpSteps.length;
   sp.forEach((x,i)=>{
     const inside=cur>=x.start&&cur<x.start+x.k.length||x.tail&&cur>=x.start;let j=-1;
     const c=rpChk[x.k];if(c&&c.step>=0&&c.step<N)j=c.step;
     else{let best=0;for(let k=0;k<N;k++){const s=rpSim(x.k,rpSteps[k].en||rpSteps[k].frame)-(done.has(k)?.3:0)-Math.abs(k-last-1)*.01;if(s>best){best=s;j=k}}
       if(best<(x.tail?.6:.42)||x.tail&&rpW(x.k).length<3)j=Math.min(last+1,N-1)}
-    if(inside){at=j;typing=x.k;if(x.tail)return}
+    if(inside){at=j;typing=x.k;if(!x.tail){const e=x.k.slice(cur-x.start).match(/^[A-Za-z0-9'’]*/)[0].length;foc={step:j,start:x.start,upto:x.k.slice(0,cur-x.start+e)}}if(x.tail)return}
     if(!x.tail&&x.start+x.k.length<=cur||!inside)last=Math.max(j,0);
     done.set(j,x.k)});
   if(at<0){const before=sp.filter(x=>x.start+x.k.length<=cur&&!x.tail).length;at=before?last+1:0;if(before<sp.length&&before){const k=[...done.entries()].find(([,v])=>v===sp[before-1].k);if(k)at=k[0]+1}while(at<N&&done.has(at))at++}
-  return {done,at,typing,n:sp.filter(x=>!x.tail).length}}
+  return {done,at,typing,foc,n:sp.filter(x=>!x.tail).length}}
 /* 文の骨組みのうち、どこまで書けたか */
-function rpChunkAt(st,typing){
+function rpChunkAt(st,typing,here){
   const cs=st.chunks||[];if(!cs.length||!typing)return 0;const T=rpW(typing);let L=-1,full=false,from=0;
   cs.forEach((c,i)=>{const w=rpW(c.en);let p=from,h=0;for(const x of w){const k=T.indexOf(x,p);if(k>=0){h++;p=k+1}}const r=w.length?h/w.length:0;if(r>=.5&&h>0){L=i;full=T.slice(from).length&&r>=.99;from=p}});
+  if(here){/* カーソルのある語が属するかたまり。言い換えは語頭で合わせ、かたまりの最後の語を過ぎた知らない語は次とみなす */
+    const eq=(a,b)=>a===b||a.length>3&&b.length>3&&a.slice(0,4)===b.slice(0,4),W=cs.map(c=>rpW(c.en));let q=0,end=false;
+    for(const w of T){let hit=-1;for(let k=q;k<cs.length;k++)if(W[k].some(x=>eq(x,w))&&(k===q||!RPST.has(w)||end&&k===q+1)){hit=k;break}
+      if(hit>=0){q=hit;end=eq(W[q][W[q].length-1],w)}else if(end&&q<cs.length-1){q++;end=false}}
+    return q}
   if(L>=0)return full?L+1:L;
   let n=0;for(let i=0;i<cs.length;i++){n+=rpW(cs[i].en).length;if(T.length<n)return i}return cs.length}
 function rpRender(){
@@ -1260,14 +1274,16 @@ function rpRender(){
   if(!rpSteps.length)return;
   const L=rpLocate(ta.value,ta.selectionStart||0);if(L.n!==rpDone){rpDone=L.n;rpPick=null}
   const N=rpSteps.length,i=rpPick!=null?rpPick:L.at,st=rpSteps[i];
-  map.innerHTML=rpSteps.map((x,k)=>{const d=L.done.get(k),c=d&&rpChk[d],cls=k===i?'cur':d?(c&&c.ok===false?'fix':'ok'):'';
-    return `${k===0||rpSteps[k-1].part!==x.part?`<div class="rpp">${esc(x.part)}</div>`:''}<button type="button" class="rpi ${cls}" data-rps="${k}"${k===i?' aria-current="step"':''}><b>${k===i?'▶':d?(cls==='fix'?'△':'✓'):'・'}</b> ${esc(x.t)}</button>`}).join('');
-  if(!st){box.innerHTML='<div class="rph"><b>最後の文まで書けました</b></div><p style="margin:6px 0 0">右の「・」はまだ書いていない文、「△」は直すところがある文です。よければ「確認する」を押してください。</p>';return}
-  const typing=rpPick!=null&&rpPick!==L.at?(L.done.get(i)||''):L.typing,ca=rpChunkAt(st,typing),h=rpHint[i]||0,ini=t=>t.split(/\s+/).map(w=>w.replace(/[A-Za-z']+/g,x=>x[0]+'_'.repeat(x.length-1))).join(' ');
-  box.innerHTML=`<div class="rph"><span class="pill">いまここ</span><b>${esc(st.part)} → ${esc(st.t)}</b><span class="mute">${i+1}/${N}文目</span></div>
+  rpPaint(L);rpMarkFb(L);
+  map.innerHTML=rpSteps.map((x,k)=>{const d=L.done.get(k),c=d&&rpChk[d],bad=rpBad(c,d),fly=d&&rpFly.has(d),cls=(k===i?'cur ':'')+(d?(bad?'fix':fly?'':'ok'):'');
+    return `${k===0||rpSteps[k-1].part!==x.part?`<div class="rpp">${esc(x.part)}</div>`:''}<button type="button" class="rpi ${cls}" data-rps="${k}"${k===i?' aria-current="step"':''}><i class="rpn">${k+1}</i><span>${esc(x.t)}</span><b>${bad?'△':fly?'…':d?'✓':k===i?'▶':''}</b>${bad?`<small>${esc(rpShort(c,d))}</small>`:''}</button>`}).join('');
+  if(!st){box.innerHTML='<div class="rph"><b>最後の文まで書けました</b></div><p style="margin:6px 0 0">右で印がない番号はまだ書いていない文、「△」は直すところがある文です。△の理由は、下の同じ番号のところに書いてあります。よければ「確認する」を押してください。</p>';return}
+  const typing=rpPick!=null&&rpPick!==L.at?(L.done.get(i)||''):L.typing,foc=L.foc&&L.foc.step===i&&(rpPick==null||rpPick===L.at)?L.foc:null,ca=foc?rpChunkAt(st,foc.upto,true):rpChunkAt(st,typing),h=rpHint[i]||0,ini=t=>t.split(/\s+/).map(w=>w.replace(/[A-Za-z']+/g,x=>x[0]+'_'.repeat(x.length-1))).join(' ');
+  box.innerHTML=`<div class="rph"><span class="pill">${foc?'見ている文':rpPick!=null?'選んだ文':'いまここ'}</span><i class="rpn">${i+1}</i><b>${esc(st.part)} → ${esc(st.t)}</b><span class="mute">${i+1}/${N}文目</span></div>
+    ${(()=>{const d=L.done.get(i),c=d&&rpChk[d];return rpBad(c,d)?`<div class="rpbad"><b>△の理由</b>${rpIssues(c,d)}</div>`:''})()}
     <div class="rpwhy"><b>何のため?</b> ${esc(st.why)}</div>
     ${st.ja?`<div class="rpja"><b>言いたいこと</b> ${esc(st.ja)}</div>`:''}
-    ${(st.chunks||[]).length?`<div class="rpc">${st.chunks.map((c,k)=>`<div class="${k<ca?'ok':k===ca?'cur':''}"><small>${k<ca?'✓ ':k===ca?'▶ ':''}${esc(c.r)}</small>${esc(c.ja)}${h>=3?`<span class="en">${esc(c.en)}</span>`:h>=2?`<span class="en">${esc(ini(c.en))}</span>`:''}</div>`).join('')}</div>${ca>=st.chunks.length?'<div class="mute" style="font-size:13px">骨組みはそろいました。ピリオドやカンマで文を閉じましょう。</div>':''}`:''}
+    ${(st.chunks||[]).length?`<div class="rpc">${st.chunks.map((c,k)=>`<div class="${k===ca?'cur':k<ca||foc?'ok':''}"><small>${k===ca?(foc?'👁 ':'▶ '):k<ca||foc?'✓ ':''}${esc(c.r)}${k===ca&&foc?'(ここを見ています)':''}</small>${esc(c.ja)}${h>=3?`<span class="en">${esc(c.en)}</span>`:h>=2?`<span class="en">${esc(ini(c.en))}</span>`:''}</div>`).join('')}</div>${ca>=st.chunks.length?'<div class="mute" style="font-size:13px">骨組みはそろいました。ピリオドやカンマで文を閉じましょう。</div>':''}`:''}
     ${h>=1&&st.frame?`<div class="rpf"><b>使う構文</b> <span class="en">${esc(st.frame)}</span></div>`:''}
     ${h>=3&&st.en&&!(st.chunks||[]).length?`<div class="rpf en">${esc(st.en)}</div>`:''}
     ${st.tip?`<div class="rptip"><b>コツ</b> ${esc(st.tip)}</div>`:''}
@@ -1284,23 +1300,65 @@ ${rpSteps.map((s,n)=>`${n+1}. ${s.part}/${s.t}: ${s.en||s.frame}`).join('\n')}
 ${st?'It is probably step '+(j[0]+1)+'.':''}
 Learner's sentence: "${k}"
 A paraphrase of the plan is fine; judge grammar, spelling, natural wording, and whether it does the job of its step. Do not demand the same words.
-Return ONLY JSON: {"step":number of the plan step this sentence does,"ok":true if no grammar/spelling/wording error and it does its job,"fix":"the sentence with only the errors corrected (same as the learner's if none)","why":"日本語1〜2文: どこがなぜ違うか。問題なければ、目的を果たせている点","better":"5点レベルにする書き方(英文)。すでに十分なら空"}`,{modelTier:'default',effort:'low',cache:false})
-      .then(r=>{rpChk[k]={step:Number(r.step)>0?Number(r.step)-1:-1,ok:r.ok!==false,fix:String(r.fix||'').trim(),why:String(r.why||''),better:String(r.better||'').trim()}})
+Return ONLY JSON: {"step":number of the plan step this sentence does,"ok":true if no grammar/spelling/wording error and it does its job,"fix":"the sentence with only the errors corrected (same as the learner's if none)","short":"okがfalseのとき必ず: 直すところを15字以内で(例: the が抜けている)","issues":[{"type":"冠詞/前置詞/時制/単複/スペル/語順/語の選び方/内容不足 など","from":"exact wrong words copied from the learner's sentence (if a word is missing, the neighbouring words)","to":"the corrected words","why":"なぜ違うか(日本語1文)"}] (one item per error; for missing content, from and to may be empty),"why":"日本語1文: 問題なければ、目的を果たせている点。問題があれば全体のまとめ","better":"5点レベルにする書き方(英文)。すでに十分なら空"}`,{modelTier:'default',effort:'low',cache:false})
+      .then(r=>{rpChk[k]={step:Number(r.step)>0?Number(r.step)-1:-1,ok:r.ok!==false,fix:String(r.fix||'').trim(),why:String(r.why||''),better:String(r.better||'').trim(),short:String(r.short||'').slice(0,40),issues:(Array.isArray(r.issues)?r.issues:[]).filter(x=>x&&(x.why||x.to)).slice(0,6).map(x=>({type:String(x.type||'直す'),from:String(x.from||''),to:String(x.to||''),why:String(x.why||'')}))}})
       .catch(e=>{rpChk[k]={step:-1,err:errText(e)}})
       .finally(()=>{rpFly.delete(k);if(task&&task.title===ttl){rpFeed();rpRender();rpCheck()}})}
   rpFeed();
 }
+/* △かどうかと、その理由。理由が空の△は出さない */
+function rpBad(c,k){return !!(c&&!c.err&&(c.ok===false||c.fix&&c.fix!==k))}
+function rpAuto(c,k){return c.fix&&c.fix!==k?clozeDiff(k,c.fix).notes.map(([t,x])=>{const m=x.split(' → ');return {type:t,from:m[1]?m[0]:'',to:m[1]||x,why:''}}):[]}
+function rpShort(c,k){if(c.short)return c.short;const x=c.issues&&c.issues[0]||rpAuto(c,k)[0];return x?x.type+(x.to?': '+(x.from?x.from+' → ':'')+x.to:''):(c.why||'内容をもう少し足しましょう').slice(0,40)}
+function rpIssues(c,k){const l=c.issues&&c.issues.length?c.issues:rpAuto(c,k);
+  return `<ol class="rpis">${l.length?l.map(x=>`<li><span class="ty">${esc(x.type)}</span>${x.from||x.to?`<span class="en">${x.from?`<del>${esc(x.from)}</del> → `:''}<ins>${esc(x.to)}</ins></span>`:''}${x.why?`<div>${esc(x.why)}</div>`:''}</li>`).join(''):`<li><span class="ty">内容</span><div>${esc(c.why||'この文の目的をまだ果たせていません。上のガイドの「何のため?」を見て足しましょう。')}</div></li>`}</ol>`}
+/* 答案の文字の下に、文の番号と色の線を敷く */
+function rpPaint(L){
+  const bk=$('rpBk'),ta=$('wReproIn');if(!bk||!ta)return;const wr=ta.parentNode,sy=wr.scrollTop;ta.style.height='auto';ta.style.height=Math.max(240,ta.scrollHeight)+'px';wr.scrollTop=sy;
+  const t=ta.value,rows=rpRows(t,L);let h='',at=0;
+  for(const r of rows){if(r.start<at)continue;h+=esc(t.slice(at,r.start));const c=rpChk[r.k];let body=esc(r.k);
+    if(rpBad(c,r.k))for(const x of c.issues||[]){const f=esc(x.from);if(f.length>1&&body.includes(f)&&!/<u/.test(body.slice(0,body.indexOf(f)+f.length)))body=body.replace(f,()=>`<u>${f}</u>`)}
+    h+=`<span data-s="${r.step}" class="${rpBad(c,r.k)?'fix':r.tail?'':c&&!c.err?'ok':''}${L&&L.foc&&L.foc.start===r.start||r.tail&&L&&L.at===r.step?' foc':''}"><i data-n="${r.step+1}"></i>${body}</span>`;at=r.start+r.k.length}
+  bk.innerHTML=h+esc(t.slice(at))+'\n'}
+/* 答案の順に、文と番号を並べる */
+function rpRows(t,L){L=L||rpLocate(t,0);const by=new Map([...L.done.entries()].map(([k,v])=>[v,k]));return sentSpans(t).filter(x=>by.has(x.k)).map(x=>({...x,step:by.get(x.k)}))}
 function rpFeed(){
-  const el=$('rpFb'),ta=$('wReproIn');if(!el||!ta)return;if(!rpOn){el.innerHTML='';return}
-  el.innerHTML=sentSpans(ta.value).filter(x=>!x.tail).map(x=>{const c=rpChk[x.k];
-    if(!c)return rpFly.has(x.k)?`<div class="rpr"><span class="en">${esc(x.k)}</span> <span class="mute">確認中…</span></div>`:'';
-    if(c.err)return `<div class="rpr"><span class="en">${esc(x.k)}</span> <span class="mute">確認できませんでした(${esc(c.err)})</span> <button type="button" class="sm" data-rpr="${esc(x.k)}">もう一度</button></div>`;
-    const t=rpSteps[c.step]?`<span class="mute">${esc(rpSteps[c.step].t)}</span> `:'',ch=c.fix&&c.fix!==x.k,d=ch?wordDiff(x.k,c.fix):null;
-    return `<div class="rpr ${c.ok&&!ch?'ok':'fix'}">${t}${ch?`<div class="en">${d.b}</div><div class="en">→ ${d.a}</div>`:`<div class="en">${c.ok?'✓ ':''}${esc(x.k)}</div>`}<div class="why">${esc(c.why)}</div>${c.better&&c.better!==x.k&&c.better!==c.fix?`<details><summary>5点の書き方を見る</summary><span class="en">${esc(c.better)}</span></details>`:''}</div>`}).reverse().join('');
+  const el=$('rpFb'),ta=$('wReproIn');if(!el||!ta)return;if(!rpOn||!rpSteps.length){el.innerHTML='';return}
+  const rows=rpRows(ta.value).filter(x=>!x.tail&&(rpChk[x.k]||rpFly.has(x.k))),nb=rows.filter(x=>rpBad(rpChk[x.k],x.k)).length;
+  if(!rows.length){el.innerHTML='';return}
+  let part='';const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k));
+  el.innerHTML=`<div class="rpfh"><b>1文ずつの添削</b><span class="mute">${nb?`直す文 ${nb}つ`:'直す文はありません'} ・ 番号は右の設計図・答案と同じ。押すと答案のその文を選びます</span></div>`+rows.map(x=>{
+    const c=rpChk[x.k],st=rpSteps[x.step],bad=rpBad(c,x.k),hd=st.part!==part?`<div class="rpp">${esc(part=st.part)}</div>`:'';
+    const top=`<button type="button" class="rprh" data-rpg="${x.start},${x.start+x.k.length}"><i class="rpn">${x.step+1}</i><b>${esc(st.t)}</b><span class="stt">${!c?'確認中…':c.err?'未確認':bad?'△ 直す':'✓ OK'}</span></button>`;
+    if(!c)return hd+`<div class="rpr">${top}</div>`;
+    if(c.err)return hd+`<div class="rpr">${top}<div class="mute">確認できませんでした(${esc(c.err)}) <button type="button" class="sm" data-rpr="${esc(x.k)}">もう一度</button></div></div>`;
+    const d=bad&&c.fix&&c.fix!==x.k?wordDiff(x.k,c.fix):null,bt=c.better&&c.better!==x.k&&c.better!==c.fix?`<details data-k="${esc(x.k)}"${open.has(x.k)?' open':''}><summary>5点の書き方を見る</summary><span class="en">${esc(c.better)}</span></details>`:'';
+    return hd+`<div data-s="${x.step}" class="rpr ${bad?'fix':'ok'}">${top}${bad?`<dl><dt>あなた</dt><dd class="en">${d?d.b:esc(x.k)}</dd>${d?`<dt>正しく</dt><dd class="en">${d.a}</dd>`:''}<dt>なぜ△</dt><dd>${rpIssues(c,x.k)}</dd></dl>`:`<div class="en okl">${esc(x.k)}</div>`}${bt}</div>`}).join('');
 }
+const rpTag=k=>rpSteps[k]?`<i class="rpn">${k+1}</i><b class="rptg">${esc(rpSteps[k].part)} → ${esc(rpSteps[k].t)}</b> `:'<b class="rptg">全体</b> ';
+function rpNotes(l){return (l||[]).map(x=>typeof x==='string'?{step:0,note:x}:x||{}).sort((a,b)=>(+a.step||0)-(+b.step||0)).map(x=>`<li>${rpTag((+x.step||0)-1)}${esc(x.note||'')}</li>`).join('')}
+function rpErrs(l,text){const rows=rpSteps.length?rpRows(text):[],low=text.toLowerCase();
+  return l.map(x=>{const at=low.indexOf(String(x.original||'').toLowerCase()),r=at>=0&&rows.find(q=>at>=q.start&&at<q.start+q.k.length);return {x,at:at<0?1e9:at,step:r?r.step:-1}}).sort((a,b)=>a.at-b.at).map(({x,step})=>`<div class="rpr fix">${rpSteps.length?`<div>${rpTag(step)}</div>`:''}<div class="en"><del>${esc(x.original)}</del> → <ins>${esc(x.fix)}</ins></div><div>${esc(x.why||'')}</div></div>`).join('')}
+/* マウスを乗せた文を、答案・設計図・添削の3か所で同時に光らせ、何の文かを出す */
+let rpHov=-1;
+function rpHover(k,x,y){
+  const tip=$('rpTip');if(!tip)return;
+  if(k!==rpHov){rpHov=k;for(const e of $('wRepro').querySelectorAll('.hov'))e.classList.remove('hov');
+    if(k>=0)for(const e of $('wRepro').querySelectorAll(`#rpBk [data-s="${k}"],#rpMap [data-rps="${k}"],#rpFb [data-s="${k}"]`))e.classList.add('hov')}
+  const st=rpSteps[k];if(!st||x==null){tip.hidden=true;return}
+  const d=(rpRows($('wReproIn').value).find(r=>r.step===k)||{}).k,c=d&&rpChk[d];
+  tip.innerHTML=`<div><i class="rpn">${k+1}</i> <b>${esc(st.part)} → ${esc(st.t)}</b></div><div>${esc(st.why)}</div>${rpBad(c,d)?`<div class="bad">△ ${esc(rpShort(c,d))}</div>`:''}`;
+  tip.hidden=false;tip.style.left=Math.min(x+14,innerWidth-tip.offsetWidth-10)+'px';tip.style.top=(y+20+tip.offsetHeight>innerHeight?y-tip.offsetHeight-14:y+20)+'px'}
+function rpAt(x,y){for(const e of $('rpBk').querySelectorAll('span[data-s]'))for(const r of e.getClientRects())if(x>=r.left&&x<=r.right&&y>=r.top-6&&y<=r.bottom+6)return +e.dataset.s;return -1}
+$('wRepro').addEventListener('mousemove',e=>{if(!rpOn||!rpSteps.length)return;
+  if(e.target.id==='wReproIn'){if(!e.buttons)rpHover(rpAt(e.clientX,e.clientY),e.clientX,e.clientY);return}
+  const t=e.target.closest('#rpMap [data-rps],#rpFb [data-s]');rpHover(t?+(t.dataset.rps||t.dataset.s):-1)});
+$('wRepro').addEventListener('mouseleave',()=>rpHover(-1));
+/* カーソルのある文の添削を目立たせる */
+function rpMarkFb(L){const k=L&&L.foc?L.foc.step:-1;for(const e of document.querySelectorAll('#rpFb [data-s]'))e.classList.toggle('foc',+e.dataset.s===k)}
 async function rpStart(){
   const box=$('rpNow'),ttl=task.title;rpSteps=[];rpPick=null;rpHint={};rpDone=0;rpGen=false;
-  $('rpGuide').hidden=!rpOn;$('wRepro').classList.toggle('noguide',!rpOn);if(!rpOn)return;
+  $('rpBk').innerHTML='';$('rpGuide').hidden=!rpOn;$('wRepro').classList.toggle('noguide',!rpOn);if(!rpOn)return;
   box.innerHTML='<p class="mute" style="margin:0">この文章の設計図を作っています…(初回だけ。書き始めてかまいません)</p>';$('rpMap').innerHTML='';
   let s;try{s=await getOutline()}catch(e){rpGen=true;s=(OLGEN[task.kind]||OLGEN.email).map(([part,t,why,frame])=>({part,t,why,frame,ja:'',tip:'',en:'',chunks:[]}))}
   if(!task||task.title!==ttl||!$('rpNow')||wStep!==5)return;rpSteps=s;rpRender();
@@ -1310,7 +1368,9 @@ async function rpStart(){
 $('wRepro').addEventListener('click',e=>{
   const h=e.target.closest('[data-rph]'),s=e.target.closest('[data-rps]'),r=e.target.closest('[data-rpr]'),ta=$('wReproIn');
   if(h){const L=rpLocate(ta.value,ta.selectionStart||0),i=rpPick!=null?rpPick:L.at,v=+h.dataset.rph;rpHint[i]=v;if(v===3)rpSaw.add(i);rpRender();ta.focus({preventScroll:true})}
-  if(s){rpPick=s.dataset.rps==='auto'?null:+s.dataset.rps;rpRender();ta.focus({preventScroll:true})}
+  const g=e.target.closest('[data-rpg]'),sel=(a,b)=>{rpPick=null;ta.focus({preventScroll:true});ta.setSelectionRange(a,b);rpRender();$('rpGuide').scrollIntoView({block:'start'});const f=$('rpBk').querySelector('.foc'),w=ta.parentNode;if(f)w.scrollTop=Math.max(0,f.offsetTop-40)};
+  if(g){const [a,b]=g.dataset.rpg.split(',').map(Number);sel(a,b)}
+  if(s){const k=s.dataset.rps,x=k!=='auto'&&rpRows(ta.value).find(r=>r.step===+k&&!r.tail);if(x){sel(x.start,x.start+x.k.length)}else{rpPick=k==='auto'?null:+k;rpRender();ta.focus({preventScroll:true})}}
   if(r){delete rpChk[r.dataset.rpr];rpCheck()}
   if(e.target.id==='rpToggle'){rpOn=!rpOn;try{localStorage.setItem('toeflCoach.guide',rpOn?'1':'0')}catch(x){}e.target.textContent=rpOn?'ガイドを隠す':'ガイドを出す';rpStart();rpFeed()}
 });
@@ -1342,13 +1402,14 @@ ${(task.tasks||[]).join('\n')}"""
 First answer: """${$('wText').value.slice(0,2000)}"""
 ${m?`High-scoring sample: """${m.text.slice(0,2500)}"""`:''}
 Target expressions: ${list.map(p=>p.en).join(' | ')}
+${rpSteps.length?`Writing plan (numbered):\n${rpSteps.map((x,n)=>`${n+1}. ${x.part}/${x.t}`).join('\n')}`:''}
 Rewrite from memory: """${text}"""
-Return ONLY JSON: {"score":0-5 (halves allowed),"first":0-5 estimated score of the first answer,"summary":"日本語2文: 最初の答案からどう良くなったか","good":["日本語: うまく再現できた点"],"missing":["日本語: まだ再現できていない点・抜けた内容"],"errors":[{"original":"phrase from the rewrite","fix":"corrected","why":"日本語で短く"}]}`,{modelTier:'default',effort:'low',cache:false})}catch(err){ai={error:errText(err)}}
+Return ONLY JSON: {"score":0-5 (halves allowed),"first":0-5 estimated score of the first answer,"summary":"日本語2文: 最初の答案からどう良くなったか","good":[{"step":plan number or 0 if about the whole answer,"note":"日本語: うまく再現できた点"}],"missing":[{"step":plan number or 0,"note":"日本語: まだ再現できていない点・抜けた内容"}],"errors":[{"original":"exact phrase copied from the rewrite","fix":"corrected","why":"日本語で短く"}]}`,{modelTier:'default',effort:'low',cache:false})}catch(err){ai={error:errText(err)}}
     const d=m?modelPair(text,m,'再現した答案'):null;
     $('wReproRes').innerHTML=`<div class="fc" style="margin-top:10px"><div><b>目標の表現: ${used.length}/${list.length}個 使えた</b>${list.length?' ・ 上の緑が使えた表現、赤が使えなかった表現です':''}</div>${rpOn&&rpSteps.length&&!rpGen?`<div style="margin-top:4px"><b>答えを見ずに進めた文: ${rpSteps.length-rpSaw.size}/${rpSteps.length}</b>${rpSaw.size?' ・ 答えを見た文: '+[...rpSaw].sort((a,b)=>a-b).map(k=>esc(rpSteps[k].t)).join('、'):''}</div>`:''}</div>
       ${ai&&!ai.error?`<div class="card" style="margin-top:10px"><div class="score"><span class="n">${esc(ai.score)}</span><span class="mute">/ 5</span>${ai.first!=null?`<span class="mute" style="margin-left:10px">最初の答案 ${esc(ai.first)}</span>`:''}</div><p>${esc(ai.summary||'')}</p>
-        ${(ai.good||[]).length?`<h4>✓ 再現できた</h4><ul>${ai.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${(ai.missing||[]).length?`<h4>△ まだ</h4><ul>${ai.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-        ${(ai.errors||[]).length?`<h4>直すところ</h4><div class="feed">${corrHTML(ai.errors)}</div>`:''}</div>`:`<p class="msg">${esc(ai&&ai.error||'')}</p>`}
+        ${(ai.good||[]).length?`<h4>✓ 再現できた</h4><ul class="rpnl">${rpNotes(ai.good)}</ul>`:''}${(ai.missing||[]).length?`<h4>△ まだ</h4><ul class="rpnl">${rpNotes(ai.missing)}</ul>`:''}
+        ${(ai.errors||[]).length?`<h4>直すところ(答案の順)</h4>${rpErrs(ai.errors,text)}`:''}</div>`:`<p class="msg">${esc(ai&&ai.error||'')}</p>`}
       ${d?`<div class="cmp" style="margin-top:10px">${d}</div>`:''}
       <div class="bar" style="margin-top:10px"><button type="button" class="sm gold" data-rp="again">もう一度いちから</button><button type="button" class="sm" data-rp="close">答案に戻る</button></div>`;
     flowSet('repro',{text,used:used.length,n:list.length,score:ai&&ai.score,at:stamp()});
