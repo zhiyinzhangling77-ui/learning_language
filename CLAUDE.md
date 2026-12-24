@@ -10,7 +10,7 @@
 - Claude artifact: slug `f9c9b7ac-f8f8-4fa2-8e4a-05a9c517920a`,
   URL https://claude.ai/artifact/Xr1Bda7hLJdaGt7w4R5cRo, read mode `owner` (no shared_live).
 - Publish: `publish_files` with `{as:"index.html", path:"/home/user/learning_language/toefl-coach.html"}`
-  and `base_version` = live version (get it with `get_artifact` first; last known `1798091538-4074`).
+  and `base_version` = live version (get it with `get_artifact` first; last known `1798092059-4447`).
 - Capabilities declared: `{sample:{images:true}, dictation:{}, tts:{}, db:{}, user:{}, ui:{claims:"all"}}`.
   A new capability must be declared with `declare_capabilities` BEFORE publishing code that uses it.
 - Model for Claude calls: `const MODEL='claude-opus-5-5'` (user asked for Opus 5.5). `askJSON(prompt,opt)` wraps `sample.json`.
