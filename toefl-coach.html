@@ -137,7 +137,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #pQuiz .kpq{scroll-margin-top:130px}
 .cdf{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:8px 0;font-size:19px;line-height:1.6}.cdf>span{font-size:12px;color:var(--mute)}.cdf i,.cdf .gapw{font-style:normal}.cx{color:var(--red);background:rgba(255,107,94,.18);text-decoration:line-through;border-radius:3px;padding:0 1px}.cm{color:var(--ok);background:var(--okbg);border-bottom:2px solid var(--ok);border-radius:3px 3px 0 0;padding:0 1px}.gapw{color:var(--red)}
 .errs{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}.errs summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:13px}.erow{display:grid;grid-template-columns:4em 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);line-height:1.6}.errs summary+.erow{margin-top:8px}.erow i{font-style:normal}.erow .en{font-size:16px}.enote{font-size:12px;color:var(--gold)}.esame{margin-top:8px;color:var(--red);font-weight:700;font-size:13px}
-.rpg{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px 16px;margin-top:10px;align-items:start}#rpGuide{grid-column:1;scroll-margin-top:172px}.rpw{grid-column:1}.rpmap{grid-column:2;grid-row:1/span 2;position:sticky;top:172px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.noguide .rpg{grid-template-columns:1fr}.noguide .rpmap{display:none}
+.rpg{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr;gap:12px 16px;margin-top:10px;align-items:start}#rpGuide{grid-column:1;scroll-margin-top:172px}.rpw{grid-column:1}.rpmap{grid-column:2;grid-row:1/span 2;position:sticky;top:172px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.noguide .rpg{grid-template-columns:1fr}.noguide .rpmap{display:none}
 .rpnow{border:1px solid var(--gold);border-radius:16px;padding:14px 16px;background:#1b1811;font-size:14px;line-height:1.7}.rph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:16px}.rph .pill{color:var(--gold);margin:0}.rpnow>div>b:first-child{color:var(--gold);font-size:12px;margin-right:4px}.rpnow>.rph>b{color:var(--ink)!important;font-size:16px!important}.rpja{font-size:16px}.rpf .en{font-size:17px;color:var(--gold)}
 .rpc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rpc>div{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card);font-size:14px;line-height:1.5}.rpc small{display:block;font-size:11px;color:var(--mute)}.rpc .en{display:block;color:var(--gold);letter-spacing:.02em}.rpc .ok{border-color:rgba(95,208,142,.45)}.rpc .ok small{color:var(--ok)}.rpc .cur{border-color:var(--gold);background:var(--goldbg)}.rpc .cur small{color:var(--gold);font-weight:700}
 .rpp{font-size:11px;color:var(--mute);margin:8px 0 2px}.rpp:first-child{margin-top:0}.rpi{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 6px;border-radius:8px;min-height:0;font-size:13px;font-weight:500;color:var(--mute)}.rpi.ok{color:var(--ink)}.rpi.ok b{color:var(--ok)}.rpi.fix b{color:var(--red)}.rpi.cur{background:var(--goldbg);color:var(--gold);font-weight:700}
@@ -150,6 +150,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .rpfh{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;margin-top:18px;font-size:15px}.rpfh span{font-size:12px}#rpFb .rpp{font-size:13px;font-weight:700;color:var(--gold);margin:16px 0 0;border-bottom:1px solid var(--line);padding-bottom:3px}
 .rprh{display:flex;gap:8px;align-items:center;width:100%;min-height:0;border:0;background:none;padding:2px 0;text-align:left;border-radius:6px}.rprh .stt{margin-left:auto;font-size:12px}.rpr.fix .stt{color:var(--red)}.rpr.ok .stt{color:var(--ok)}.rpr dl{display:grid;grid-template-columns:4.2em 1fr;gap:6px 10px;margin:6px 0 0}.rpr dt{font-size:12px;color:var(--mute);padding-top:3px}.rpr dd{margin:0}.rpr .okl{color:var(--mute);font-size:15px!important}
 .rpis{list-style:none;margin:0;padding:0}.rpis li+li{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.rpis .ty{display:inline-block;font-size:12px;font-weight:700;color:var(--red);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:8px}.rpis .en{font-size:16px}.rpis del,.rpnow del{color:var(--red)}.rpis ins,.rpnow ins{color:var(--ok);text-decoration:none}.rpbad{border:1px solid var(--red);border-radius:12px;padding:8px 12px;margin:8px 0}.rpbad>b{color:var(--red)!important;display:block}
+.rpr.gone{animation:rpgone .5s ease forwards}@keyframes rpgone{to{opacity:0;transform:translateY(-6px)}}.rpbt{margin:6px 0;font-size:13px}.rpbt summary{cursor:pointer;color:var(--ok)}
 .rpnl{list-style:none;padding:0}.rpnl li{margin:8px 0}.rptg{font-size:12.5px;color:var(--gold);margin-left:6px}
 .rpr{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 14px;margin-top:8px;font-size:14px;line-height:1.6}.rpr.ok{border-color:var(--ok)}.rpr.fix{border-color:var(--red)}.rpr .en{font-size:16px}.rpr del{color:var(--red)}.rpr ins{color:var(--ok);text-decoration:none;border-bottom:2px solid var(--ok)}.rpr .why{color:var(--mute)}.rpr summary{cursor:pointer;color:var(--gold);font-size:13px}
 @media(max-width:900px){.rpg{grid-template-columns:1fr}.rpmap{grid-column:1;grid-row:auto;order:3;position:static}}
@@ -1280,7 +1281,7 @@ function rpRender(){
   if(!st){box.innerHTML='<div class="rph"><b>最後の文まで書けました</b></div><p style="margin:6px 0 0">右で印がない番号はまだ書いていない文、「△」は直すところがある文です。△の理由は、下の同じ番号のところに書いてあります。よければ「確認する」を押してください。</p>';return}
   const typing=rpPick!=null&&rpPick!==L.at?(L.done.get(i)||''):L.typing,foc=L.foc&&L.foc.step===i&&(rpPick==null||rpPick===L.at)?L.foc:null,ca=foc?rpChunkAt(st,foc.upto,true):rpChunkAt(st,typing),h=rpHint[i]||0,ini=t=>t.split(/\s+/).map(w=>w.replace(/[A-Za-z']+/g,x=>x[0]+'_'.repeat(x.length-1))).join(' ');
   box.innerHTML=`<div class="rph"><span class="pill">${foc?'見ている文':rpPick!=null?'選んだ文':'いまここ'}</span><i class="rpn">${i+1}</i><b>${esc(st.part)} → ${esc(st.t)}</b><span class="mute">${i+1}/${N}文目</span></div>
-    ${(()=>{const d=L.done.get(i),c=d&&rpChk[d];return rpBad(c,d)?`<div class="rpbad"><b>△の理由</b>${rpIssues(c,d)}</div>`:''})()}
+    ${(()=>{const d=L.done.get(i),c=d&&rpChk[d];return rpBad(c,d)?`<div class="rpbad"><b>△の理由</b>${rpIssues(c,d)}</div>`:c&&!c.err&&c.better&&c.better!==d?`<details class="rpbt"><summary>✓ OK ・ 5点の書き方を見る</summary><span class="en">${esc(c.better)}</span></details>`:''})()}
     <div class="rpwhy"><b>何のため?</b> ${esc(st.why)}</div>
     ${st.ja?`<div class="rpja"><b>言いたいこと</b> ${esc(st.ja)}</div>`:''}
     ${(st.chunks||[]).length?`<div class="rpc">${st.chunks.map((c,k)=>`<div class="${k===ca?'cur':k<ca||foc?'ok':''}"><small>${k===ca?(foc?'👁 ':'▶ '):k<ca||foc?'✓ ':''}${esc(c.r)}${k===ca&&foc?'(ここを見ています)':''}</small>${esc(c.ja)}${h>=3?`<span class="en">${esc(c.en)}</span>`:h>=2?`<span class="en">${esc(ini(c.en))}</span>`:''}</div>`).join('')}</div>${ca>=st.chunks.length?'<div class="mute" style="font-size:13px">骨組みはそろいました。ピリオドやカンマで文を閉じましょう。</div>':''}`:''}
@@ -1322,18 +1323,34 @@ function rpPaint(L){
   bk.innerHTML=h+esc(t.slice(at))+'\n'}
 /* 答案の順に、文と番号を並べる */
 function rpRows(t,L){L=L||rpLocate(t,0);const by=new Map([...L.done.entries()].map(([k,v])=>[v,k]));return sentSpans(t).filter(x=>by.has(x.k)).map(x=>({...x,step:by.get(x.k)}))}
+/* 下に出すのは直す文だけ。直ったと確認できたら「直りました」を少し見せて消す。書き直し中と確認中は元の添削を残す */
+let rpOld=[],rpOldT='',rpGone=new Map();
 function rpFeed(){
   const el=$('rpFb'),ta=$('wReproIn');if(!el||!ta)return;if(!rpOn||!rpSteps.length){el.innerHTML='';return}
-  const rows=rpRows(ta.value).filter(x=>!x.tail&&(rpChk[x.k]||rpFly.has(x.k))),nb=rows.filter(x=>rpBad(rpChk[x.k],x.k)).length;
+  if(rpOldT!==task.title){rpOldT=task.title;rpOld=[];rpGone.clear()}
+  const all=rpRows(ta.value),now=Date.now(),keys=new Set(all.map(x=>x.k)),free=rpOld.filter(o=>!keys.has(o.k)),next=[],rows=[];
+  const like=(a,b)=>{const A=rpW(a),B=new Set(rpW(b));return A.length?A.filter(w=>B.has(w)).length/Math.max(A.length,B.size):0};
+  /* 書き直した文と元の添削を、似ている順に結びつける。まったく別の文になったら同じ番号で結びつける */
+  const pair=new Map(),used=new Set(),cand=all.filter(x=>!rpOld.some(o=>o.k===x.k)).flatMap(x=>free.map(o=>({x,o,v:like(x.k,o.k)+(x.step===o.step?.3:0)}))).filter(q=>q.v>=.3).sort((a,b)=>b.v-a.v);
+  for(const {x,o} of cand)if(!pair.has(x.k)&&!used.has(o)){pair.set(x.k,o);used.add(o)}
+  for(const x of all){const c=rpChk[x.k],o=pair.get(x.k);
+    if(c&&!c.err){if(rpBad(c,x.k)){next.push({k:x.k,c,step:x.step});rows.push({x,k:x.k,c,st:'△ 直す'});continue}
+      if(o)rpGone.set(x.k,now);
+      if(now-(rpGone.get(x.k)||0)<1800)rows.push({x,gone:now-rpGone.get(x.k)});continue}
+    if(o)next.push(o);
+    if(o)rows.push({x,k:o.k,c:o.c,err:c&&c.err,st:c?'未確認':rpFly.has(x.k)?'確認中…':'書き直し中'});else if(c)rows.push({x,err:c.err,st:'未確認'})}
+  rpOld=next;
   if(!rows.length){el.innerHTML='';return}
-  let part='';const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k));
-  el.innerHTML=`<div class="rpfh"><b>1文ずつの添削</b><span class="mute">${nb?`直す文 ${nb}つ`:'直す文はありません'} ・ 番号は右の設計図・答案と同じ。押すと答案のその文を選びます</span></div>`+rows.map(x=>{
-    const c=rpChk[x.k],st=rpSteps[x.step],bad=rpBad(c,x.k),hd=st.part!==part?`<div class="rpp">${esc(part=st.part)}</div>`:'';
-    const top=`<button type="button" class="rprh" data-rpg="${x.start},${x.start+x.k.length}"><i class="rpn">${x.step+1}</i><b>${esc(st.t)}</b><span class="stt">${!c?'確認中…':c.err?'未確認':bad?'△ 直す':'✓ OK'}</span></button>`;
-    if(!c)return hd+`<div class="rpr">${top}</div>`;
-    if(c.err)return hd+`<div class="rpr">${top}<div class="mute">確認できませんでした(${esc(c.err)}) <button type="button" class="sm" data-rpr="${esc(x.k)}">もう一度</button></div></div>`;
-    const d=bad&&c.fix&&c.fix!==x.k?wordDiff(x.k,c.fix):null,bt=c.better&&c.better!==x.k&&c.better!==c.fix?`<details data-k="${esc(x.k)}"${open.has(x.k)?' open':''}><summary>5点の書き方を見る</summary><span class="en">${esc(c.better)}</span></details>`:'';
-    return hd+`<div data-s="${x.step}" class="rpr ${bad?'fix':'ok'}">${top}${bad?`<dl><dt>あなた</dt><dd class="en">${d?d.b:esc(x.k)}</dd>${d?`<dt>正しく</dt><dd class="en">${d.a}</dd>`:''}<dt>なぜ△</dt><dd>${rpIssues(c,x.k)}</dd></dl>`:`<div class="en okl">${esc(x.k)}</div>`}${bt}</div>`}).join('');
+  let part='';const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k)),nb=next.length;
+  el.innerHTML=`<div class="rpfh"><b>直す文${nb?` ${nb}つ`:''}</b><span class="mute">直すと消えます ・ 番号は右の設計図・答案と同じ。押すと答案のその文を選びます</span></div>`+rows.map(({x,k,c,err,st:stt,gone})=>{
+    const st=rpSteps[x.step],hd=st.part!==part?`<div class="rpp">${esc(part=st.part)}</div>`:'';
+    const top=`<button type="button" class="rprh" data-rpg="${x.start},${x.start+x.k.length}"><i class="rpn">${x.step+1}</i><b>${esc(st.t)}</b><span class="stt">${gone!=null?'✓ 直りました':stt}</span></button>`;
+    if(gone!=null)return hd+`<div data-s="${x.step}" class="rpr ok gone" style="animation-delay:${1200-gone}ms">${top}</div>`;
+    const er=err?`<div class="mute">確認できませんでした(${esc(err)}) <button type="button" class="sm" data-rpr="${esc(x.k)}">もう一度</button></div>`:'';
+    if(!c)return hd+`<div data-s="${x.step}" class="rpr">${top}${er}</div>`;
+    const d=c.fix&&c.fix!==k?wordDiff(k,c.fix):null,bt=c.better&&c.better!==k&&c.better!==c.fix?`<details data-k="${esc(k)}"${open.has(k)?' open':''}><summary>5点の書き方を見る</summary><span class="en">${esc(c.better)}</span></details>`:'';
+    return hd+`<div data-s="${x.step}" class="rpr fix">${top}${er}<dl><dt>あなた</dt><dd class="en">${d?d.b:esc(k)}</dd>${d?`<dt>正しく</dt><dd class="en">${d.a}</dd>`:''}<dt>なぜ△</dt><dd>${rpIssues(c,k)}</dd></dl>${bt}</div>`}).join('');
+  if(rows.some(r=>r.gone!=null)){clearTimeout(rpFeed.t);rpFeed.t=setTimeout(rpFeed,1850-Math.max(...rows.map(r=>r.gone||0)))}
 }
 const rpTag=k=>rpSteps[k]?`<i class="rpn">${k+1}</i><b class="rptg">${esc(rpSteps[k].part)} → ${esc(rpSteps[k].t)}</b> `:'<b class="rptg">全体</b> ';
 function rpNotes(l){return (l||[]).map(x=>typeof x==='string'?{step:0,note:x}:x||{}).sort((a,b)=>(+a.step||0)-(+b.step||0)).map(x=>`<li>${rpTag((+x.step||0)-1)}${esc(x.note||'')}</li>`).join('')}
