@@ -131,7 +131,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #dropAll div{border:3px dashed var(--gold);border-radius:20px;padding:40px 30px;color:var(--gold);font-size:20px;font-weight:700;background:rgba(0,0,0,.5)}
 .photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
-.hsa{margin-top:12px}.hsa h3{margin:0}.hsa textarea{width:100%;min-height:130px;margin-top:8px;font-family:Literata,Georgia,serif;font-size:15px}
+.hsa{margin-top:12px}.hsa.on{outline:2px dashed var(--gold);outline-offset:3px}.hsa h3{margin:0}.hsa textarea{width:100%;min-height:130px;margin-top:8px;font-family:Literata,Georgia,serif;font-size:15px}
 .hsa .hh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hsa .model{margin-top:10px}
 .cmp{margin-top:12px}.cmph{display:flex;justify-content:space-between;align-items:center;gap:8px}.cmph h3{margin:0}
 .cmpctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
@@ -1026,10 +1026,10 @@ function renderModel(){
   if(!m||modelEdit){
     box.innerHTML=`<div class="hh"><h3>High-Scoring Answer(このお題の模範解答)</h3>${m?'<button type="button" class="sm" data-md="cancel">やめる</button>':''}</div>
       <p class="mute" style="font-size:13px;margin:6px 0 0">自分の答案とは別に、問題集の模範解答をここにコピペしてください。このお題に保存して、使える表現を取り出し、応用例と暗記問題を作ります。画像はこの枠に貼り付け(Ctrl+V)・ドラッグするか「画像から読み取る」で、模範解答として読み取ります。</p>
-      <textarea id="wModelIn" placeholder="Dear Ms. Green,&#10;&#10;I hope you are doing well. ...">${esc(m?m.text:'')}</textarea>
+      <textarea id="wModelIn" placeholder="ここに模範解答をコピペ(貼り付けると自動で保存して表現を取り出します)&#10;&#10;Dear Ms. Green,&#10;I hope you are doing well. ...">${esc(m?m.text:'')}</textarea>
       <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-md="save"${modelBusy?' disabled':''}>${modelBusy?'表現を取り出し中…':'保存して表現を取り出す'}</button>${photoOK?'<button type="button" data-md="img">📷 画像から読み取る</button>':''}<input type="file" id="wModelImg" accept="image/*" multiple hidden></div>`;
     $('wModelImg').addEventListener('change',e=>{photoGrade(e.target.files,true);e.target.value=''});return}
-  box.innerHTML=`<div class="hh"><h3>High-Scoring Answer</h3><div class="row"><button type="button" class="sm" data-md="cmp">⇄ 自分の答案と比べる</button><button type="button" class="sm" data-md="edit">編集</button><button type="button" class="sm" data-md="del">削除</button></div></div>
+  box.innerHTML=`<div class="hh"><h3>High-Scoring Answer</h3><div class="row"><button type="button" class="sm" data-md="copy">コピー</button><button type="button" class="sm" data-md="cmp">⇄ 自分の答案と比べる</button><button type="button" class="sm" data-md="edit">編集</button><button type="button" class="sm" data-md="del">削除</button></div></div>
     <div class="model">${markModel(m.text,m.phrases)}</div>${modelBusy?'<p class="mute">表現を取り出しています…</p>':m.phrases&&m.phrases.length?keyPhrasesHTML(m.phrases,0):'<div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-md="extract">使える表現を取り出す</button></div>'}`;
   if(m.phrases&&m.phrases.length&&!modelBusy){
     for(const p of m.phrases)if(!p._id||!phrases[p._id]){const f=Object.values(phrases).find(o=>o.en===p.en)||phrasesIn(p.en)[0];if(f)p._id=f.id}
@@ -1062,6 +1062,7 @@ $('wModel').addEventListener('click',e=>{const b=e.target.closest('[data-md]');i
   if(a==='cancel'){modelEdit=false;renderModel()}
   if(a==='extract'){const m=curModel();if(m)saveModel(m.text)}
   if(a==='cmp')openCompare('model');
+  if(a==='copy'){const m=curModel();if(m){const done=()=>{b.textContent='コピーしました'};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(m.text).then(done,()=>{const r=document.createRange();r.selectNodeContents($('wModel').querySelector('.model'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='選択しました。Ctrl+C でコピー'}):done()}}
   if(a==='del'){if(b.dataset.sure){putModel(null);renderModel();queueCompare()}else{b.dataset.sure='1';b.textContent='本当に削除'}}
 });
 /* ---------- 添削前後の比較 ---------- */
@@ -1190,19 +1191,37 @@ function imgFiles(dt){
   if(!fs.length)fs=[...(dt.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);
   return fs;
 }
+function imgFromHTML(h){const m=h.match(/<img[^>]+src="([^"]+)"/i);return m?urlToFile(m[1].replace(/&amp;/g,'&')):Promise.resolve([])}
+async function urlToFile(u){
+  try{const r=await fetch(u);const b=await r.blob();if(/^image\//.test(b.type))return [new File([b],'img',{type:b.type})]}catch(_){}
+  const viaImg=await new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>res(b?[new File([b],'img.png',{type:'image/png'})]:[]),'image/png')}catch(_){res([])}};im.onerror=()=>res([]);im.src=u;setTimeout(()=>res([]),8000)});
+  if(viaImg.length)return viaImg;
+  $('wMsg').textContent='その画像はブラウザの制限で直接読み込めませんでした。保存しなくても大丈夫です: 画像を右クリック→「画像をコピー」して Ctrl+V(Mac は ⌘+V)、またはスクリーンショットをそのまま貼り付けてください。文字ならドラッグで選んでコピーして貼り付けるのが一番確実です。';
+  return [];
+}
 async function imgFromUrl(dt){ // ブラウザ上の画像をそのままドラッグしたとき
   let u='';try{u=(dt.getData('text/uri-list')||'').split('\n').find(x=>x&&!x.startsWith('#'))||'';if(!u){const h=dt.getData('text/html');const m=h&&h.match(/<img[^>]+src="([^"]+)"/i);if(m)u=m[1].replace(/&amp;/g,'&')}}catch(_){}
   if(!u)return [];
-  try{const r=await fetch(u);const b=await r.blob();if(/^image\//.test(b.type))return [new File([b],'drop',{type:b.type})]}catch(_){}
-  $('wMsg').textContent='その画像は直接読み込めませんでした。画像を保存してからドラッグするか、コピーして Ctrl+V で貼り付けてください。';return [];
+  return urlToFile(u);
 }
-document.addEventListener('paste',e=>{
+const wc=t=>(String(t||'').match(/[A-Za-z]+/g)||[]).length;
+const isEditable=el=>!!(el&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT'||el.isContentEditable));
+document.addEventListener('paste',async e=>{
   if(curTab!=='writing'||wMode==='build')return;
-  const fs=imgFiles(e.clipboardData);
-  if(fs.length){e.preventDefault();photoGrade(fs,!!(e.target&&e.target.closest&&e.target.closest('#wModel')))}
+  const dt=e.clipboardData,inModel=!!(e.target&&e.target.closest&&e.target.closest('#wModel'));
+  const txt=dt?dt.getData('text/plain'):'';
+  // 文字がコピーされているときは文字を優先(Word やWebページは画像も一緒に入れることがある)
+  if(wc(txt)>=8){
+    if(e.target&&e.target.id==='wModelIn'){setTimeout(()=>{const v=$('wModelIn')&&$('wModelIn').value;if(wc(v)>=15)saveModel(v)},0);return}
+    if(inModel||!isEditable(document.activeElement)&&wc(txt)>=25){e.preventDefault();saveModel(txt);$('wModel').scrollIntoView({behavior:'smooth',block:'start'});return}
+    return;
+  }
+  let fs=imgFiles(dt);
+  if(!fs.length&&dt){const h=dt.getData('text/html');if(h&&/<img/i.test(h)){e.preventDefault();fs=await imgFromHTML(h)}}
+  if(fs.length){e.preventDefault();photoGrade(fs,inModel)}
 });
 let dragN=0;
-const isFileDrag=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return t.includes('Files')||t.includes('text/uri-list')&&!t.includes('text/plain')};
+const isFileDrag=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return t.includes('Files')||t.includes('text/uri-list')};
 function dropUI(on){
   let o=$('dropAll');
   if(on&&!o){o=document.createElement('div');o.id='dropAll';o.innerHTML='<div>📷 ここで離すと写真を読み取って採点します</div>';document.body.appendChild(o)}
@@ -1212,6 +1231,9 @@ function dropUI(on){
 window.addEventListener('dragenter',e=>{if(curTab!=='writing'||wMode==='build'||!isFileDrag(e))return;e.preventDefault();dragN++;dropUI(true)});
 window.addEventListener('dragover',e=>{if(curTab!=='writing'||wMode==='build'||!isFileDrag(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
 window.addEventListener('dragleave',e=>{if(!$('dropAll'))return;dragN=Math.max(0,dragN-1);if(!dragN||e.clientX<=0&&e.clientY<=0){dragN=0;dropUI(false)}});
+$('wModel').addEventListener('dragover',e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];if(t.includes('text/plain')){e.preventDefault();$('wModel').classList.add('on')}});
+$('wModel').addEventListener('dragleave',()=>$('wModel').classList.remove('on'));
+$('wModel').addEventListener('drop',e=>{$('wModel').classList.remove('on');const dt=e.dataTransfer;if(!dt||imgFiles(dt).length)return;const t=dt.getData('text/plain');if(wc(t)>=15){e.preventDefault();e.stopPropagation();saveModel(t)}});
 window.addEventListener('drop',async e=>{
   if(curTab!=='writing'||wMode==='build'){return}
   const dt=e.dataTransfer;if(!isFileDrag(e)&&!imgFiles(dt).length)return;
