@@ -10,7 +10,7 @@
 - Claude artifact: slug `f9c9b7ac-f8f8-4fa2-8e4a-05a9c517920a`,
   URL https://claude.ai/artifact/Xr1Bda7hLJdaGt7w4R5cRo, read mode `owner` (no shared_live).
 - Publish: `publish_files` with `{as:"index.html", path:"/home/user/learning_language/toefl-coach.html"}`
-  and `base_version` = live version (get it with `get_artifact` first; last known `1798092995-7f6f`).
+  and `base_version` = live version (get it with `get_artifact` first; last known `1798093389-05fc`).
 - Capabilities declared: `{sample:{images:true}, dictation:{}, tts:{}, db:{}, user:{}, ui:{claims:"all"}}`.
   A new capability must be declared with `declare_capabilities` BEFORE publishing code that uses it.
 - Model for Claude calls: `const MODEL='claude-opus-5-5'` (user asked for Opus 5.5). `askJSON(prompt,opt)` wraps `sample.json`.
@@ -41,6 +41,8 @@
 - ⑤ `#wRepro`: hides answer/model (`data-step="5"`), rewrite from memory, local phrase check (`usedIn`) + AI feedback + diff vs model.
 - Phone (`pointer:coarse` + small screen, `body.mq`; narrow PC windows keep the full app): only `#mQuiz` (today's reviews, random 20, per-task sets) via `quizRun`; the full app is hidden on phones by the user's request.
 - Cloze Japanese: every question shows the whole-sentence translation with the blank's part in 【】 (`clozeJa`, `trHTML`). `trans` map keyed by `trKey(sentence, blank)`; 18 built-in ones are hand-written, others come from `ensureTrans` (one batched Claude call) and are saved in the `trans` list. If the original sentence has no translation yet, `mqItem` uses the `apply` sentence (has `apply_ja`). Test: `trans.js`.
+- Cloze grading: `clozeOK` (exact words; contractions expanded, no typo tolerance) and `showCloze` → `clozeDiff` (local: spelling per character, word form, missing/extra/wrong word, order) + a short Claude reason for non-spelling mistakes. Test: `mark.js`.
+- General patterns: `LIBBASE` (72 built in, 6 per category) + `patterns` list (AI-made, `libGrow`). Panels `#pLib` (PC notebook) and `#mqLib` (phone); study list then `quizRun`. A pattern enters the notebook when first answered (`libAdd`), so weak-first review covers it.
 - Weak-first review: `p.ans` = last 10 cloze results ('1'/'0'). `clozeResult` is the only place that records them; `weakOf` (recency weighted, untested = 0.5) orders every quiz (`dueList`, `weakPh`, `pickWeak`, `clozeOrder`); `gapFor` shortens the next interval when accuracy < 70%; a correct answer before the due date does not raise `box`. PC notebook has `#pQuiz` (`startCloze`) and the 苦手 filter. Test: `weak.js`.
 - Notebook phrases keep `ctx/inText/core/apply/apply_ja` so phone quizzes need no AI.
 - Tests: `node tests/toefl/flow.js` (desktop flow + phone quiz), `steps.js` (panel visibility, model paste). Older tests' mobile halves no longer apply (phone shows only the quiz).

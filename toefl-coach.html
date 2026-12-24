@@ -133,6 +133,10 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .result{margin-top:18px;display:grid;gap:14px}
 .acc{display:inline-block;font-size:12px;color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin:2px 0}.acc.lo{color:var(--red)}
 .qtr{font-size:17px;line-height:1.7;color:var(--ink)}.qtr:empty{display:none}.gapja{background:var(--goldbg);color:var(--gold);border-radius:4px;padding:0 3px;font-weight:700}.qgap{font-size:13px;margin-top:4px}.qgap b{color:var(--gold);font-size:12px}
+#mQuiz:has(#mqRun:not([hidden])) #mqLib{display:none}.libc{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.libc b{color:var(--gold);margin-left:4px}#pLib .meterb,#mqLib .meterb{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}#pLib .meterb i,#mqLib .meterb i{display:block;height:100%;background:var(--ok)}
+#pQuiz .kpq{scroll-margin-top:130px}
+.cdf{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:8px 0;font-size:19px;line-height:1.6}.cdf>span{font-size:12px;color:var(--mute)}.cdf i,.cdf .gapw{font-style:normal}.cx{color:var(--red);background:rgba(255,107,94,.18);text-decoration:line-through;border-radius:3px;padding:0 1px}.cm{color:var(--ok);background:var(--okbg);border-bottom:2px solid var(--ok);border-radius:3px 3px 0 0;padding:0 1px}.gapw{color:var(--red)}
+.cnote{margin:4px 0;padding:0;list-style:none}.cnote li{margin:3px 0}.cnote b{display:inline-block;font-size:12px;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:4px}.cwhy{margin-top:6px;line-height:1.7}
 .flow{display:flex;gap:6px;align-items:stretch;position:sticky;top:80px;z-index:6;flex-wrap:wrap;padding:10px 12px}
 .flow .st{flex:1 1 0;min-width:112px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;color:var(--mute);font-size:13px;line-height:1.3;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .flow .st b{display:block;color:var(--ink);font-size:13.5px}.flow .st small{display:block;font-size:11.5px;margin-top:2px}
@@ -321,6 +325,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <div id="mQuiz" hidden>
   <div class="mqh"><b>📝 穴埋め</b><span class="mute" id="mqStat"></span></div>
   <div id="mqHome"></div>
+  <div class="card" id="mqLib"></div>
   <div id="mqRun" hidden><div class="mqtop"><button type="button" class="sm" id="mqBack">← 戻る</button><span class="mute" id="mqTitle"></span></div><div class="kpq" id="mqBox"></div></div>
   <p class="mute" style="font-size:12px;margin-top:18px">スマホでは穴埋め問題だけを表示しています。添削・模範解答の取り込みは PC で行ってください。</p>
 </div>
@@ -462,6 +467,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="row"><button id="pAdd" class="gold">追加</button><span class="msg" id="pMsg"></span></div>
     </div>
   </div>
+  <div class="card" id="pLib" style="margin-top:14px"></div>
   <div class="card" id="pQuiz" style="margin-top:14px" hidden></div>
   <div class="row" style="margin-top:18px;justify-content:space-between">
     <div class="seg" id="pSeg">
@@ -1081,9 +1087,9 @@ function wireKeyPhrases(root,list,modelText,onDone){
     if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;show();return}
     if(a==='next'){i++;show();return}
     if(a==='check'||a==='skip'){const p=order[i],q=qOf(p),v=box.querySelector('input').value;
-      const good=a==='check'&&(norm(v)===norm(q.ans)||norm(v).length>3&&norm(q.ans).startsWith(norm(v))&&norm(v).length>=norm(q.ans).length*.85);
+      const good=a==='check'&&clozeOK(q,v);
       if(good)ok++;else miss.push(p);const gr=grade(p,good);
-      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b> ':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b> `)+`${gr?' '+accHTML(gr):''}<div class="mute" style="margin-top:4px">${esc(q.en||p.apply||'')}</div>`;
+      showCloze(box.querySelector('.res'),q,a==='check'?v:'',good,gr);box.querySelector('input').readOnly=true;
       if(tts)tts.speak(q.en||p.apply||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="sm gold" data-kq="next">次へ</button>';box.querySelector('[data-kq=next]').focus({preventScroll:true})}
   });
@@ -1253,7 +1259,7 @@ function renderMQ(){
     <button type="button" class="set" data-mq="weak">苦手な表現 <b>${weakPh().length}問</b><small>${weakPh().length?'正答率70%未満。低い順に出題':'まだありません。間違えた表現がここに集まります'}</small></button>
     <button type="button" class="set" data-mq="rand">おまかせ 20問<small>正答率が低い表現ほど多く出ます</small></button>
     ${sets.length?`<h3>お題ごと(模範解答・添削の表現)</h3>`+sets.map((st,i)=>`<button type="button" class="set" data-mq="set" data-i="${i}">${esc(st.title)}<small>${st.items.length}問</small></button>`).join(''):''}`;
-  $('mqHome').hidden=false;$('mqRun').hidden=true;
+  $('mqHome').hidden=false;$('mqRun').hidden=true;renderLib();
 }
 $('mqHome').addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;const a=b.dataset.mq;let items=[],title='';
   if(a==='due'){items=dueList().map(p=>mqItem(p,''));title='今日の復習'}
@@ -1280,9 +1286,9 @@ function quizRun(box,items,onDone,onBack){
     if(a==='back'){(onBack||renderMQ)();return}
     if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;show();return}
     if(a==='next'){i++;show();return}
-    if(a==='check'||a==='skip'){const q=order[i],v=box.querySelector('input').value;const good=a==='check'&&(norm(v)===norm(q.ans)||norm(v).length>3&&norm(q.ans).startsWith(norm(v))&&norm(v).length>=norm(q.ans).length*.85);
+    if(a==='check'||a==='skip'){const q=order[i],v=box.querySelector('input').value;const good=a==='check'&&clozeOK(q,v);
       if(good)ok++;else miss.push(q);const gr=clozeResult(q.p,good);
-      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b>':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b>`)+(gr?' '+accHTML(gr):'')+`<div class="mute" style="margin-top:4px">${esc(q.say||'')}</div>`;
+      showCloze(box.querySelector('.res'),q,a==='check'?v:'',good,gr);box.querySelector('input').readOnly=true;
       if(tts)tts.speak(q.say||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="gold" data-q="next">次へ</button>';}
   };
@@ -1631,7 +1637,7 @@ const accHTML=p=>{const a=accOf(p);return a===null?'':`<span class="acc${a<.7?' 
 function gapFor(p){const g=GAPS[p.box]||1,a=accOf(p);return a===null||a>=.7?g:a<.5?1:Math.max(1,Math.floor(g/2))}
 function phOf(p){if(!p)return null;return phrases[p.id]||phrases[p._id]||Object.values(phrases).find(o=>o.en===p.en||o.orig===p.en)||null}
 function clozeResult(p,good){
-  const ph=phOf(p);if(!ph)return null;const n={...ph,ans:(String(ph.ans||'')+(good?'1':'0')).slice(-10)},due=ph.due<=dkey();
+  const ph=phOf(p)||(p&&p.lib?libAdd(p):null);if(!ph)return null;const n={...ph,ans:(String(ph.ans||'')+(good?'1':'0')).slice(-10)},due=ph.due<=dkey();
   if(!good){n.box=0;n.due=dkey()}
   else if(due||!ph.box){n.box=Math.min((ph.box||0)+1,GAPS.length-1);n.due=addDays(dkey(),gapFor(n))}
   phrases[n.id]=n;store.put('phrases',n);if(good){bump('reviews');saveDay()}return n}
@@ -1648,6 +1654,7 @@ function startCloze(){
 let pFilter='all',flash={id:null,shown:false};
 function syncSeg(){for(const b of $('pSeg').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.f===pFilter)}
 function renderFlash(){
+  renderLib();
   const due=dueList(),el=$('pFlash');
   if(!due.length){el.className='card col';el.innerHTML=`<span class="lbl">今日の復習</span><h2>${Object.keys(phrases).length?'今日の復習は完了です':'まだ表現がありません'}</h2><p class="mute">${Object.keys(phrases).length?'明日また出題されます。下の一覧から「使ってみる」で練習もできます。':'Writing か Speaking で採点すると、使える表現が自動でここにたまります。'}</p>`;clozeBtn(el,0);return}
   let p=phrases[flash.id];if(!p||p.due>dkey()){p=due[0];flash={id:p.id,shown:false}}
@@ -2066,6 +2073,112 @@ const PCATS=[
   ['grammar','構文・文法パターン','いろいろな文の形(関係詞、仮定法、分詞構文など)を使うとき']
 ];
 const PCAT=Object.fromEntries(PCATS.map(c=>[c[0],c]));
+/* ---------- 穴埋めの答え合わせ: どこがどう違うか ---------- */
+const CTR=[[/\bwon't\b/g,'will not'],[/\b(can't|cannot)\b/g,'can not'],[/n't\b/g,' not'],[/\b(it|that|there|what|he|she)'s\b/g,'$1 is'],[/'re\b/g,' are'],[/'ve\b/g,' have'],[/'ll\b/g,' will'],[/\bi'm\b/g,'i am']];
+const cNorm=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+const cCanon=x=>{let t=cNorm(x);for(const [r,v] of CTR)t=t.replace(r,v);return t.replace(/\s+/g,' ').trim()};
+function clozeOK(q,v){const t=cCanon(v);return !!t&&(t===cCanon(q.ans)||!!(q.before||q.after)&&t===cCanon(q.before+q.ans+q.after))}
+function editDist(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+const CONFUSE=new Set(['affect effect','than then','their there','accept except','advice advise','lose loose','quiet quite','though through','where were','which witch','weather whether','of off','to too','this these','that than','form from']);
+const FUNCW={a:'冠詞',an:'冠詞',the:'冠詞'};for(const w of 'in on at to for of with about from by into onto over under between among through during without'.split(' '))FUNCW[w]='前置詞';for(const w of 'is am are was were be been being do does did have has had will would can could should may might must'.split(' '))FUNCW[w]='動詞・助動詞';
+const wordSuf=w=>(w.match(/(ing|ed|es|ly|s)$/)||[''])[0],wordStem=w=>{const s=wordSuf(w);let t=s&&w.length-s.length>=2?w.slice(0,-s.length):w;return t.replace(/e$/,'').replace(/([^aeiou])\1$/,'$1').replace(/i$/,'y')};
+/* 語の違いの種類: form=語形 spell=つづり word=別の語 */
+function wordKind(a,b){
+  if(CONFUSE.has([a,b].sort().join(' '))||FUNCW[a]&&FUNCW[b])return 'word';
+  if(wordSuf(a)!==wordSuf(b)&&wordStem(a)===wordStem(b))return 'form';
+  const L=Math.max(a.length,b.length),d=editDist(a,b);
+  if(L<=3)return [...a].sort().join('')===[...b].sort().join('')?'spell':'word';
+  return d<=(L>=8?3:L>=5?2:1)?'spell':'word'}
+/* 1語の中の違う文字だけに印。a=打った語 b=正しい語 */
+function charMarks(a,b){
+  const m=a.length,n=b.length,x=a.toLowerCase(),y=b.toLowerCase(),L=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=x[i]===y[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,A='',B='';while(i<m||j<n){if(i<m&&j<n&&x[i]===y[j]){A+=esc(a[i++]);B+=esc(b[j++])}else if(j>=n||i<m&&L[i+1][j]>=L[i][j+1])A+=`<i class="cx">${esc(a[i++])}</i>`;else B+=`<i class="cm">${esc(b[j++])}</i>`}
+  return {A,B}}
+function clozeDiff(v,ans){
+  const cut=t=>String(t||'').replace(/[’‘`]/g,"'").split(/\s+/).map(w=>w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9']+$/g,'')).filter(Boolean),A=cut(v),B=cut(ans),a=A.map(w=>w.toLowerCase()),b=B.map(w=>w.toLowerCase());
+  if(a.join('')===b.join('')&&a.join(' ')!==b.join(' '))return {me:`<i class="cx">${esc(A.join(' '))}</i>`,ok:`<i class="cm">${esc(B.join(' '))}</i>`,notes:[['スペース','語の区切りが違います']],spell:true};
+  const m=a.length,n=b.length,sub=(i,j)=>a[i]===b[j]?0:wordKind(a[i],b[j])==='word'?1.6:.7;
+  const D=Array.from({length:m+1},()=>Array(n+1).fill(0));for(let i=m;i>=0;i--)for(let j=n;j>=0;j--){if(i===m&&j===n)continue;D[i][j]=Math.min(i<m?D[i+1][j]+1:1e9,j<n?D[i][j+1]+1:1e9,i<m&&j<n?D[i+1][j+1]+sub(i,j):1e9)}
+  const me=[],ok=[],notes=[];let i=0,j=0,spell=true;const order=a.slice().sort().join(' ')===b.slice().sort().join(' ');
+  while(i<m||j<n){
+    if(i<m&&j<n&&Math.abs(D[i][j]-D[i+1][j+1]-sub(i,j))<1e-9){
+      if(a[i]===b[j]){me.push(esc(A[i]));ok.push(esc(B[j]))}
+      else{const k=wordKind(a[i],b[j]);
+        if(k==='word'){me.push(`<i class="cx">${esc(A[i])}</i>`);ok.push(`<i class="cm">${esc(B[j])}</i>`);notes.push([FUNCW[b[j]]&&FUNCW[a[i]]===FUNCW[b[j]]?FUNCW[b[j]]:'違う語',`${A[i]} → ${B[j]}`]);spell=false}
+        else{const c=charMarks(A[i],B[j]);me.push(c.A);ok.push(c.B);notes.push([k==='form'?'語形':'スペル',`${A[i]} → ${B[j]}`]);if(k==='form')spell=false}}
+      i++;j++}
+    else if(j<n&&(i>=m||Math.abs(D[i][j]-D[i][j+1]-1)<1e-9)){ok.push(`<i class="cm">${esc(B[j])}</i>`);me.push('<i class="gapw" title="ここが抜けています">＿</i>');notes.push(['抜け'+(FUNCW[b[j]]?'('+FUNCW[b[j]]+')':''),B[j]]);spell=false;j++}
+    else{me.push(`<i class="cx">${esc(A[i])}</i>`);notes.push(['余分な語',A[i]]);spell=false;i++}}
+  if(order){notes.length=0;notes.push(['語順','語は合っています。並べる順番が違います']);spell=false}
+  return {me:me.join(' '),ok:ok.join(' '),notes,spell}}
+/* 答え合わせの表示(④とスマホ・表現帳で共通) */
+function showCloze(el,q,v,good,gr){
+  const sent=q.en||q.say||'',acc=gr?' '+accHTML(gr):'',full=`<div class="mute" style="margin-top:6px">${esc(sent)}</div>`;
+  if(good){el.innerHTML=`<b class="okc">✓ 正解!</b>${acc}${full}`;return}
+  if(!cNorm(v)){el.innerHTML=`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b>${acc}${full}`;return}
+  const d=clozeDiff(v,q.ans);
+  el.innerHTML=`<b class="ngc">${d.spell?'おしい! スペルだけ違います':'ここが違います'}</b>${acc}
+    <div class="cdf"><span>あなた</span><div class="en">${d.me}</div><span>正しく</span><div class="en">${d.ok}</div></div>
+    <ul class="cnote">${d.notes.map(([k,t])=>`<li><b>${esc(k)}</b> <span class="en">${esc(t)}</span></li>`).join('')}</ul>${d.spell?'':'<div class="cwhy mute">理由を確認しています…</div>'}${full}`;
+  if(d.spell)return;const w=el.querySelector('.cwhy');
+  askJSON(`A Japanese TOEFL learner filled in a blank and it did not match the target expression. Explain the mistake.
+Sentence with blank: ${q.before||''}[ ____ ]${q.after||''}
+Japanese shown: ${String(q.tr||q.ja||'').replace(/[【】]/g,'')}
+Target expression: ${q.ans}
+Learner typed: ${v.slice(0,200)}
+Return ONLY JSON: {"ok":true if the learner's words are also grammatical and natural in this sentence with the same meaning, else false,"why":"日本語1〜2文。学習者の語のどこがなぜだめか(文法・語法・意味の違い)を具体的に。okがtrueなら、目標の表現とのニュアンスの違い"}`,{modelTier:'default',effort:'low',cache:false})
+    .then(r=>{const t=String(r&&r.why||'').trim();if(!t){w.remove();return}w.classList.remove('mute');w.innerHTML=(r.ok===true?'<b class="okc">この言い方でも通じます。</b> 今回覚える表現とは違うので不正解にしています。':'<b>なぜ:</b> ')+esc(t)}).catch(()=>w.remove());
+}
+/* ---------- 汎用構文 ---------- */
+const LIBBASE=[["open", "I am writing to ask about ~", "~についてお伺いしたくご連絡しました", "問い合わせメールの用件", "I am writing to ask about the summer internship program.", "I am writing to ask about", "夏のインターンシップについて【お伺いしたくご連絡しました】。"], ["open", "I am writing to let you know that ~", "~をお知らせするためにご連絡しました", "予定変更や問題を伝える用件", "I am writing to let you know that I will miss class on Monday.", "I am writing to let you know that", "月曜の授業を欠席することを【お知らせするためにご連絡しました】。"], ["open", "I recently ~ and noticed that ~", "最近~したところ、~に気づきました", "問題に気づいた経緯を説明する", "I recently bought a laptop from your store and noticed that the screen was damaged.", "and noticed that", "最近そちらの店でノートパソコンを買ったところ、画面が傷ついていること【に気づきました】。"], ["open", "Thank you for ~ing", "~してくださりありがとうございます", "返信メールの最初の一文", "Thank you for inviting me to your presentation.", "Thank you for inviting", "発表に【招待してくださりありがとうございます】。"], ["open", "I am reaching out because ~", "~なのでご連絡しました", "理由と用件を一文で言う", "I am reaching out because I need some advice on my project.", "I am reaching out because", "課題について助言が必要【なのでご連絡しました】。"], ["open", "I wanted to follow up on ~", "~の件で、その後についてご連絡しました", "前の連絡や会話の続きを書く", "I wanted to follow up on our conversation about the group project.", "I wanted to follow up on", "グループ課題についてお話しした【件で、その後についてご連絡しました】。"], ["request", "Would it be possible to ~?", "~することは可能でしょうか", "一番使いやすい丁寧な依頼", "Would it be possible to extend the deadline by two days?", "Would it be possible to", "締め切りを2日延ばすこと【は可能でしょうか】。"], ["request", "I was wondering if you could ~", "~していただけないでしょうか", "控えめに頼む", "I was wondering if you could write a recommendation letter for me.", "I was wondering if you could", "推薦状を書いて【いただけないでしょうか】。"], ["request", "One possible solution would be to ~", "解決策の一つは~することです", "問題への解決案を出す", "One possible solution would be to move the event indoors.", "One possible solution would be to", "【解決策の一つは】、イベントを屋内に移す【ことです】。"], ["request", "How about ~ing instead?", "代わりに~するのはどうですか", "友人や同僚への代案", "How about meeting at the library instead?", "meeting at the library instead", "【代わりに図書館で会う】のはどうですか。"], ["request", "I would suggest that we ~", "私たちが~することを提案します", "自分の案をはっきり提案する", "I would suggest that we divide the work into three parts.", "I would suggest that we", "【私たちが】作業を3つに分ける【ことを提案します】。"], ["request", "Could you please confirm whether ~?", "~かどうか確認していただけますか", "事実や予定を確認する", "Could you please confirm whether the room is available on Friday?", "Could you please confirm whether", "金曜に部屋が空いている【かどうか確認していただけますか】。"], ["polite", "I apologize for any inconvenience ~", "ご不便をおかけして申し訳ありません", "迷惑をかけるときのおわび", "I apologize for any inconvenience this may cause.", "I apologize for any inconvenience", "これにより【ご不便をおかけしましたら、申し訳ありません】。"], ["polite", "I truly appreciate your ~", "~に心から感謝しています", "助けや理解へのお礼", "I truly appreciate your help with my application.", "I truly appreciate your", "出願を手伝ってくださったこと【に心から感謝しています】。"], ["polite", "Unfortunately, I will not be able to ~", "残念ながら~できません", "丁寧に断る・欠席を伝える", "Unfortunately, I will not be able to attend the workshop.", "Unfortunately, I will not be able to", "【残念ながら】、ワークショップに参加【できません】。"], ["polite", "I understand that ~, but ~", "~だとは理解していますが、~", "相手を立ててから要望を言う", "I understand that you are busy, but this issue is urgent.", "I understand that", "お忙しい【ことは理解しています】が、この件は急ぎです。"], ["polite", "Due to ~, I had to ~", "~のため、~しなければなりませんでした", "理由つきで事情を説明する", "Due to a family emergency, I had to leave early.", "Due to a family emergency", "【家族の緊急事態のため】、早く帰らなければなりませんでした。"], ["polite", "I am sorry to hear that ~", "~と聞いて残念に思います", "相手の困りごとに共感する", "I am sorry to hear that you were unable to join us.", "I am sorry to hear that", "参加できなかった【と聞いて残念に思います】。"], ["close", "Please let me know if ~", "~でしたらお知らせください", "締めで返事を促す定番", "Please let me know if you need any further information.", "Please let me know if", "さらに情報が必要【でしたらお知らせください】。"], ["close", "Please feel free to ~", "遠慮なく~してください", "相手に気軽な連絡を促す", "Please feel free to contact me at any time.", "Please feel free to", "いつでも【遠慮なく】ご連絡【ください】。"], ["close", "I look forward to ~ing", "~するのを楽しみにしています", "前向きに締める(to の後ろは ing)", "I look forward to working with you next semester.", "I look forward to working", "来学期、一緒に【取り組むのを楽しみにしています】。"], ["close", "Thank you in advance for ~", "~について、あらかじめお礼申し上げます", "依頼メールの締め", "Thank you in advance for your understanding.", "Thank you in advance for", "ご理解いただけること【に、あらかじめお礼申し上げます】。"], ["close", "I hope we can find ~", "~を見つけられるといいのですが", "解決や合意への希望で締める", "I hope we can find a time that works for everyone.", "I hope we can find", "全員に都合のいい時間【を見つけられるといいのですが】。"], ["close", "If you have any questions, ~", "ご質問がありましたら~", "案内や提案のあとの一言", "If you have any questions, I would be happy to answer them.", "If you have any questions", "【ご質問がありましたら】、喜んでお答えします。"], ["opinion", "From my perspective, ~", "私の考えでは~", "意見の一文目", "From my perspective, public transportation deserves more funding.", "From my perspective", "【私の考えでは】、公共交通機関にもっと予算を充てるべきです。"], ["opinion", "I firmly believe that ~", "~だと強く信じています", "立場をはっきり示す", "I firmly believe that students learn best by doing.", "I firmly believe that", "学生は実践を通して最もよく学ぶ【と強く信じています】。"], ["opinion", "I would argue that ~", "~だと主張したい", "アカデミックな言い方で主張する", "I would argue that online classes require more self-discipline.", "I would argue that", "オンライン授業のほうが自己管理が必要だ【と主張したいです】。"], ["opinion", "~ is far more important than ~", "~は~よりはるかに重要だ", "2つを比べて優先順位を示す", "Practical experience is far more important than high grades.", "far more important than", "実務経験は、良い成績【よりはるかに重要】です。"], ["opinion", "~ plays a crucial role in ~", "~は~で重要な役割を果たす", "重要性を述べる万能表現", "Technology plays a crucial role in modern education.", "plays a crucial role in", "テクノロジーは現代の教育【で重要な役割を果たしています】。"], ["opinion", "Governments should prioritize ~", "政府は~を優先すべきだ", "社会問題への意見", "Governments should prioritize affordable housing.", "Governments should prioritize", "【政府は】手ごろな価格の住宅【を優先すべきです】。"], ["reason", "The main reason is that ~", "主な理由は~ということだ", "意見の直後に理由を言う", "The main reason is that it saves both time and money.", "The main reason is that", "【主な理由は】、時間もお金も節約できる【ということです】。"], ["reason", "This is largely because ~", "これは主に~だからだ", "前の文の理由を足す", "This is largely because people spend more time online.", "This is largely because", "【これは主に】、人々がオンラインで過ごす時間が増えた【からです】。"], ["reason", "~ allows people to ~", "~のおかげで人々は~できる", "利点を説明する", "Remote work allows people to balance their jobs and family life.", "allows people to", "リモートワークのおかげで、【人々は】仕事と家庭を両立【できます】。"], ["reason", "~ leads to ~", "~は~につながる", "原因と結果を短く言う", "Lack of sleep often leads to poor concentration.", "leads to", "睡眠不足は、しばしば集中力の低下【につながります】。"], ["reason", "Without ~, it would be difficult to ~", "~がなければ、~するのは難しいだろう", "必要性を仮定で強調する", "Without clear rules, it would be difficult to manage a large team.", "it would be difficult to", "明確なルールがなければ、大きなチームをまとめる【のは難しいでしょう】。"], ["reason", "~ has a positive impact on ~", "~は~に良い影響を与える", "効果や利点を述べる", "Regular exercise has a positive impact on mental health.", "has a positive impact on", "定期的な運動は、心の健康【に良い影響を与えます】。"], ["example", "For instance, ~", "たとえば~", "例を出すとき(for example の言いかえ)", "For instance, my university offers free language classes.", "For instance", "【たとえば】、私の大学は無料の語学クラスを開いています。"], ["example", "A good example of this is ~", "これの良い例は~だ", "主張の直後に代表例を出す", "A good example of this is the rise of electric cars.", "A good example of this is", "【これの良い例は】、電気自動車の普及です。"], ["example", "In my own experience, ~", "私自身の経験では~", "体験談を始める", "In my own experience, group study improved my grades.", "In my own experience", "【私自身の経験では】、グループ学習で成績が上がりました。"], ["example", "When I was ~, I used to ~", "~だったころ、よく~していた", "過去の習慣を例にする", "When I was in high school, I used to study at the library every day.", "I used to", "高校生だったころ、【私はよく】毎日図書館で勉強【していました】。"], ["example", "~, such as A and B", "AやBのような~", "名詞に具体例を足す", "Students need soft skills, such as communication and teamwork.", "such as", "学生には、コミュニケーションやチームワーク【のような】対人スキルが必要です。"], ["example", "This experience taught me that ~", "この経験から~を学んだ", "体験談を主張につなげる", "This experience taught me that failure can be valuable.", "This experience taught me that", "【この経験から】、失敗にも価値がありうる【ことを学びました】。"], ["respond", "I agree with A that ~", "~という点でAに賛成だ", "他の学生の意見に賛成する", "I agree with Kelly that cities need more green space.", "I agree with Kelly that", "都市にはもっと緑地が必要だ【という点でKellyに賛成です】。"], ["respond", "While I see A's point, ~", "Aの言い分も分かるが~", "相手を認めてから反論する", "While I see Paul's point, I think the costs are too high.", "While I see Paul's point", "【Paulの言い分も分かりますが】、費用が高すぎると思います。"], ["respond", "A raises a valid point about ~", "Aは~について的を射た指摘をしている", "相手の意見に触れる", "Claire raises a valid point about the environment.", "raises a valid point about", "Claireは、環境【について的を射た指摘をしています】。"], ["respond", "I would like to add that ~", "~ということを付け加えたい", "新しい視点を足す", "I would like to add that small businesses also benefit.", "I would like to add that", "小規模な企業も恩恵を受ける【ということを付け加えたいです】。"], ["respond", "However, this overlooks the fact that ~", "しかし、これは~という事実を見落としている", "反論の核になる一文", "However, this overlooks the fact that not everyone owns a car.", "this overlooks the fact that", "しかし、【これは】誰もが車を持っているわけではない【という事実を見落としています】。"], ["respond", "Building on A's idea, ~", "Aの考えをさらに発展させると~", "他の人の意見を広げる", "Building on Andrew's idea, schools could offer evening classes.", "Building on Andrew's idea", "【Andrewの考えをさらに発展させると】、学校は夜間クラスを開くこともできます。"], ["balance", "Although ~, ~", "~だけれども、~", "譲歩を一文で言う", "Although it may be expensive, it is worth the investment.", "Although it may be expensive", "【高額かもしれませんが】、投資する価値はあります。"], ["balance", "It is true that ~; however, ~", "確かに~だが、しかし~", "反対意見を認めてから主張する", "It is true that social media can be distracting; however, it also connects people.", "It is true that", "【確かに】SNSは気が散るもの【です】が、人々をつなぎもします。"], ["balance", "Despite ~, ~", "~にもかかわらず~", "名詞で譲歩する(後ろは名詞)", "Despite these challenges, the program was a success.", "Despite these challenges", "【こうした困難にもかかわらず】、そのプログラムは成功しました。"], ["balance", "For these reasons, ~", "こうした理由から~", "結論の一文", "For these reasons, I support the new policy.", "For these reasons", "【こうした理由から】、私は新しい方針を支持します。"], ["balance", "The benefits outweigh ~", "利点は~を上回る", "両面を比べて結論を出す", "I believe the benefits outweigh the drawbacks.", "the benefits outweigh", "【利点は】欠点【を上回る】と思います。"], ["balance", "It depends on ~", "それは~次第だ", "条件で変わると言う", "The best choice often depends on the situation.", "depends on", "最善の選択は、状況【次第で】あることが多いです。"], ["link", "In addition, ~", "さらに~", "同じ方向の情報を足す", "In addition, the location is very convenient.", "In addition", "【さらに】、場所もとても便利です。"], ["link", "As a result, ~", "その結果~", "前の文の結果を言う", "As a result, many students missed the deadline.", "As a result", "【その結果】、多くの学生が締め切りに間に合いませんでした。"], ["link", "On the other hand, ~", "一方で~", "反対側の面を出す", "On the other hand, living alone can be lonely.", "On the other hand", "【一方で】、一人暮らしは孤独なこともあります。"], ["link", "Rather than ~ing, ~", "~するよりむしろ~", "2つの選択肢を対比する", "Rather than driving, more people should use bicycles.", "Rather than driving", "【車を運転するよりむしろ】、もっと多くの人が自転車を使うべきです。"], ["link", "In other words, ~", "言いかえれば~", "前の文を分かりやすく言い直す", "In other words, practice matters more than talent.", "In other words", "【言いかえれば】、才能より練習のほうが大切です。"], ["link", "not only A but also B", "AだけでなくBも", "2つの利点を一文にまとめる", "Volunteering helps not only the community but also the volunteers.", "not only the community but also", "ボランティアは【地域だけでなく】、参加者自身に【も】役立ちます。"], ["vocab", "take ~ into account", "~を考慮に入れる", "検討すべき点を言う", "We should take the cost into account before deciding.", "take the cost into account", "決める前に、【費用を考慮に入れる】べきです。"], ["vocab", "be more likely to ~", "~する可能性がより高い", "傾向を言う(断定を避ける)", "Motivated employees are more likely to stay at a company.", "are more likely to", "意欲のある社員は、会社に残る【可能性がより高いです】。"], ["vocab", "a wide range of ~", "幅広い~", "many や various の言いかえ", "The library offers a wide range of resources.", "a wide range of", "図書館は【幅広い】資料を提供しています。"], ["vocab", "have access to ~", "~を利用できる", "設備・情報・機会が使えると言う", "All students should have access to the internet.", "have access to", "すべての学生がインターネット【を利用できる】べきです。"], ["vocab", "deal with ~", "~に対処する", "問題や状況への対応を言う", "Good leaders know how to deal with stress.", "deal with", "優れたリーダーは、ストレス【に対処する】方法を知っています。"], ["vocab", "gain valuable experience", "貴重な経験を積む", "仕事・留学・活動の利点を言う", "Internships help students gain valuable experience.", "gain valuable experience", "インターンシップは、学生が【貴重な経験を積む】のに役立ちます。"], ["grammar", "The more ~, the more ~", "~すればするほど~", "比例の関係を言う", "The more you practice, the more confident you become.", "The more you practice", "【練習すればするほど】、自信がつきます。"], ["grammar", "If I were ~, I would ~", "もし私が~なら、~するだろう", "現実と違う仮定で意見を言う", "If I were the manager, I would offer flexible hours.", "If I were the manager", "【もし私が店長なら】、柔軟な勤務時間にします。"], ["grammar", "What matters most is ~", "最も大切なのは~だ", "伝えたい点を強調する", "What matters most is how we treat other people.", "What matters most is", "【最も大切なのは】、他の人にどう接するかです。"], ["grammar", "~, which makes it easier to ~", "そしてそのことが~しやすくする", "前の文全体を which で受ける", "The app sends reminders, which makes it easier to stay organized.", "which makes it easier to", "そのアプリは通知を送ってくれて、【そのおかげで】予定を管理【しやすくなります】。"], ["grammar", "By ~ing, we can ~", "~することで、私たちは~できる", "手段と結果を一文で言う", "By sharing resources, we can reduce waste.", "By sharing resources", "【資源を共有することで】、ごみを減らせます。"], ["grammar", "It is essential that ~", "~することが不可欠だ", "必要性を強く言う", "It is essential that everyone follow the safety rules.", "It is essential that", "全員が安全規則を守る【ことが不可欠です】。"]].map(([cat,en,ja,use,ctx,inText,tr])=>{trans[trKey(ctx,inText)]={ja:tr};return {lib:1,cat,en,ja,use,ctx,inText}});
+let libMore={},libBusy=false,libMsg='';
+store.list('patterns').then(r=>{libMore=r;renderLib()}).catch(()=>{});
+const libAll=()=>[...LIBBASE,...Object.values(libMore).map(p=>{const k=trKey(p.ctx,p.inText);if(!trans[k])trans[k]={ja:p.tr};return {...p,lib:1}})];
+const libDone=p=>{const o=phOf(p);return !!(o&&o.ans)};
+const libGood=p=>{const o=phOf(p);return !!(o&&o.ans&&!isWeak(o))};
+/* 初めて答えた構文は表現帳に入れ、以後は苦手優先の復習に回す */
+function libAdd(p){const rec={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),en:p.en,ja:p.ja,use:p.use,ctx:p.ctx,inText:p.inText,cat:p.cat,gen:true,source:'汎用構文',box:0,due:dkey(),added:stamp()};phrases[rec.id]=rec;return rec}
+function libHTML(){
+  const all=libAll(),ok=all.filter(libGood).length,left=all.filter(p=>!libDone(p)).length,n=Math.min(10,left);
+  return `<h2 style="margin:0">汎用構文を覚える</h2><p class="mute" style="margin:6px 0">どのお題でも使える${all.length}個。覚えた <b class="okc">${ok}</b> ・ 練習中 ${all.length-left-ok} ・ まだ ${left}</p>
+   <div class="meterb"><i style="width:${Math.round(ok/all.length*100)}%"></i></div>
+   <div class="bar" style="margin-top:12px">${n?`<button type="button" class="gold" data-lib="new">新しい${n}個を覚える</button>`:'<b class="okc">全部1回は解きました。復習で定着させましょう</b>'}<button type="button" class="sm" data-lib="more"${libBusy?' disabled':''}>${libBusy?'作っています…':'AIで20個増やす'}</button></div>${libMsg?`<p class="msg">${esc(libMsg)}</p>`:''}
+   <div class="libc">${PCATS.map(c=>{const l=all.filter(p=>p.cat===c[0]);return l.length?`<button type="button" class="sm" data-lib="cat" data-c="${c[0]}">${esc(c[1])} <b>${l.filter(libDone).length}/${l.length}</b></button>`:''}).join('')}</div>`}
+function renderLib(){if(!loaded)return;for(const id of ['pLib','mqLib']){const el=$(id);if(el)el.innerHTML=libHTML()}}
+function libClick(e){const b=e.target.closest('[data-lib]');if(!b)return;const a=b.dataset.lib,phone=!!e.target.closest('#mqLib');
+  if(a==='more'){libGrow();return}
+  const all=libAll(),pool=a==='cat'?all.filter(p=>p.cat===b.dataset.c):all;
+  const fresh=pool.filter(p=>!libDone(p));let l;
+  if(a==='new'){const by={};fresh.forEach(p=>(by[p.cat]=by[p.cat]||[]).push(p));l=[];while(l.length<10&&Object.values(by).some(x=>x.length))for(const k in by)if(by[k].length&&l.length<10)l.push(by[k].shift())}
+  else l=clozeOrder(pool).slice(0,20);
+  if(l.length)libStart(l,a==='cat'?PCAT[b.dataset.c][1]:'新しい構文',phone)}
+/* まず一覧で見て覚える → 穴埋め */
+function libStart(list,title,phone){
+  let box,end;
+  if(phone){$('mqHome').hidden=true;$('mqRun').hidden=false;$('mqTitle').textContent=title;box=$('mqBox');end=renderMQ}
+  else{const w=$('pQuiz');w.hidden=false;w.innerHTML=`<h3 style="margin:0">${esc(title)}</h3><div class="kpq"></div>`;box=w.querySelector('.kpq');end=()=>{w.hidden=true;w.innerHTML='';renderPhrases();renderHome()}}
+  box.innerHTML=`<p class="mute" style="margin:0">まず声に出して読んで覚えましょう。次に穴埋めで確認します。</p>${list.map((p,i)=>`<div class="kpi"><b class="en">${i+1}. ${esc(p.en)}</b> <span class="mute">${esc(p.ja)}</span><div class="u">${esc(p.use)}</div><div class="ap">${esc(p.ctx.slice(0,p.ctx.indexOf(p.inText)))}<mark class="gapja">${esc(p.inText)}</mark>${esc(p.ctx.slice(p.ctx.indexOf(p.inText)+p.inText.length))}</div><div class="apj">${trHTML(trOf(p.ctx,p.inText))}</div></div>`).join('')}
+    <div class="bar" style="margin-top:12px"><button type="button" class="gold" data-go>覚えた → 穴埋め(${list.length}問)</button><button type="button" data-end>戻る</button></div>`;
+  box.onclick=null;box.querySelector('[data-end]').onclick=e=>{e.stopPropagation();end()};
+  box.querySelector('[data-go]').onclick=e=>{e.stopPropagation();quizRun(box,list.map(p=>mqItem(p,'')).sort(()=>Math.random()-.5),()=>{renderLib();if(!phone){renderPhrases();renderHome()}},end);box.scrollIntoView({block:phone?'start':'center'})};
+  box.scrollIntoView({block:'start'})}
+async function libGrow(){
+  if(libBusy)return;libBusy=true;libMsg='';renderLib();
+  try{
+    const r=await askJSON(`Create 20 NEW general-purpose English sentence patterns that raise a TOEFL iBT Writing/Speaking score and work for almost any topic (emails, academic discussion, interview answers). For a Japanese learner.
+Already have (do NOT repeat or paraphrase): ${libAll().map(p=>p.en).join(' | ')}
+Categories: ${PCATS.map(c=>c[0]+'='+c[1]).join(', ')}
+Return ONLY JSON: {"items":[{"cat":"category id","en":"pattern with ~ for the topic-specific part","ja":"意味(短く)","use":"こういう時に使える(日本語、短く)","ctx":"one natural example sentence","inText":"the exact contiguous 2-7 word substring of ctx that is the fixed part of the pattern","tr":"ctx全体の自然な日本語訳。inTextにあたる部分を【】で囲む"}]}`,{modelTier:'default',effort:'low',cache:false});
+    const have=new Set(libAll().map(p=>p.en.toLowerCase()));let n=0;
+    for(const x of r.items||[]){if(!x||!x.en||!x.ctx||!x.inText||!x.tr||!String(x.ctx).includes(x.inText)||have.has(String(x.en).toLowerCase()))continue;have.add(String(x.en).toLowerCase());
+      const rec={id:trKey(x.ctx,x.inText),cat:PCAT[x.cat]?x.cat:'grammar'};for(const f of ['en','ja','use','ctx','inText','tr'])rec[f]=String(x[f]||'').slice(0,300);libMore[rec.id]=rec;store.put('patterns',rec);n++}
+    libMsg=n?n+'個増やしました。':'新しい構文を作れませんでした。もう一度押してください。';
+  }catch(e){libMsg='増やせませんでした: '+errText(e)}
+  libBusy=false;renderLib()}
+$('pLib').addEventListener('click',libClick);$('mqLib').addEventListener('click',libClick);
+
 let orgBusy=false,orgAgain=false;
 async function organizePhrases(all){
   if(orgBusy){orgAgain=true;return}
