@@ -34,12 +34,13 @@
 - Phrase notebook (表現帳): reusable chunks with ~, categories (`PCATS`), `organizePhrases`; links: `log` (used/seen/again), `cases` (how to use per task), `rel` (related). `phraseRe`, `scanWriting`, `#wLinks` (phrases that fit this task).
 - Speaking: dictation, 45s, grading, model answer phrases quiz.
 
-## IN PROGRESS (user's latest request, not built yet)
-User wants this learning flow (PC):
-1. 答案を一文ずつ添削 (existing per-sentence scoring)
-2. 模範解答と比べる (compare with High-Scoring Answer)
-3. 模範解答と添削から使える表現を確認 (phrases from the model answer AND from the sentence corrections)
-4. 一つ一つ穴埋め問題 (cloze quiz for each phrase)
-5. 自分でいちから再現できるか確認 (hide answer/model, rewrite the whole answer from scratch, then check which target phrases were used + AI feedback vs the model)
-Plan: a step bar (①〜⑤) in Writing that guides through these, with progress saved per task in `drafts[id].flow`; a study card combining model phrases + phrases extracted from corrections (store a context sentence `ctx` for cloze); a reproduce panel.
-- **Smartphone: do NOT support the full app.** On phones show ONLY a fill-in-the-blank quiz UI (today's reviews from the notebook, per-task phrase sets). Store `ctx`/`apply`/`core`/`apply_ja` on notebook phrases so phone quizzes work without AI.
+## Learning flow (built)
+- Step bar `#wFlow` (①添削 ②模範と比較 ③表現を確認 ④穴埋め ⑤再現), progress in `drafts[id].flow` (`flowSet`, `flowState`, `goStep`).
+- ③ `#wStudy`: `studyList()` = model phrases + phrases from sentence corrections (`ensureCorr`, cached in `drafts[id].corr` by signature). ④ = text-mode cloze via `wireKeyPhrases(...,onDone)`.
+- ⑤ `#wRepro`: hides answer/model (`.center.reproing`), rewrite from memory, local phrase check (`usedIn`) + AI feedback + diff vs model.
+- Phone (`max-width:700px`, `body.mq`): only `#mQuiz` (today's reviews, random 20, per-task sets) via `quizRun`; the full app is hidden on phones by the user's request.
+- Notebook phrases keep `ctx/inText/core/apply/apply_ja` so phone quizzes need no AI.
+- Tests: `node tests/toefl/flow.js` (desktop flow + phone quiz). Older tests' mobile halves no longer apply (phone shows only the quiz).
+
+## Next ideas (not requested yet)
+- Speaking version of the flow; Discussion built-in model answers.
