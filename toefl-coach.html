@@ -123,6 +123,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 @media(prefers-reduced-motion:reduce){.fc{animation:none}}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .msg{font-size:14px;color:var(--red);min-height:1.4em}
+.pwrap.drop{outline:2px dashed var(--gold);outline-offset:4px}
+.photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
 .score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.score .n{font-size:56px;font-weight:900;line-height:1;color:var(--gold)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
@@ -316,7 +318,8 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="pwrap" id="wPaper"><div class="paper mirror" id="wMirror" aria-hidden="true"></div><textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea></div>
       <p class="annhint" id="wAnnHint" hidden>下線の文にカーソルを合わせる(スマホはタップ)と、<b>その文が何点レベルか・理由・5点にする方法</b>が文の上に出ます。<span class="lg"><i class="l2"></i>1〜2点 <i class="l3"></i>3点 <i class="l4"></i>4点 <i class="l5"></i>5点</span></p>
       <div id="annTip" class="anntip" hidden role="tooltip"></div>
-      <div class="bar" id="wActs"><button id="wCheck">未採点の文を採点</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
+      <div class="bar" id="wActs"><button id="wPhoto" hidden title="手書き・印刷の答案の写真を読み取って採点します。貼り付け(Ctrl+V)やドラッグでもOK">📷 写真で採点</button><input type="file" id="wPhotoIn" accept="image/*" multiple hidden><button id="wCheck">未採点の文を採点</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
+      <div class="photoPrev" id="wPhotoNote" hidden></div>
       <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
       <div class="card ask" id="wAsk" data-mode="writing"></div>
     </div>
@@ -803,6 +806,53 @@ $('wStart').addEventListener('click',()=>{startTimer();if(timer.running)$('wText
 $('wReset').addEventListener('click',()=>resetWriting(true));
 $('wCheck').addEventListener('click',()=>coach(true));
 $('wSubmit').addEventListener('click',submitWriting);
+/* ---------- 写真で採点 ---------- */
+let photoOK=false,photoBusy=false;
+P.sample.then(async s=>{try{photoOK=!!(s&&typeof s.limits==='function'&&(await s.limits()).images)}catch(e){photoOK=false}$('wPhoto').hidden=!photoOK});
+function shrinkImg(file){return new Promise(res=>{
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const m=1800,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>res(b||file),'image/jpeg',.88)};
+  im.onerror=()=>{URL.revokeObjectURL(url);res(file)};im.src=url})}
+async function photoGrade(files){
+  files=[...files].filter(f=>f&&/^image\//.test(f.type)).slice(0,4);
+  if(!files.length)return;
+  if(!photoOK){$('wMsg').textContent='ここでは写真の読み取りが使えません(claude.ai で開いてください)。';return}
+  if(photoBusy)return;
+  if(wMode==='build')setWMode(task.kind||'email');
+  photoBusy=true;const btn=$('wPhoto');btn.disabled=true;btn.textContent='📷 読み取り中…';$('wMsg').textContent='';setWBusy('写真の答案を読み取り中…');
+  try{
+    const imgs=await Promise.all(files.map(shrinkImg));
+    const r=await askJSON(`The image(s) show a Japanese learner's handwritten or printed answer to this TOEFL ${kindLabel(task.kind)} task.
+Task: ${(task.text||'').slice(0,600)}
+Transcribe ONLY the learner's answer exactly as written, keeping their spelling, grammar and punctuation mistakes (do NOT correct anything, because it will be graded). Keep line breaks between greeting, paragraphs and closing. Ignore the printed task text, crossed-out words, page numbers and doodles. If several images are given, they are consecutive pages in order. If a word is unreadable, write your best guess followed by [?].
+Return JSON only: {"text":"the transcribed answer","unclear":["words you were unsure about"],"note":"short Japanese note about readability, or empty"}`,{images:imgs,modelTier:'complex'});
+    const t=String((r&&r.text)||'').replace(/\r/g,'').trim();
+    if(!t)throw{message:'写真から答案の文字が読み取れませんでした。明るく、正面から撮り直してください。'};
+    const ta=$('wText');
+    if(ta.value.trim()&&!confirm('いまの答案を写真の内容に置き換えますか?\n(キャンセルすると末尾に追加します)'))ta.value=ta.value.replace(/\s*$/,'')+'\n\n'+t;
+    else ta.value=t;
+    ta.dispatchEvent(new Event('input',{bubbles:true}));
+    const un=(r.unclear||[]).filter(Boolean);
+    const pn=$('wPhotoNote');pn.innerHTML='';
+    imgs.forEach(b=>{const im=document.createElement('img');im.src=URL.createObjectURL(b);im.alt='読み取った写真';pn.appendChild(im)});
+    pn.appendChild(document.createTextNode('写真を読み取って答案欄に入れました。'+(un.length?'不確かな語: '+un.slice(0,6).join(', ')+'(違っていたら直してください)':'')+(r.note?' '+r.note:'')));
+    pn.hidden=false;
+    setWBusy('');
+    if(words()>=15)submitWriting();else coach(true);
+  }catch(e){setWBusy('');$('wMsg').textContent='写真の読み取りに失敗: '+errText(e)}
+  finally{photoBusy=false;btn.disabled=false;btn.textContent='📷 写真で採点'}
+}
+$('wPhoto').addEventListener('click',()=>$('wPhotoIn').click());
+$('wPhotoIn').addEventListener('change',e=>{photoGrade(e.target.files);e.target.value=''});
+document.addEventListener('paste',e=>{
+  if(curTab!=='writing')return;
+  const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile());
+  if(fs.length){e.preventDefault();photoGrade(fs)}
+});
+['dragover','dragenter'].forEach(ev=>$('wPaper').addEventListener(ev,e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files')){e.preventDefault();$('wPaper').classList.add('drop')}}));
+['dragleave','drop'].forEach(ev=>$('wPaper').addEventListener(ev,()=>$('wPaper').classList.remove('drop')));
+$('wPaper').addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files;if(f&&f.length){e.preventDefault();photoGrade(f)}});
 $('wText').addEventListener('input',()=>{
   words();saveDraft();clearTimeout(scoreT);scoreT=setTimeout(updateWScore,250);
   if(!timer.running&&timer.left===limit()&&$('wText').value.trim().length===1)startTimer();
