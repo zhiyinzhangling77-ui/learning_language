@@ -131,6 +131,8 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #dropAll div{border:3px dashed var(--gold);border-radius:20px;padding:40px 30px;color:var(--gold);font-size:20px;font-weight:700;background:rgba(0,0,0,.5)}
 .photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
+.hsa{margin-top:12px}.hsa h3{margin:0}.hsa textarea{width:100%;min-height:130px;margin-top:8px;font-family:Literata,Georgia,serif;font-size:15px}
+.hsa .hh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.hsa .model{margin-top:10px}
 .cmp{margin-top:12px}.cmph{display:flex;justify-content:space-between;align-items:center;gap:8px}.cmph h3{margin:0}
 .cmpctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;border-radius:0;background:transparent;padding:6px 12px;font-size:13px;color:var(--mute);min-height:34px}
@@ -362,11 +364,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
         <div class="cmph"><h3>添削前 ⇄ 添削後</h3><button type="button" class="sm" id="wCmpClose">閉じる</button></div>
         <div class="cmpctl">
           <div class="seg" id="wCmpView"><button type="button" data-v="sent" aria-pressed="true">文ごと</button><button type="button" data-v="full" aria-pressed="false">全文</button></div>
-          <div class="seg" id="wCmpTo"><button type="button" data-t="fix" aria-pressed="true">ミスの直し</button><button type="button" data-t="better" aria-pressed="false">5点の書き方</button><button type="button" data-t="rewrite" aria-pressed="false" hidden>書き直し例(提出採点)</button></div>
+          <div class="seg" id="wCmpTo"><button type="button" data-t="fix" aria-pressed="true">ミスの直し</button><button type="button" data-t="better" aria-pressed="false">5点の書き方</button><button type="button" data-t="model" aria-pressed="false" hidden>High-Scoring Answer</button><button type="button" data-t="rewrite" aria-pressed="false" hidden>書き直し例(提出採点)</button></div>
         </div>
         <p class="cmpleg"><del>消す語</del> <ins>足す語</ins> ・ 点数は添削前の文の点数</p>
         <div id="wCmpBody"></div>
       </div>
+      <div class="card hsa" id="wModel"></div>
       <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
       <div class="card ask" id="wAsk" data-mode="writing"></div>
     </div>
@@ -634,6 +637,7 @@ function setTask(t){
   $('wText').value=d?d.text||'':'';ann=d&&d.ann?d.ann:{};rebuildFeed();if(d&&typeof d.score==='number')$('wMsg').textContent=`保管庫から続きを開きました(最後の採点 ${d.score}/5)`;else if(d&&d.text)$('wMsg').textContent='保管庫から続きを開きました';words();
   try{localStorage.setItem('toeflCoach.last.'+task.kind,task.title)}catch(e){}
   fillPresets();saveDraft();
+  if(typeof renderModel==='function'){modelEdit=false;renderModel()}
   if(typeof loadTaskLinks==='function'){taskLinks=[];linkFor='';usedNow=new Map();seenNow=new Map();$('wLinks').hidden=true;setTimeout(()=>{loadTaskLinks(false);queueScan()},400)}
   if(d&&d.text&&$('wLive').checked)setTimeout(()=>coach(false),700);
 }
@@ -807,7 +811,9 @@ Task prompt:
 Required points:
 ${task.tasks.map((t,i)=>(i+1)+'. '+t).join('\n')}
 Time used: ${fmt(used)} of ${fmt(limit())}.
-Learner's frequent mistakes so far: ${weakText()}
+Learner's frequent mistakes so far: ${weakText()}${curModel()?`
+Official high-scoring sample for this task (reference only: do not penalize different ideas; in your rewrite, borrow its strong expressions where natural):
+"""${curModel().text.slice(0,2500)}"""`:''}
 Response:
 """${text}"""
 
@@ -1009,6 +1015,55 @@ function wireKeyPhrases(root,list){
   });
   btn.addEventListener('click',()=>{order=list.slice();i=0;ok=0;miss=[];box.hidden=false;show();box.scrollIntoView({behavior:'smooth',block:'center'})});
 }
+
+/* ---------- お題ごとの High-Scoring Answer ---------- */
+let modelEdit=false,modelBusy=false;
+function curModel(){if(!task)return null;const d=drafts[wDraftId(task.kind,task.title)];return d&&d.model&&d.model.text?d.model:null}
+function putModel(m){const id=wDraftId(task.kind,task.title);const old=drafts[id]||{id,type:'writing',kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,photo:!!task.photo},custom:!!task.custom,text:$('wText').value,ann:ann||{},words:0,updated:stamp()};
+  drafts[id]={...old,model:m,updated:stamp()};if(!m)delete drafts[id].model;touchDraft(id);fillPresets()}
+function renderModel(){
+  const box=$('wModel');if(!box||!task)return;const m=curModel();
+  if(!m||modelEdit){
+    box.innerHTML=`<div class="hh"><h3>High-Scoring Answer(このお題の模範解答)</h3>${m?'<button type="button" class="sm" data-md="cancel">やめる</button>':''}</div>
+      <p class="mute" style="font-size:13px;margin:6px 0 0">自分の答案とは別に、問題集の模範解答をここにコピペしてください。このお題に保存して、使える表現を取り出し、応用例と暗記問題を作ります。画像はこの枠に貼り付け(Ctrl+V)・ドラッグするか「画像から読み取る」で、模範解答として読み取ります。</p>
+      <textarea id="wModelIn" placeholder="Dear Ms. Green,&#10;&#10;I hope you are doing well. ...">${esc(m?m.text:'')}</textarea>
+      <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-md="save"${modelBusy?' disabled':''}>${modelBusy?'表現を取り出し中…':'保存して表現を取り出す'}</button>${photoOK?'<button type="button" data-md="img">📷 画像から読み取る</button>':''}<input type="file" id="wModelImg" accept="image/*" multiple hidden></div>`;
+    $('wModelImg').addEventListener('change',e=>{photoGrade(e.target.files,true);e.target.value=''});return}
+  box.innerHTML=`<div class="hh"><h3>High-Scoring Answer</h3><div class="row"><button type="button" class="sm" data-md="cmp">⇄ 自分の答案と比べる</button><button type="button" class="sm" data-md="edit">編集</button><button type="button" class="sm" data-md="del">削除</button></div></div>
+    <div class="model">${markModel(m.text,m.phrases)}</div>${modelBusy?'<p class="mute">表現を取り出しています…</p>':m.phrases&&m.phrases.length?keyPhrasesHTML(m.phrases,0):'<div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-md="extract">使える表現を取り出す</button></div>'}`;
+  if(m.phrases&&m.phrases.length&&!modelBusy){
+    for(const p of m.phrases)if(!p._id||!phrases[p._id]){const f=Object.values(phrases).find(o=>o.en===p.en)||phrasesIn(p.en)[0];if(f)p._id=f.id}
+    wireKeyPhrases(box,m.phrases);
+  }
+}
+async function saveModel(text){
+  text=String(text||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim();if(text.split(/\s+/).length<15){$('wMsg').textContent='模範解答をもう少し長く貼り付けてください。';return}
+  const forT=task.title,forK=task.kind;
+  putModel({text,phrases:[],at:stamp()});modelEdit=false;modelBusy=true;renderModel();
+  try{
+    const r=await askJSON(`A Japanese TOEFL learner studies this official high-scoring sample answer for a ${kindLabel(task.kind)} task. Pick the expressions worth stealing.
+Task: """${(task.text||'').slice(0,900)}
+${(task.tasks||[]).join('\n')}"""
+High-scoring answer: """${text}"""
+Learner's own answer (may be empty): """${$('wText').value.slice(0,1500)}"""
+Choose 4-7 expressions from the sample that raise the score (register, cohesion, precise vocabulary, sentence variety), that the learner did NOT use, and that can be reused in many other tasks.
+Return ONLY JSON: {"phrases":[{"en":"reusable chunk or frame with ~ for the topic-specific part (NOT a full sentence)","inText":"the exact substring of the sample where it appears","ja":"意味(短く)","use":"日本語1文: こういう時に使える(場面と働き)","apply":"one natural sentence applying it to a DIFFERENT TOEFL situation","core":"the exact part of apply that is the phrase itself","apply_ja":"applyの日本語訳"}]}`,{modelTier:'default',effort:'low',cache:false});
+    const list=(r.phrases||[]).filter(p=>p&&p.en).slice(0,7);
+    await collectPhrases(list,('High-Scoring: '+forT).slice(0,60));
+    if(task.title===forT&&task.kind===forK)putModel({text,phrases:list.map(p=>({...p})),at:stamp()});
+    else{const id=wDraftId(forK,forT);if(drafts[id]){drafts[id]={...drafts[id],model:{text,phrases:list,at:stamp()}};touchDraft(id)}}
+  }catch(e){$('wMsg').textContent='表現を取り出せませんでした: '+errText(e)}
+  modelBusy=false;renderModel();queueCompare();renderPhrases();
+}
+$('wModel').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const a=b.dataset.md;
+  if(a==='save')saveModel($('wModelIn').value);
+  if(a==='edit'){modelEdit=true;renderModel()}
+  if(a==='img')$('wModelImg').click();
+  if(a==='cancel'){modelEdit=false;renderModel()}
+  if(a==='extract'){const m=curModel();if(m)saveModel(m.text)}
+  if(a==='cmp')openCompare('model');
+  if(a==='del'){if(b.dataset.sure){putModel(null);renderModel();queueCompare()}else{b.dataset.sure='1';b.textContent='本当に削除'}}
+});
 /* ---------- 添削前後の比較 ---------- */
 let cmpView='sent',cmpTo='fix',cmpRaf=0;
 function wordDiff(a,b){
@@ -1029,11 +1084,12 @@ function renderCompare(){
   const box=$('wCompare');if(box.hidden)return;
   const t=$('wText').value,body=$('wCmpBody');
   const hasRw=!!(lastW&&lastW.rewrite);$('wCmpTo').querySelector('[data-t=rewrite]').hidden=!hasRw;if(cmpTo==='rewrite'&&!hasRw)cmpTo='fix';
+  const md=curModel();$('wCmpTo').querySelector('[data-t=model]').hidden=!md;if(cmpTo==='model'&&!md)cmpTo='fix';
   for(const b of $('wCmpTo').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.t===cmpTo);
   for(const b of $('wCmpView').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===cmpView);
-  $('wCmpView').style.display=cmpTo==='rewrite'?'none':'';
+  $('wCmpView').style.display=cmpTo==='rewrite'||cmpTo==='model'?'none':'';
   if(!t.trim()){body.innerHTML='<p class="empty">まだ答案がありません。</p>';return}
-  if(cmpTo==='rewrite'){const d=wordDiff(t.trim(),lastW.rewrite.trim());body.innerHTML=`<div class="cmpfull"><div><div class="cmpcap">添削前(あなたの答案)</div><div class="b">${d.b}</div></div><div><div class="cmpcap">提出採点の書き直し例</div><div class="a">${d.a}</div></div></div>`;return}
+  if(cmpTo==='rewrite'||cmpTo==='model'){const other=cmpTo==='model'?md.text:lastW.rewrite;const d=wordDiff(t.trim(),other.trim());body.innerHTML=`<div class="cmpfull"><div><div class="cmpcap">あなたの答案</div><div class="b">${d.b}</div></div><div><div class="cmpcap">${cmpTo==='model'?'High-Scoring Answer':'提出採点の書き直し例'}</div><div class="a">${d.a}</div></div></div>`;return}
   const sp=sentSpans(t);
   if(cmpView==='full'){
     let after='',last=0;for(const x of sp){const af=afterOf(x.k);after+=t.slice(last,x.start)+(af==null?x.k:af);last=x.start+x.k.length}after+=t.slice(last);
@@ -1062,13 +1118,14 @@ P.sample.then(async s=>{
   let lim=null;try{lim=s&&typeof s.limits==='function'?await s.limits():null}catch(e){}
   photoOK=!!s&&!(lim&&lim.images===false);
   $('wPhoto').hidden=$('wDrop').hidden=!photoOK;
+  if(!modelEdit)renderModel();
 });
 function shrinkImg(file){return new Promise(res=>{
   const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const m=1800,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>res(b||file),'image/jpeg',.88)};
   im.onerror=()=>{URL.revokeObjectURL(url);res(file)};im.src=url})}
-async function photoGrade(files){
+async function photoGrade(files,asModel){
   files=[...files].filter(f=>f&&/^image\//.test(f.type)).slice(0,4);
   if(!files.length)return;
   if(!photoOK){$('wMsg').textContent='ここでは写真の読み取りが使えません(claude.ai で開いてください)。';return}
@@ -1082,7 +1139,9 @@ Task currently open in the app (${kindLabel(task.kind)}): ${(task.text||'').slic
 1) Transcribe ONLY the learner's answer exactly as written, keeping their spelling, grammar and punctuation mistakes (do NOT correct anything, because it will be graded). Keep line breaks between greeting, paragraphs and closing. Write every apostrophe as a normal straight apostrophe ('), never a backtick or accent mark. Ignore the printed task text, crossed-out words, page numbers and doodles. If several images are given, they are consecutive pages in order. If a word is unreadable, write your best guess followed by [?].
 2) Identify the task this answer responds to. If the task is printed in the image, copy it exactly. If not printed, infer it from the answer (who the email is to, the situation, what it asks) and write a realistic TOEFL task for it.
 3) Decide whether the answer responds to the task currently open in the app (same situation and recipient).
-Return JSON only: {"text":"the transcribed answer, or empty if only a task is shown","unclear":["words you were unsure about"],"note":"short Japanese note about readability, or empty","sameTask":true,"taskSource":"printed|inferred","task":{"kind":"email|discussion","title":"日本語の短いタイトル","text":"for email: situation paragraph in English, a blank line, then 'Write an email to NAME. In your email, do the following:'. For discussion: 'Professor NAME:\\n...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...'","tasks":["for email: the three bullet instructions in English; for discussion: 自分の立場をはっきり述べる, 理由と具体例を書く, 他の学生の意見に触れて、新しい視点を加える"]}}`,{images:imgs,modelTier:'complex'});
+4) If the image shows a high-scoring / sample / model answer (labelled e.g. "High-Scoring Answer", "Sample Response", "模範解答"), that is NOT the learner's answer: put it in "model" exactly, and leave "text" empty unless the learner's own answer is also shown.
+${asModel?'IMPORTANT: The learner says this image is the HIGH-SCORING SAMPLE answer for the task. Put the answer text in "model" and leave "text" empty.\n':''}Return JSON only: {"text":"the transcribed answer, or empty if only a task is shown","model":"the high-scoring sample answer if shown, else empty","unclear":["words you were unsure about"],"note":"short Japanese note about readability, or empty","sameTask":true,"taskSource":"printed|inferred","task":{"kind":"email|discussion","title":"日本語の短いタイトル","text":"for email: situation paragraph in English, a blank line, then 'Write an email to NAME. In your email, do the following:'. For discussion: 'Professor NAME:\\n...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...'","tasks":["for email: the three bullet instructions in English; for discussion: 自分の立場をはっきり述べる, 理由と具体例を書く, 他の学生の意見に触れて、新しい視点を加える"]}}`,{images:imgs,modelTier:'complex'});
+    if(asModel&&r&&!r.model&&r.text){r.model=r.text;r.text=''}
     const t=String((r&&r.text)||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim();
     const nt=r&&r.task;let switched='';
     if(r&&r.sameTask===false&&nt&&nt.text&&Array.isArray(nt.tasks)&&nt.tasks.length){
@@ -1093,6 +1152,8 @@ Return JSON only: {"text":"the transcribed answer, or empty if only a task is sh
       setTask(nk);saveWDraft();fillPresets();
       switched=r.taskSource==='printed'?'写真のお題に切り替えました。':'写真に問題文がなかったので、答案から推定したお題に切り替えました(違っていたら教えてください)。';
     }
+    const mdl=String((r&&r.model)||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim();
+    if(mdl){const pn=$('wPhotoNote');saveModel(mdl);if(!t){pn.textContent=switched+'High-Scoring Answer として保存し、使える表現を取り出しています(答案欄の下)。';pn.hidden=false;setWBusy('');$('wModel').scrollIntoView({behavior:'smooth',block:'start'});return}}
     if(!t){if(switched){const pn=$('wPhotoNote');pn.textContent=switched+'答案はまだありません。';pn.hidden=false;setWBusy('');return}
       throw{message:'写真から答案の文字が読み取れませんでした。明るく、正面から撮り直してください。'}}
     const ta=$('wText');
@@ -1138,7 +1199,7 @@ async function imgFromUrl(dt){ // ブラウザ上の画像をそのままドラ�
 document.addEventListener('paste',e=>{
   if(curTab!=='writing'||wMode==='build')return;
   const fs=imgFiles(e.clipboardData);
-  if(fs.length){e.preventDefault();photoGrade(fs)}
+  if(fs.length){e.preventDefault();photoGrade(fs,!!(e.target&&e.target.closest&&e.target.closest('#wModel')))}
 });
 let dragN=0;
 const isFileDrag=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return t.includes('Files')||t.includes('text/uri-list')&&!t.includes('text/plain')};
@@ -1158,7 +1219,7 @@ window.addEventListener('drop',async e=>{
   let fs=imgFiles(dt);
   if(!fs.length&&dt&&dt.files&&dt.files.length){$('wMsg').textContent='画像ファイル(JPG・PNG など)をドロップしてください。';return}
   if(!fs.length)fs=await imgFromUrl(dt);
-  if(fs.length)photoGrade(fs);
+  if(fs.length)photoGrade(fs,!!(e.target&&e.target.closest&&e.target.closest('#wModel')));
 });
 $('wText').addEventListener('input',()=>{
   words();saveDraft();clearTimeout(scoreT);scoreT=setTimeout(updateWScore,250);
@@ -1888,7 +1949,7 @@ function saveWDraft(){
   if(!task)return;
   const id=wDraftId(task.kind,task.title),old=drafts[id],text=$('wText').value;
   const custom=!!(task.custom||(old&&old.custom));
-  if(!text.trim()&&!custom){if(old){delete drafts[id];touchDraft(id)}return}
+  if(!text.trim()&&!custom&&!(old&&old.model)){if(old){delete drafts[id];touchDraft(id)}return}
   drafts[id]={...(old||{}),id,type:'writing',kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,photo:!!task.photo},custom,text,ann:ann||{},
     words:(text.match(/[A-Za-z0-9'’-]+/g)||[]).length,updated:stamp(),score:lastW&&typeof lastW.score==='number'?lastW.score:(old?old.score:undefined)};
   touchDraft(id);
@@ -1982,13 +2043,13 @@ updateSScore();
 {let m='email';try{m=localStorage.getItem('toeflCoach.wMode')||$('wKind').value}catch(e){}if(m!=='build'&&draft&&draft.text&&draft.kind)m=draft.kind;setWMode(m)}
 renderHome();
 store.list('drafts').then(dr=>{
-  for(const [k,v] of Object.entries(dr))if(!drafts[k]||String(v.updated)>String(drafts[k].updated))drafts[k]=v;
+  for(const [k,v] of Object.entries(dr)){if(!drafts[k]||String(v.updated)>String(drafts[k].updated))drafts[k]=v;else if(v.model&&!drafts[k].model)drafts[k]={...drafts[k],model:v.model}}
   for(const d of Object.values(drafts))if(d.type==='speaking'&&d.custom&&d.q&&!customQ.includes(d.q))customQ.push(d.q);
   const wd=task&&drafts[wDraftId(task.kind,task.title)];
   if(wd&&!$('wText').value.trim()&&wd.text){$('wText').value=wd.text;ann=wd.ann||{};rebuildFeed();words()}
   const sd=curQ&&drafts[sDraftId(curQ)];
   if(sd&&!$('sTrans').value.trim()&&sd.text){$('sTrans').value=sd.text;updateSScore()}
-  fillPresets();fillQ();renderVault();renderVaultCount();
+  fillPresets();fillQ();renderVault();renderVaultCount();if(!modelEdit)renderModel();
   setTimeout(()=>{if($('wLive').checked&&$('wText').value.trim())coach(false)},900);
 });
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
