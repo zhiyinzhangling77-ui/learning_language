@@ -124,6 +124,11 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .empty{color:var(--mute);font-size:14px;margin:0}
 .msg{font-size:14px;color:var(--red);min-height:1.4em}
 .pwrap.drop{outline:2px dashed var(--gold);outline-offset:4px}
+.dropz{margin-top:10px;border:1.5px dashed var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer}
+.dropz b{color:var(--ink,inherit);font-size:14px}.dropz:hover,.dropz.on{border-color:var(--gold);color:var(--gold)}
+.dropz.busy{opacity:.6;pointer-events:none}
+#dropAll{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;pointer-events:none}
+#dropAll div{border:3px dashed var(--gold);border-radius:20px;padding:40px 30px;color:var(--gold);font-size:20px;font-weight:700;background:rgba(0,0,0,.5)}
 .photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
 .score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.score .n{font-size:56px;font-weight:900;line-height:1;color:var(--gold)}
@@ -319,6 +324,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <p class="annhint" id="wAnnHint" hidden>下線の文にカーソルを合わせる(スマホはタップ)と、<b>その文が何点レベルか・理由・5点にする方法</b>が文の上に出ます。<span class="lg"><i class="l2"></i>1〜2点 <i class="l3"></i>3点 <i class="l4"></i>4点 <i class="l5"></i>5点</span></p>
       <div id="annTip" class="anntip" hidden role="tooltip"></div>
       <div class="bar" id="wActs"><button id="wPhoto" hidden title="手書き・印刷の答案の写真を読み取って採点します。貼り付け(Ctrl+V)やドラッグでもOK">📷 写真で採点</button><input type="file" id="wPhotoIn" accept="image/*" multiple hidden><button id="wCheck">未採点の文を採点</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
+      <div class="dropz" id="wDrop" hidden tabindex="0" role="button" aria-label="答案の写真を追加"><b>📷 答案の写真をここにドラッグ&ドロップ</b><span>または Ctrl+V(Mac は ⌘+V)で貼り付け ・ タップして選択</span><button type="button" id="wPasteBtn">📋 コピーした画像を貼り付け</button></div>
       <div class="photoPrev" id="wPhotoNote" hidden></div>
       <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
       <div class="card ask" id="wAsk" data-mode="writing"></div>
@@ -808,7 +814,11 @@ $('wCheck').addEventListener('click',()=>coach(true));
 $('wSubmit').addEventListener('click',submitWriting);
 /* ---------- 写真で採点 ---------- */
 let photoOK=false,photoBusy=false;
-P.sample.then(async s=>{try{photoOK=!!(s&&typeof s.limits==='function'&&(await s.limits()).images)}catch(e){photoOK=false}$('wPhoto').hidden=!photoOK});
+P.sample.then(async s=>{
+  let lim=null;try{lim=s&&typeof s.limits==='function'?await s.limits():null}catch(e){}
+  photoOK=!!s&&!(lim&&lim.images===false);
+  $('wPhoto').hidden=$('wDrop').hidden=!photoOK;
+});
 function shrinkImg(file){return new Promise(res=>{
   const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const m=1800,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
@@ -820,7 +830,7 @@ async function photoGrade(files){
   if(!photoOK){$('wMsg').textContent='ここでは写真の読み取りが使えません(claude.ai で開いてください)。';return}
   if(photoBusy)return;
   if(wMode==='build')setWMode(task.kind||'email');
-  photoBusy=true;const btn=$('wPhoto');btn.disabled=true;btn.textContent='📷 読み取り中…';$('wMsg').textContent='';setWBusy('写真の答案を読み取り中…');
+  photoBusy=true;const btn=$('wPhoto');btn.disabled=true;btn.textContent='📷 読み取り中…';$('wDrop').classList.add('busy');$('wMsg').textContent='';setWBusy('写真の答案を読み取り中…');
   try{
     const imgs=await Promise.all(files.map(shrinkImg));
     const r=await askJSON(`The image(s) show a Japanese learner's handwritten or printed answer to this TOEFL ${kindLabel(task.kind)} task.
@@ -841,18 +851,59 @@ Return JSON only: {"text":"the transcribed answer","unclear":["words you were un
     setWBusy('');
     if(words()>=15)submitWriting();else coach(true);
   }catch(e){setWBusy('');$('wMsg').textContent='写真の読み取りに失敗: '+errText(e)}
-  finally{photoBusy=false;btn.disabled=false;btn.textContent='📷 写真で採点'}
+  finally{photoBusy=false;btn.disabled=false;btn.textContent='📷 写真で採点';$('wDrop').classList.remove('busy')}
 }
 $('wPhoto').addEventListener('click',()=>$('wPhotoIn').click());
 $('wPhotoIn').addEventListener('change',e=>{photoGrade(e.target.files);e.target.value=''});
+$('wDrop').addEventListener('click',e=>{if(e.target.id!=='wPasteBtn')$('wPhotoIn').click()});
+$('wDrop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('wPhotoIn').click()}});
+$('wPasteBtn').addEventListener('click',async e=>{
+  e.stopPropagation();
+  try{
+    if(!navigator.clipboard||!navigator.clipboard.read)throw 0;
+    const items=await navigator.clipboard.read(),fs=[];
+    for(const it of items){const t=it.types.find(x=>/^image\//.test(x));if(t){const b=await it.getType(t);fs.push(new File([b],'paste.'+t.split('/')[1],{type:t}))}}
+    if(!fs.length){$('wMsg').textContent='クリップボードに画像がありません。画像をコピーしてからもう一度押してください。';return}
+    photoGrade(fs);
+  }catch(_){$('wMsg').textContent='ここではボタンで貼り付けできません。Ctrl+V(Mac は ⌘+V)で貼り付けるか、ドラッグ&ドロップしてください。'}
+});
+function imgFiles(dt){
+  if(!dt)return [];
+  let fs=[...(dt.files||[])].filter(f=>/^image\//.test(f.type));
+  if(!fs.length)fs=[...(dt.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile()).filter(Boolean);
+  return fs;
+}
+async function imgFromUrl(dt){ // ブラウザ上の画像をそのままドラッグしたとき
+  let u='';try{u=(dt.getData('text/uri-list')||'').split('\n').find(x=>x&&!x.startsWith('#'))||'';if(!u){const h=dt.getData('text/html');const m=h&&h.match(/<img[^>]+src="([^"]+)"/i);if(m)u=m[1].replace(/&amp;/g,'&')}}catch(_){}
+  if(!u)return [];
+  try{const r=await fetch(u);const b=await r.blob();if(/^image\//.test(b.type))return [new File([b],'drop',{type:b.type})]}catch(_){}
+  $('wMsg').textContent='その画像は直接読み込めませんでした。画像を保存してからドラッグするか、コピーして Ctrl+V で貼り付けてください。';return [];
+}
 document.addEventListener('paste',e=>{
-  if(curTab!=='writing')return;
-  const fs=[...(e.clipboardData&&e.clipboardData.items||[])].filter(i=>i.kind==='file'&&/^image\//.test(i.type)).map(i=>i.getAsFile());
+  if(curTab!=='writing'||wMode==='build')return;
+  const fs=imgFiles(e.clipboardData);
   if(fs.length){e.preventDefault();photoGrade(fs)}
 });
-['dragover','dragenter'].forEach(ev=>$('wPaper').addEventListener(ev,e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files')){e.preventDefault();$('wPaper').classList.add('drop')}}));
-['dragleave','drop'].forEach(ev=>$('wPaper').addEventListener(ev,()=>$('wPaper').classList.remove('drop')));
-$('wPaper').addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files;if(f&&f.length){e.preventDefault();photoGrade(f)}});
+let dragN=0;
+const isFileDrag=e=>{const t=[...(e.dataTransfer&&e.dataTransfer.types||[])];return t.includes('Files')||t.includes('text/uri-list')&&!t.includes('text/plain')};
+function dropUI(on){
+  let o=$('dropAll');
+  if(on&&!o){o=document.createElement('div');o.id='dropAll';o.innerHTML='<div>📷 ここで離すと写真を読み取って採点します</div>';document.body.appendChild(o)}
+  if(!on&&o)o.remove();
+  $('wDrop').classList.toggle('on',!!on);
+}
+window.addEventListener('dragenter',e=>{if(curTab!=='writing'||wMode==='build'||!isFileDrag(e))return;e.preventDefault();dragN++;dropUI(true)});
+window.addEventListener('dragover',e=>{if(curTab!=='writing'||wMode==='build'||!isFileDrag(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+window.addEventListener('dragleave',e=>{if(!$('dropAll'))return;dragN=Math.max(0,dragN-1);if(!dragN||e.clientX<=0&&e.clientY<=0){dragN=0;dropUI(false)}});
+window.addEventListener('drop',async e=>{
+  if(curTab!=='writing'||wMode==='build'){return}
+  const dt=e.dataTransfer;if(!isFileDrag(e)&&!imgFiles(dt).length)return;
+  e.preventDefault();dragN=0;dropUI(false);
+  let fs=imgFiles(dt);
+  if(!fs.length&&dt&&dt.files&&dt.files.length){$('wMsg').textContent='画像ファイル(JPG・PNG など)をドロップしてください。';return}
+  if(!fs.length)fs=await imgFromUrl(dt);
+  if(fs.length)photoGrade(fs);
+});
 $('wText').addEventListener('input',()=>{
   words();saveDraft();clearTimeout(scoreT);scoreT=setTimeout(updateWScore,250);
   if(!timer.running&&timer.left===limit()&&$('wText').value.trim().length===1)startTimer();
