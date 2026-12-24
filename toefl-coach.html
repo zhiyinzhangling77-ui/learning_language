@@ -839,7 +839,7 @@ Include every sentence that has an error in corrections. Give 3-5 phrases: pick 
     <div class="rgrid"><div class="card"><h3>直すべき文</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
     <div class="card"><h3>高得点の書き直し例</h3><div class="model">${markModel(r.rewrite,r.phrases)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy" class="sm">コピー</button><button type="button" id="wCmpRw" class="sm">⇄ 自分の答案と見比べる</button></div>
     ${keyPhrasesHTML(r.phrases,added)}</div></div>`;
-    wireKeyPhrases(el,r.phrases);
+    wireKeyPhrases(el,r.phrases,r.rewrite);
     $('wCmpRw').addEventListener('click',()=>openCompare('rewrite'));
     $('wCopy').addEventListener('click',e=>navigator.clipboard.writeText(r.rewrite||'').then(()=>e.target.textContent='コピーしました',()=>e.target.textContent='コピーできませんでした'));
     el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -984,20 +984,26 @@ function keyPhrasesHTML(list,added){
   list=(list||[]).filter(p=>p&&p.en);if(!list.length)return '';
   return `<div class="kpl"><h3>この模範解答から盗める表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>
   ${list.map((p,i)=>`<div class="kpi" data-kpi="${i}"><div><b class="en">${i+1}. ${esc(p.en)}</b>${p._again?'<span class="badge again">🔁 前にも出てきた表現</span>':''}</div>${p.ja?`<div class="mute" style="font-size:13px">${esc(p.ja)}</div>`:''}${p.use?`<div class="u"><b style="color:var(--gold);font-size:12px">こういう時に使える</b> ${esc(p.use)}</div>`:''}${p.apply?`<div class="ap">応用: ${esc(p.apply)}</div><div class="apj">${esc(p.apply_ja||'')}</div>`:''}</div>`).join('')}
-  <div class="bar" style="margin-top:10px"><button type="button" class="gold" data-kq="start">🧠 この表現を覚える(${list.length}問)</button><span class="mute" style="font-size:12px">表現帳の復習(間隔反復)にも入っています</span></div><div class="kpq" hidden></div></div>`;
+  <div class="bar" style="margin-top:10px"><button type="button" class="gold" data-kq="start">🧠 応用文で覚える(${list.length}問)</button><button type="button" data-kq="start-text">📝 模範解答で穴埋め</button><span class="mute" style="font-size:12px">表現帳の復習(間隔反復)にも入っています</span></div><div class="kpq" hidden></div></div>`;
 }
-function wireKeyPhrases(root,list){
+function wireKeyPhrases(root,list,modelText){
   list=(list||[]).filter(p=>p&&p.en);if(!root||!list.length)return;
   root.querySelectorAll('mark.kp').forEach(m=>m.addEventListener('click',()=>{const it=root.querySelector(`.kpi[data-kpi="${m.dataset.kp}"]`);if(it){it.scrollIntoView({behavior:'smooth',block:'center'});it.classList.add('flash');setTimeout(()=>it.classList.remove('flash'),1500)}}));
   const box=root.querySelector('.kpq'),btn=root.querySelector('[data-kq=start]');if(!box||!btn)return;
-  let order=[],i=0,ok=0,miss=[];
+  let order=[],i=0,ok=0,miss=[],mode='apply';
+  if(!modelText){const mt=root.querySelector('.model');modelText=mt?mt.textContent.replace(/(\S)\d+(?=\s|$|[.,!?])/g,'$1'):''}
+  const sents=String(modelText||'').split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+  if(!list.some(p=>p.inText)){const b2=root.querySelector('[data-kq=start-text]');if(b2)b2.hidden=true}
   const norm=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
-  const qOf=p=>{const ap=String(p.apply||''),core=String(p.core||'').trim();if(ap&&core&&ap.toLowerCase().includes(core.toLowerCase())){const at=ap.toLowerCase().indexOf(core.toLowerCase());return {ja:p.apply_ja||p.ja,before:ap.slice(0,at),after:ap.slice(at+core.length),ans:core}}
+  const qOf=p=>{
+    if(mode==='text'&&p.inText){const it=String(p.inText).trim(),sn=sents.find(x=>x.toLowerCase().includes(it.toLowerCase()))||it;const at=sn.toLowerCase().indexOf(it.toLowerCase());
+      return {ja:(p.ja||'')+(p.use?' — '+p.use:''),before:at>=0?sn.slice(0,at):'',after:at>=0?sn.slice(at+it.length):'',ans:at>=0?sn.slice(at,at+it.length):it}}
+    const ap=String(p.apply||''),core=String(p.core||'').trim();if(ap&&core&&ap.toLowerCase().includes(core.toLowerCase())){const at=ap.toLowerCase().indexOf(core.toLowerCase());return {ja:p.apply_ja||p.ja,before:ap.slice(0,at),after:ap.slice(at+core.length),ans:core}}
     return {ja:(p.ja||'')+(p.use?' — '+p.use:''),before:'',after:'',ans:String(p.en).replace(/\s*~\s*/g,' ').trim()}};
   function show(){
     if(i>=order.length){box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b>${miss.length?' ・ 間違えた表現は今日の復習に残しました':''}</div><div class="bar" style="margin-top:8px">${miss.length?'<button type="button" class="sm gold" data-kq="retry">間違えた表現だけもう一度</button>':''}<button type="button" class="sm" data-kq="book">表現帳で見る</button></div>`;return}
     const p=order[i],q=qOf(p),hint=q.ans.split(/\s+/).map(w=>w[0]+'_'.repeat(Math.max(0,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ');
-    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ・ 日本語を見て、空欄の表現を英語で</div><div class="qj">${esc(q.ja)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
+    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ・ ${mode==='text'?'模範解答の空欄を思い出して英語で':'日本語を見て、空欄の表現を英語で'}</div><div class="qj">${esc(q.ja)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
       <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-kq="check">答え合わせ</button><button type="button" class="sm" data-kq="skip">わからない</button></div><div class="res"></div>`;
     const inp=box.querySelector('input');inp.focus({preventScroll:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(box.querySelector('[data-kq=next]')||box.querySelector('[data-kq=check]')).click()}});
   }
@@ -1013,7 +1019,9 @@ function wireKeyPhrases(root,list){
       if(tts)tts.speak(p.apply||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="sm gold" data-kq="next">次へ</button>';box.querySelector('[data-kq=next]').focus({preventScroll:true})}
   });
-  btn.addEventListener('click',()=>{order=list.slice();i=0;ok=0;miss=[];box.hidden=false;show();box.scrollIntoView({behavior:'smooth',block:'center'})});
+  const go=m=>{mode=m;order=(m==='text'?list.filter(p=>p.inText):list.slice());if(m==='text'){const pos=p=>{const t=String(modelText||'').toLowerCase().indexOf(String(p.inText).toLowerCase());return t<0?1e9:t};order.sort((a,b)=>pos(a)-pos(b))}i=0;ok=0;miss=[];box.hidden=false;show();box.scrollIntoView({behavior:'smooth',block:'center'})};
+  btn.addEventListener('click',()=>go('apply'));
+  const bt=root.querySelector('[data-kq=start-text]');if(bt)bt.addEventListener('click',()=>go('text'));
 }
 
 /* ---------- お題ごとの High-Scoring Answer ---------- */
@@ -1030,11 +1038,26 @@ function renderModel(){
       <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-md="save"${modelBusy?' disabled':''}>${modelBusy?'表現を取り出し中…':'保存して表現を取り出す'}</button>${photoOK?'<button type="button" data-md="img">📷 画像から読み取る</button>':''}<input type="file" id="wModelImg" accept="image/*" multiple hidden></div>`;
     $('wModelImg').addEventListener('change',e=>{photoGrade(e.target.files,true);e.target.value=''});return}
   box.innerHTML=`<div class="hh"><h3>High-Scoring Answer</h3><div class="row"><button type="button" class="sm" data-md="copy">コピー</button><button type="button" class="sm" data-md="cmp">⇄ 自分の答案と比べる</button><button type="button" class="sm" data-md="edit">編集</button><button type="button" class="sm" data-md="del">削除</button></div></div>
-    <div class="model">${markModel(m.text,m.phrases)}</div>${modelBusy?'<p class="mute">表現を取り出しています…</p>':m.phrases&&m.phrases.length?keyPhrasesHTML(m.phrases,0):'<div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-md="extract">使える表現を取り出す</button></div>'}`;
+    <div class="model">${markModel(m.text,m.phrases)}</div>${modelBusy?'<p class="mute">表現を取り出しています…</p>':m.phrases&&m.phrases.length?keyPhrasesHTML(m.phrases,0)+`<div class="bar" style="margin-top:8px"><button type="button" class="sm" data-md="more">➕ もっと取り出す(全部で最大25個)</button><span class="mute" style="font-size:12px">いま${m.phrases.length}個</span></div>`:'<div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-md="extract">使える表現を取り出す</button></div>'}`;
   if(m.phrases&&m.phrases.length&&!modelBusy){
     for(const p of m.phrases)if(!p._id||!phrases[p._id]){const f=Object.values(phrases).find(o=>o.en===p.en)||phrasesIn(p.en)[0];if(f)p._id=f.id}
-    wireKeyPhrases(box,m.phrases);
+    wireKeyPhrases(box,m.phrases,m.text);
   }
+}
+async function moreModel(){
+  const m=curModel();if(!m||modelBusy)return;const forT=task.title;modelBusy=true;renderModel();
+  try{
+    const r=await askJSON(`From this official high-scoring sample answer for a ${kindLabel(task.kind)} task, list EVERY other expression a Japanese TOEFL learner should memorize (greetings, ways to state purpose, describe a problem, explain an effect, make a request, give reasons, connect ideas, close politely, useful verbs and collocations, grammar patterns like participle clauses or non-restrictive which).
+High-scoring answer: """${m.text}"""
+Already listed (do NOT repeat): ${(m.phrases||[]).map(p=>p.en).join(' | ')}
+Give up to ${Math.max(0,25-(m.phrases||[]).length)} more, in the order they appear in the answer.
+Return ONLY JSON: {"phrases":[{"en":"reusable chunk or frame with ~ for the topic-specific part","inText":"the exact substring of the sample where it appears","ja":"意味(短く)","use":"日本語1文: こういう時に使える(場面と働き)","apply":"one natural sentence applying it to a DIFFERENT TOEFL situation","core":"the exact part of apply that is the phrase itself","apply_ja":"applyの日本語訳"}]}`,{modelTier:'default',effort:'low',cache:false});
+    const have=new Set((m.phrases||[]).map(p=>p.en.toLowerCase()));
+    const add=(r.phrases||[]).filter(p=>p&&p.en&&!have.has(p.en.toLowerCase())).slice(0,25-(m.phrases||[]).length);
+    await collectPhrases(add,('High-Scoring: '+forT).slice(0,60));
+    if(task.title===forT){const pos=p=>{const t=m.text.toLowerCase().indexOf(String(p.inText||'').toLowerCase());return t<0?1e9:t};putModel({...m,phrases:[...(m.phrases||[]),...add].sort((a,b)=>pos(a)-pos(b))})}
+  }catch(e){$('wMsg').textContent='表現を取り出せませんでした: '+errText(e)}
+  modelBusy=false;renderModel();renderPhrases();
 }
 async function saveModel(text){
   text=String(text||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim();if(text.split(/\s+/).length<15){$('wMsg').textContent='模範解答をもう少し長く貼り付けてください。';return}
@@ -1061,6 +1084,7 @@ $('wModel').addEventListener('click',e=>{const b=e.target.closest('[data-md]');i
   if(a==='img')$('wModelImg').click();
   if(a==='cancel'){modelEdit=false;renderModel()}
   if(a==='extract'){const m=curModel();if(m)saveModel(m.text)}
+  if(a==='more')moreModel();
   if(a==='cmp')openCompare('model');
   if(a==='copy'){const m=curModel();if(m){const done=()=>{b.textContent='コピーしました'};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(m.text).then(done,()=>{const r=document.createRange();r.selectNodeContents($('wModel').querySelector('.model'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='選択しました。Ctrl+C でコピー'}):done()}}
   if(a==='del'){if(b.dataset.sure){putModel(null);renderModel();queueCompare()}else{b.dataset.sure='1';b.textContent='本当に削除'}}
@@ -1306,7 +1330,7 @@ Return ONLY JSON:
     <div class="card"><h3>直すところ</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
     <div class="card"><h3>模範解答</h3><div class="model">${markModel(r.better,r.phrases)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay" class="sm">模範解答を聞く</button></div>':''}
     ${keyPhrasesHTML(r.phrases,added)}</div>`;
-    wireKeyPhrases($('sResult'),r.phrases);
+    wireKeyPhrases($('sResult'),r.phrases,r.better);
     if(tts)$('sPlay').addEventListener('click',()=>tts.speak(r.better||'',{language:'en'}).catch(()=>{}));
     const rec={id:'s'+Date.now(),at:stamp(),skill:'speaking',kind:'interview',title:q.slice(0,60),score:+r.score||0,words:ans.split(/\s+/).length,mistakes:(r.mistake_types||[]).slice(0,8),text:ans,focus:r.focus||''};
     if(typeof r.score==='number'){sEst={overall:r.score,levels:r.levels||{},advice:r.advice||''};updateSScore()}
