@@ -10,7 +10,7 @@
 - Claude artifact: slug `f9c9b7ac-f8f8-4fa2-8e4a-05a9c517920a`,
   URL https://claude.ai/artifact/Xr1Bda7hLJdaGt7w4R5cRo, read mode `owner` (no shared_live).
 - Publish: `publish_files` with `{as:"index.html", path:"/home/user/learning_language/toefl-coach.html"}`
-  and `base_version` = live version (get it with `get_artifact` first; last known `1798115769-40dd`).
+  and `base_version` = live version (get it with `get_artifact` first; last known `1798141865-e55c`).
 - Capabilities declared: `{sample:{images:true}, dictation:{}, tts:{}, db:{}, user:{}, ui:{claims:"all"}}`.
   A new capability must be declared with `declare_capabilities` BEFORE publishing code that uses it.
 - Model for Claude calls: `const MODEL='claude-opus-5-5'` (user asked for Opus 5.5). `askJSON(prompt,opt)` wraps `sample.json`.
@@ -47,6 +47,12 @@
 - Review order is by recency, NOT accuracy (user's explicit choice): `needOf`/`byNeed` = last answer wrong (longer miss streak first) > just recovered > untested > correct streak. `isWeak` = last answer wrong, stays in 最近正解していない表現 until answered correctly. Data per phrase: `ans` (last 10, '1'/'0'), `okd` (last correct day), `errs` (last 10 wrong answers `{t,d,v,a,why}`, `v:''` = わからない), all written by `clozeResult(p,good,q,v)`; `errHTML` shows them after answering, on notebook cards and in the phone's 間違いの記録. A correct answer before the due date does not raise `box`. PC: `#pQuiz` (`startCloze`). Test: `weak.js`.
 - Notebook phrases keep `ctx/inText/core/apply/apply_ja` so phone quizzes need no AI.
 - Tests: `node tests/toefl/flow.js` (desktop flow + phone quiz), `steps.js` (panel visibility, model paste). Older tests' mobile halves no longer apply (phone shows only the quiz).
+
+## Layout rules (UI review)
+- `#wFlow` sits above `.wg` at full width (hidden for Build a Sentence), sticky under the header; anything scrolled to needs `scroll-margin-top:96px` (html already has scroll-padding 72px). `stepTop` aligns steps ②–⑤ right under the bar.
+- `nextStart()` sets the placeholder and first hint per task kind. One gold (main) button per group; no emoji on quiz buttons.
+- Speaking ①: after grading, the result (`#sResult`) moves above `#sPlan` and is scrolled into view; score/levels are kept in `sres`.
+- Test: `ui.js` (bar in one row, headings not hidden, no sideways scroll at 1024–1920).
 
 ## Next ideas (not requested yet)
 - Speaking "Listen and Repeat"; Discussion built-in model answers.
