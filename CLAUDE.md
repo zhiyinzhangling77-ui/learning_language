@@ -36,11 +36,12 @@
 
 ## Learning flow (built)
 - Step bar `#wFlow` (①添削 ②模範と比較 ③表現を確認 ④穴埋め ⑤再現), progress in `drafts[id].flow` (`flowSet`, `flowState`, `goStep`).
+- Each step shows only its own panel: `setStep(n)` sets `.wg[data-step]`, CSS hides the rest (model answer stays hidden while writing; quiz hides the phrase list; ⑤ hides hints). ②/⑤ use `modelPair` (green = phrase used, gold = not yet) instead of a word diff.
 - ③ `#wStudy`: `studyList()` = model phrases + phrases from sentence corrections (`ensureCorr`, cached in `drafts[id].corr` by signature). ④ = text-mode cloze via `wireKeyPhrases(...,onDone)`.
-- ⑤ `#wRepro`: hides answer/model (`.center.reproing`), rewrite from memory, local phrase check (`usedIn`) + AI feedback + diff vs model.
-- Phone (`max-width:700px`, `body.mq`): only `#mQuiz` (today's reviews, random 20, per-task sets) via `quizRun`; the full app is hidden on phones by the user's request.
+- ⑤ `#wRepro`: hides answer/model (`data-step="5"`), rewrite from memory, local phrase check (`usedIn`) + AI feedback + diff vs model.
+- Phone (`pointer:coarse` + small screen, `body.mq`; narrow PC windows keep the full app): only `#mQuiz` (today's reviews, random 20, per-task sets) via `quizRun`; the full app is hidden on phones by the user's request.
 - Notebook phrases keep `ctx/inText/core/apply/apply_ja` so phone quizzes need no AI.
-- Tests: `node tests/toefl/flow.js` (desktop flow + phone quiz). Older tests' mobile halves no longer apply (phone shows only the quiz).
+- Tests: `node tests/toefl/flow.js` (desktop flow + phone quiz), `steps.js` (panel visibility, model paste). Older tests' mobile halves no longer apply (phone shows only the quiz).
 
 ## Next ideas (not requested yet)
 - Speaking version of the flow; Discussion built-in model answers.
