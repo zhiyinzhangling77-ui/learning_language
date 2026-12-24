@@ -581,7 +581,7 @@ let coachLoop=false,coachRetryT=0,coachErr=0,task=null,checked=new Set(),covered
 const timer={left:420,id:0,running:false};
 const kindLabel=k=>k==='email'?'Write an Email':'Academic Discussion';
 const presets=()=>{const k=$('wKind').value;const base=k==='email'?EMAILS:DISCUSS;const cu=Object.values(drafts).filter(d=>d.type==='writing'&&d.kind===k&&d.custom&&d.task&&!base.some(b=>b.title===d.task.title)).sort((a,b)=>String(a.updated).localeCompare(String(b.updated))).map(d=>({...d.task,custom:true}));return [...base,...cu]};
-function fillPresets(){const k=$('wKind').value;$('wPreset').innerHTML=presets().map((p,i)=>{const d=drafts[wDraftId(k,p.title)];return `<option value="${i}">${esc(p.title)}${p.custom?'(AI)':''}${d&&d.text&&d.text.trim()?` ✎ ${d.words}語`:''}</option>`}).join('');if(task&&task.kind===k){const i=presets().findIndex(p=>p.title===task.title);if(i>=0)$('wPreset').value=i}}
+function fillPresets(){const k=$('wKind').value;$('wPreset').innerHTML=presets().map((p,i)=>{const d=drafts[wDraftId(k,p.title)];return `<option value="${i}">${esc(p.title)}${p.photo?'(写真)':p.custom?'(AI)':''}${d&&d.text&&d.text.trim()?` ✎ ${d.words}語`:''}</option>`}).join('');if(task&&task.kind===k){const i=presets().findIndex(p=>p.title===task.title);if(i>=0)$('wPreset').value=i}}
 function setTask(t){
   if(task)saveWDraft();
   task={kind:$('wKind').value,...t};
@@ -731,7 +731,7 @@ function addFeed(orig,c,quiet){
   latestFb=ok?`最新の添削: <span style="color:var(--ok)">✓ ${esc(orig.slice(0,60))}</span>`:`最新の添削: <span class="fix">→ ${esc(c.fix)}</span>`;
 }
 function renderNext(n){const nb=(n.notebook||[]).filter(x=>x&&x.phrase);$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`+(nb.length?`<div class="nbk"><div class="k">表現帳の表現を使うなら</div>${nb.map(x=>`<div class="nbi"><span class="pill">${esc(x.phrase)}</span><div class="ex">${esc(x.example||'')}</div><div class="tip" style="margin-top:2px">${esc(x.effect||'')}</div></div>`).join('')}</div>`:'')}
-function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,custom:!!task.custom},text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}saveWDraft()}
+function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,custom:!!task.custom,photo:!!task.photo},text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}saveWDraft()}
 
 function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b><br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
 function corrHTML(list){return (list||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span>${askBtn(`「${c.original}」→「${c.fix}」について質問: `)}</div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}
@@ -833,12 +833,24 @@ async function photoGrade(files){
   photoBusy=true;const btn=$('wPhoto');btn.disabled=true;btn.textContent='📷 読み取り中…';$('wDrop').classList.add('busy');$('wMsg').textContent='';setWBusy('写真の答案を読み取り中…');
   try{
     const imgs=await Promise.all(files.map(shrinkImg));
-    const r=await askJSON(`The image(s) show a Japanese learner's handwritten or printed answer to this TOEFL ${kindLabel(task.kind)} task.
-Task: ${(task.text||'').slice(0,600)}
-Transcribe ONLY the learner's answer exactly as written, keeping their spelling, grammar and punctuation mistakes (do NOT correct anything, because it will be graded). Keep line breaks between greeting, paragraphs and closing. Ignore the printed task text, crossed-out words, page numbers and doodles. If several images are given, they are consecutive pages in order. If a word is unreadable, write your best guess followed by [?].
-Return JSON only: {"text":"the transcribed answer","unclear":["words you were unsure about"],"note":"short Japanese note about readability, or empty"}`,{images:imgs,modelTier:'complex'});
-    const t=String((r&&r.text)||'').replace(/\r/g,'').trim();
-    if(!t)throw{message:'写真から答案の文字が読み取れませんでした。明るく、正面から撮り直してください。'};
+    const r=await askJSON(`The image(s) show a Japanese learner's TOEFL Writing practice: usually their handwritten or printed answer, and often the printed task too. It may be a DIFFERENT task from the one currently open in the app.
+Task currently open in the app (${kindLabel(task.kind)}): ${(task.text||'').slice(0,500)}
+1) Transcribe ONLY the learner's answer exactly as written, keeping their spelling, grammar and punctuation mistakes (do NOT correct anything, because it will be graded). Keep line breaks between greeting, paragraphs and closing. Write every apostrophe as a normal straight apostrophe ('), never a backtick or accent mark. Ignore the printed task text, crossed-out words, page numbers and doodles. If several images are given, they are consecutive pages in order. If a word is unreadable, write your best guess followed by [?].
+2) Identify the task this answer responds to. If the task is printed in the image, copy it exactly. If not printed, infer it from the answer (who the email is to, the situation, what it asks) and write a realistic TOEFL task for it.
+3) Decide whether the answer responds to the task currently open in the app (same situation and recipient).
+Return JSON only: {"text":"the transcribed answer, or empty if only a task is shown","unclear":["words you were unsure about"],"note":"short Japanese note about readability, or empty","sameTask":true,"taskSource":"printed|inferred","task":{"kind":"email|discussion","title":"日本語の短いタイトル","text":"for email: situation paragraph in English, a blank line, then 'Write an email to NAME. In your email, do the following:'. For discussion: 'Professor NAME:\\n...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...'","tasks":["for email: the three bullet instructions in English; for discussion: 自分の立場をはっきり述べる, 理由と具体例を書く, 他の学生の意見に触れて、新しい視点を加える"]}}`,{images:imgs,modelTier:'complex'});
+    const t=String((r&&r.text)||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim();
+    const nt=r&&r.task;let switched='';
+    if(r&&r.sameTask===false&&nt&&nt.text&&Array.isArray(nt.tasks)&&nt.tasks.length){
+      const kind=nt.kind==='discussion'?'discussion':'email';
+      const nk={title:String(nt.title||'写真のお題').slice(0,40),text:String(nt.text),tasks:nt.tasks.map(String).slice(0,5),custom:true,photo:true,kind};
+      if(wMode!==kind)setWMode(kind);
+      if(!presets().some(p=>p.title===nk.title&&p.text===nk.text)){let ttl=nk.title,i=2;while(presets().some(p=>p.title===ttl))ttl=nk.title+' '+(i++);nk.title=ttl}
+      setTask(nk);saveWDraft();fillPresets();
+      switched=r.taskSource==='printed'?'写真のお題に切り替えました。':'写真に問題文がなかったので、答案から推定したお題に切り替えました(違っていたら教えてください)。';
+    }
+    if(!t){if(switched){const pn=$('wPhotoNote');pn.textContent=switched+'答案はまだありません。';pn.hidden=false;setWBusy('');return}
+      throw{message:'写真から答案の文字が読み取れませんでした。明るく、正面から撮り直してください。'}}
     const ta=$('wText');
     if(ta.value.trim()&&!confirm('いまの答案を写真の内容に置き換えますか?\n(キャンセルすると末尾に追加します)'))ta.value=ta.value.replace(/\s*$/,'')+'\n\n'+t;
     else ta.value=t;
@@ -846,7 +858,7 @@ Return JSON only: {"text":"the transcribed answer","unclear":["words you were un
     const un=(r.unclear||[]).filter(Boolean);
     const pn=$('wPhotoNote');pn.innerHTML='';
     imgs.forEach(b=>{const im=document.createElement('img');im.src=URL.createObjectURL(b);im.alt='読み取った写真';pn.appendChild(im)});
-    pn.appendChild(document.createTextNode('写真を読み取って答案欄に入れました。'+(un.length?'不確かな語: '+un.slice(0,6).join(', ')+'(違っていたら直してください)':'')+(r.note?' '+r.note:'')));
+    pn.appendChild(document.createTextNode(switched+'写真を読み取って答案欄に入れました。'+(un.length?'不確かな語: '+un.slice(0,6).join(', ')+'(違っていたら直してください)':'')+(r.note?' '+r.note:'')));
     pn.hidden=false;
     setWBusy('');
     if(words()>=15)submitWriting();else coach(true);
@@ -1628,7 +1640,7 @@ function saveWDraft(){
   const id=wDraftId(task.kind,task.title),old=drafts[id],text=$('wText').value;
   const custom=!!(task.custom||(old&&old.custom));
   if(!text.trim()&&!custom){if(old){delete drafts[id];touchDraft(id)}return}
-  drafts[id]={...(old||{}),id,type:'writing',kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks},custom,text,ann:ann||{},
+  drafts[id]={...(old||{}),id,type:'writing',kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,photo:!!task.photo},custom,text,ann:ann||{},
     words:(text.match(/[A-Za-z0-9'’-]+/g)||[]).length,updated:stamp(),score:lastW&&typeof lastW.score==='number'?lastW.score:(old?old.score:undefined)};
   touchDraft(id);
 }
