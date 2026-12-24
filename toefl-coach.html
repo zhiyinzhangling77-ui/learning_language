@@ -168,6 +168,20 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:0;background:none;color:var(--mute);font-weight:500}.seg button[aria-pressed=true]{background:var(--card2);color:var(--gold);font-weight:700}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
 .ph .e{font-family:Literata,Georgia,serif;font-size:22px;line-height:1.3}
+.links h3{margin:0 0 4px;font-size:15px}.links .lk{border-top:1px solid var(--line);padding:9px 0}.links .lk:first-of-type{border-top:0}
+.links .lp{font-family:Literata,Georgia,serif;font-size:16px;color:var(--gold)}.links .lh{font-size:13px;margin:3px 0}.links .lx{font-family:Literata,Georgia,serif;font-size:14px;color:#d9d4c7}
+.links .lm{font-size:12px;color:var(--mute);margin-top:3px}.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.badge.used{background:var(--okbg);color:var(--ok)}.badge.again{background:var(--bluebg);color:var(--blue)}.badge.part{background:var(--card2);color:var(--mute)}
+.plink{margin-top:8px;font-size:13px}.plink .k{display:block;color:var(--gold);font-size:12px;font-weight:700;margin:6px 0 2px}.plink li{margin:2px 0 4px}.plink ul{margin:0;padding-left:18px}
+.plink .en2{font-family:Literata,Georgia,serif}.plink mark{background:var(--goldbg);color:var(--gold);border-radius:3px;padding:0 2px}
+.relc{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;font-size:13px;cursor:pointer;background:transparent;color:var(--ink);min-height:0}
+.lnk{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;background:var(--card);border:1px solid var(--gold);color:var(--ink);border-radius:14px;padding:10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:92vw}
+.anntip .linkx{font-size:13px}.anntip .linkx div{margin:3px 0}
+.ph.flash{outline:2px solid var(--gold);outline-offset:2px}
+.model mark.kp{background:var(--goldbg);color:var(--gold);border-radius:4px;padding:0 2px;cursor:pointer}.model mark.kp sup{font-size:10px;margin-left:1px}
+.kpl{margin-top:14px}.kpi{border-top:1px solid var(--line);padding:10px 0}.kpi .en{font-size:17px;color:var(--gold)}.kpi .u{font-size:13.5px;margin:3px 0}.kpi .ap{font-family:Literata,Georgia,serif;margin-top:4px}.kpi .apj{font-size:12.5px;color:var(--mute)}
+.kpi.flash{background:var(--goldbg);border-radius:8px}.kpq{margin-top:12px;background:var(--card2);border-radius:12px;padding:12px}.kpq .qj{font-size:14px}.kpq .qe{font-family:Literata,Georgia,serif;font-size:17px;margin:8px 0}.kpq input{width:100%}
+.kpq .res{margin-top:8px;font-size:14px}.kpq .okc{color:var(--ok)}.kpq .ngc{color:var(--red)}
 .puse{margin:6px 0 0;font-size:14px}.puse b{color:var(--gold);font-size:12px;margin-right:8px}
 .pex{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--gold);background:var(--card2);border-radius:0 10px 10px 0;font-size:15px}
 .pgroup{margin-top:26px;scroll-margin-top:80px}.pgroup h3{margin:0;font-size:18px}
@@ -358,6 +372,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
     </div>
     <aside class="col margin">
       <div class="card live" id="wScore"></div>
+      <div class="card links" id="wLinks" hidden></div>
       <div class="next" id="wNext"><div class="k">次に書く構文</div><div class="pat">Dear 〇〇,</div><div class="tip">1文書いてピリオドを打つと、ここに次の構文が出ます。</div></div>
       <div class="feed" id="wFeed" hidden><p class="empty">ピリオドを打つたびに、その文の添削がここに届きます。</p></div>
     </aside>
@@ -619,6 +634,7 @@ function setTask(t){
   $('wText').value=d?d.text||'':'';ann=d&&d.ann?d.ann:{};rebuildFeed();if(d&&typeof d.score==='number')$('wMsg').textContent=`保管庫から続きを開きました(最後の採点 ${d.score}/5)`;else if(d&&d.text)$('wMsg').textContent='保管庫から続きを開きました';words();
   try{localStorage.setItem('toeflCoach.last.'+task.kind,task.title)}catch(e){}
   fillPresets();saveDraft();
+  if(typeof loadTaskLinks==='function'){taskLinks=[];linkFor='';usedNow=new Map();seenNow=new Map();$('wLinks').hidden=true;setTimeout(()=>{loadTaskLinks(false);queueScan()},400)}
   if(d&&d.text&&$('wLive').checked)setTimeout(()=>coach(false),700);
 }
 function renderCover(){$('wCover').innerHTML=task.tasks.map((x,i)=>`<li class="${covered[i]?'on':''}"><span class="dot">${covered[i]?'✓':i+1}</span><span>${esc(x)}</span></li>`).join('')}
@@ -760,14 +776,19 @@ function addFeed(orig,c,quiet){
 function renderNext(n){const nb=(n.notebook||[]).filter(x=>x&&x.phrase);$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`+(nb.length?`<div class="nbk"><div class="k">表現帳の表現を使うなら</div>${nb.map(x=>`<div class="nbi"><span class="pill">${esc(x.phrase)}</span><div class="ex">${esc(x.example||'')}</div><div class="tip" style="margin-top:2px">${esc(x.effect||'')}</div></div>`).join('')}</div>`:'')}
 function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,custom:!!task.custom,photo:!!task.photo},text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}saveWDraft()}
 
-function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b><br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
+function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b>${p._again?`<span class="badge again" title="表現帳の「${esc(p._again)}」">🔁 前にも出てきた表現</span>`:''}<br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
 function corrHTML(list){return (list||[]).map(c=>`<div class="fc"><div class="orig">${esc(c.original)}</div><div class="fix">→ ${esc(c.fix)}</div><span class="chip">${esc(c.why)}</span>${askBtn(`「${c.original}」→「${c.fix}」について質問: `)}</div>`).join('')||'<p class="empty">大きなミスはありません。</p>'}
 async function collectPhrases(list,source){
   let n=0;const have=new Set(Object.values(phrases).map(p=>p.en.toLowerCase().trim()));
   for(const p of list||[]){
-    if(!p||!p.en||have.has(p.en.toLowerCase().trim()))continue;
+    if(!p||!p.en)continue;
+    const ex=have.has(p.en.toLowerCase().trim())?Object.values(phrases).find(o=>o.en.toLowerCase().trim()===p.en.toLowerCase().trim()):phrasesIn(p.en)[0];
+    if(ex){p._again=ex.en;p._id=ex.id;logPhrase(phrases[ex.id],'again',source,p.inText||p.en);if(p.apply){const q=phrases[ex.id];const cs=(q.cases||[]).filter(c=>c.ex!==p.apply);cs.push({w:'応用',part:'',how:String(p.use||''),ex:String(p.apply)});phrases[ex.id]={...q,cases:cs.slice(-8)};store.put('phrases',phrases[ex.id])}continue}
     const rec={id:'p'+Date.now()+Math.random().toString(36).slice(2,6),en:String(p.en),ja:String(p.ja||''),source,box:0,due:dkey(),added:stamp()};
-    phrases[rec.id]=rec;have.add(rec.en.toLowerCase());n++;await store.put('phrases',rec);
+    if(p.use)rec.use=String(p.use);
+    if(p.apply)rec.cases=[{w:'応用',part:'',how:String(p.use||''),ex:String(p.apply)}];
+    if(p.inText)rec.log=[{t:'seen',d:dkey(),w:(String(source)+'(模範)').slice(0,60),s:String(p.inText).slice(0,200)}];
+    phrases[rec.id]=rec;p._id=rec.id;have.add(rec.en.toLowerCase());n++;await store.put('phrases',rec);
   }
   if(n)setTimeout(()=>organizePhrases(false),0);
   return n;
@@ -794,12 +815,12 @@ Return ONLY JSON:
 {"score":number 0-5 (halves allowed),"summary":"日本語で総評2-3文","tasks":[{"point":"指示の要約(日本語)","rating":"◎ or ○ or △ or ✕","comment":"日本語1文"}],
 "corrections":[{"original":"exact sentence from the response","fix":"corrected","why":"日本語で短く"}],
 "rewrite":"a high-scoring version that keeps the learner's ideas, natural and complete",
-"phrases":[{"en":"a reusable chunk or sentence frame with ~ for the topic-specific part (NOT a full example sentence)","ja":"意味と使いどころ"}],
+"phrases":[{"en":"a reusable chunk or sentence frame TAKEN FROM YOUR MODEL ANSWER ABOVE, with ~ for the topic-specific part (NOT a full sentence)","inText":"the exact substring of the model answer where it appears","ja":"意味(短く)","use":"日本語1文: こういう時に使える(場面と働き)","apply":"one natural sentence applying it to a DIFFERENT TOEFL situation","core":"the exact part of apply that is the phrase itself","apply_ja":"applyの日本語訳"}],
 "mistake_types":["short Japanese labels like 冠詞, 文の断片, 前置詞, 具体性不足"],
 "focus":"次回いちばん意識すること(日本語1文)",
 "levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},"advice":"次の点に上げるために一番効くこと(日本語1文)",
 "sentences":[{"s":"the learner's sentence copied EXACTLY","level":1-5 (a sentence with any spelling or grammar error cannot be 4 or 5),"why":"日本語1文: この文がその点のレベルである理由","to5":"日本語1文: 5点レベルにするには(5なら空)","better":"5-level version keeping the idea"}]}
-Include every sentence that has an error in corrections. Give 3-5 phrases. In "sentences", include EVERY sentence and line of the response in order, including the salutation and sign-off (judge their register).`;
+Include every sentence that has an error in corrections. Give 3-5 phrases: pick the expressions in your model answer that raise the score and that the learner did NOT use, and that can be reused in many other tasks. In "sentences", include EVERY sentence and line of the response in order, including the salutation and sign-off (judge their register).`;
   try{
     const r=await askJSON(prompt,{modelTier:'complex',effort:'medium',cache:false});
     const added=await collectPhrases(r.phrases,'Writing: '+task.title);
@@ -810,8 +831,9 @@ Include every sentence that has an error in corrections. Give 3-5 phrases. In "s
     el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
     <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
     <div class="rgrid"><div class="card"><h3>直すべき文</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
-    <div class="card"><h3>高得点の書き直し例</h3><div class="model">${esc(r.rewrite)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy" class="sm">コピー</button><button type="button" id="wCmpRw" class="sm">⇄ 自分の答案と見比べる</button></div>
-    <h3 style="margin-top:14px">使える表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>${phraseHTML(r.phrases)}</div></div>`;
+    <div class="card"><h3>高得点の書き直し例</h3><div class="model">${markModel(r.rewrite,r.phrases)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy" class="sm">コピー</button><button type="button" id="wCmpRw" class="sm">⇄ 自分の答案と見比べる</button></div>
+    ${keyPhrasesHTML(r.phrases,added)}</div></div>`;
+    wireKeyPhrases(el,r.phrases);
     $('wCmpRw').addEventListener('click',()=>openCompare('rewrite'));
     $('wCopy').addEventListener('click',e=>navigator.clipboard.writeText(r.rewrite||'').then(()=>e.target.textContent='コピーしました',()=>e.target.textContent='コピーできませんでした'));
     el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -841,6 +863,152 @@ $('wReset').addEventListener('click',()=>resetWriting(true));
 $('wCheck').addEventListener('click',()=>coach(true));
 $('wSubmit').addEventListener('click',submitWriting);
 
+
+/* ---------- 表現のつながり(使った・また出てきた・ここで使える) ---------- */
+const reCache=new Map();
+function phraseRe(p){
+  const key=p.en;if(reCache.has(key))return reCache.get(key);
+  let re=null;
+  try{
+    const src=String(p.en).replace(/[.!?。]+\s*$/,'').trim();
+    const parts=src.split(/\s*(?:~|〜|…|\.\.\.|\(.*?\)|\[.*?\]|\b[ABXY]\b|\bsb\b|\bsth\b|\bone's\b|\bdo\b(?=\s*$))\s*/).map(x=>x.trim()).filter(x=>/[A-Za-z]/.test(x));
+    const lit=parts.join(' ').replace(/[^A-Za-z]/g,'');
+    if(parts.length&&lit.length>=8&&parts.join(' ').split(/\s+/).length>=2){
+      const one=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/['’]/g,"['’]").replace(/\s+/g,'\\s+');
+      re=new RegExp('(?<![A-Za-z])'+parts.map(one).join('[\\s\\S]{1,80}?')+'(?![A-Za-z])','i');
+    }
+  }catch(e){re=null}
+  reCache.set(key,re);return re;
+}
+function phrasesIn(text){const out=[];if(!text)return out;for(const p of Object.values(phrases)){const re=phraseRe(p);if(re&&re.test(text))out.push(p)}return out}
+const LOGT={used:'使った',seen:'添削・模範に出てきた',again:'また出てきた'};
+let linkSaveT=0;const linkDirty=new Set();
+function logPhrase(p,t,w,s){
+  if(!p)return false;const log=Array.isArray(p.log)?p.log.slice():[];
+  const i=log.findIndex(x=>x.t===t&&x.w===w);
+  const e={t,d:dkey(),w:String(w||'').slice(0,60),s:String(s||'').slice(0,200)};
+  let isNew=false;if(i>=0){if(log[i].s===e.s)return false;log[i]=e}else{log.push(e);isNew=true}
+  phrases[p.id]={...p,log:log.slice(-30)};linkDirty.add(p.id);
+  clearTimeout(linkSaveT);linkSaveT=setTimeout(()=>{for(const id of linkDirty)if(phrases[id])store.put('phrases',phrases[id]);linkDirty.clear();if(curTab==='phrases')renderPhrases()},1500);
+  return isNew;
+}
+const countT=(p,t)=>(p.log||[]).filter(x=>x.t===t).length;
+function linkToast(h){let el=$('lnkToast');if(!el){el=document.createElement('div');el.id='lnkToast';el.className='lnk';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=h;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},4200)}
+let usedNow=new Map(),seenNow=new Map(),scanT=0;
+function queueScan(){clearTimeout(scanT);scanT=setTimeout(scanWriting,900)}
+function scanWriting(){
+  if(!task||!Object.keys(phrases).length)return;
+  const t=$('wText').value,w='Writing: '+task.title;usedNow=new Map();seenNow=new Map();const fresh=[];
+  for(const k of allSentences(t,false)){
+    const u=phrasesIn(k);if(u.length)usedNow.set(k,u.map(p=>p.id));
+    for(const p of u){const before=countT(p,'used');if(logPhrase(phrases[p.id],'used',w,k)&&before>0)fresh.push({p,n:before+1})}
+    const a=ann[k];if(a){const sn=phrasesIn((a.better||'')+' \n '+(a.fix||'')).filter(p=>!u.some(x=>x.id===p.id));if(sn.length){seenNow.set(k,sn.map(p=>p.id));for(const p of sn)logPhrase(phrases[p.id],'seen',w,a.better||a.fix)}}
+  }
+  if(lastW&&lastW.rewrite){const rs=lastW.rewrite.split(/(?<=[.!?])\s+|\n+/);for(const p of phrasesIn(lastW.rewrite))if(![...usedNow.values()].flat().includes(p.id)){const re=phraseRe(p);logPhrase(phrases[p.id],'seen',w+'(書き直し例)',rs.find(x=>re.test(x))||p.en)}}
+  if(fresh.length){const f=fresh[0];linkToast(`📒 また使えました: <b class="en">${esc(f.p.en)}</b>(通算${f.n}回目)`)}
+  renderLinks();
+}
+function scanSpeaking(text,q){const w='Speaking: '+String(q||'').slice(0,40);const ss=String(text||'').split(/(?<=[.!?])\s+/);const fresh=[];for(const k of ss)for(const p of phrasesIn(k)){const b=countT(p,'used');if(logPhrase(phrases[p.id],'used',w,k)&&b>0)fresh.push({p,n:b+1})}if(fresh.length)linkToast(`📒 また使えました: <b class="en">${esc(fresh[0].p.en)}</b>(通算${fresh[0].n}回目)`)}
+let linkBusy=false,linkFor='';
+function linkCacheKey(){return 'toeflCoach.links.'+task.kind+'.'+task.title}
+async function loadTaskLinks(force){
+  const box=$('wLinks');if(!task)return;
+  const list=Object.values(phrases);
+  if(list.length<2){box.hidden=false;box.innerHTML='<h3>📒 この問題で使える表現</h3><p class="mute" style="font-size:13px;margin:0">表現帳に表現がたまると、このお題で使える表現をここに出します。</p>';return}
+  let cached=null;try{cached=JSON.parse(localStorage.getItem(linkCacheKey())||'null')}catch(e){}
+  if(cached&&!force&&cached.n>=list.length-2&&cached.items){linkFor=task.title;taskLinks=cached.items;renderLinks();return}
+  if(linkBusy)return;linkBusy=true;const forT=task.title;
+  box.hidden=false;box.innerHTML='<h3>📒 この問題で使える表現</h3><p class="mute" style="font-size:13px;margin:0">表現帳から、このお題に合う表現を探しています…</p>';
+  try{
+    const pool=list.slice().sort((a,b)=>countT(b,'used')-countT(a,'used')).slice(0,140);
+    const r=await askJSON(`A Japanese TOEFL learner keeps a phrase notebook. Pick the notebook phrases that would genuinely help in THIS task, and show how to use each one here.
+Task (${kindLabel(task.kind)}): """${(task.text||'').slice(0,900)}
+${(task.tasks||[]).join('\n')}"""
+Notebook (id | phrase | when to use):
+${pool.map(p=>`${p.id} | ${p.en} | ${p.use||p.ja||''}`).join('\n')}
+Choose 3-6 phrases (fewer if few fit), ordered by where they would appear in the answer. For each, write one natural English sentence for THIS task that uses the phrase.
+Return ONLY JSON: {"items":[{"id":"notebook id","part":"使う位置(例: 書き出し/理由/具体例/提案/締め)","how":"日本語1文: このお題ではこういう時にこう使える","ex":"example sentence for this task"}]}`,{modelTier:'default',effort:'low',cache:!force});
+    const items=(r.items||[]).filter(x=>x&&phrases[x.id]&&x.ex).slice(0,6);
+    if(task.title!==forT){linkBusy=false;return}
+    taskLinks=items;linkFor=forT;
+    try{localStorage.setItem(linkCacheKey(),JSON.stringify({n:list.length,items}))}catch(e){}
+    for(const it of items){const p=phrases[it.id];const cases=(p.cases||[]).filter(c=>c.w!==forT);cases.push({w:forT,part:String(it.part||''),how:String(it.how||''),ex:String(it.ex||'')});phrases[p.id]={...p,cases:cases.slice(-8)};store.put('phrases',phrases[p.id])}
+    renderLinks();
+  }catch(e){box.innerHTML=`<h3>📒 この問題で使える表現</h3><p class="msg" style="font-size:13px">${esc(errText(e))}</p><button type="button" class="sm" data-lk="reload">もう一度</button>`}
+  linkBusy=false;
+}
+let taskLinks=[];
+function renderLinks(){
+  const box=$('wLinks');if(!task||linkFor!==task.title||!taskLinks.length&&box.hidden)return;
+  const usedIds=new Set([...usedNow.values()].flat());
+  const extra=[...usedIds].filter(id=>!taskLinks.some(x=>x.id===id)&&phrases[id]);
+  const row=(p,it)=>{const n=countT(p,'used'),last=(p.log||[]).filter(x=>x.t==='used'&&x.w!=='Writing: '+task.title).slice(-1)[0];
+    return `<div class="lk" data-id="${esc(p.id)}"><div><span class="lp">${esc(p.en)}</span>${it&&it.part?`<span class="badge part">${esc(it.part)}</span>`:''}${usedIds.has(p.id)?'<span class="badge used">✓ この答案で使えた</span>':''}</div>
+      ${it?`<div class="lh">${esc(it.how)}</div><div class="lx">${esc(it.ex)}</div>`:`<div class="lh">表現帳の表現を自分で使えています。</div>`}
+      <div class="lm">${n?`これまで${n}回使用${last?` ・ 前回: ${esc(last.w.replace(/^Writing: |^Speaking: /,''))}`:''}`:'まだ答案で使ったことがない表現'}${it&&!usedIds.has(p.id)?` ・ <button type="button" class="relc" data-lk="ins">例文を答案に入れる</button>`:''}</div></div>`};
+  box.hidden=false;
+  box.innerHTML=`<h3>📒 この問題で使える表現</h3>`+(taskLinks.map(it=>phrases[it.id]?row(phrases[it.id],it):'').join('')+extra.map(id=>row(phrases[id],null)).join('')||'<p class="mute" style="font-size:13px">このお題に合う表現は見つかりませんでした。</p>')+`<div class="lm" style="margin-top:6px"><button type="button" class="relc" data-lk="reload">選び直す</button> <button type="button" class="relc" data-lk="book">表現帳で見る</button></div>`;
+}
+$('wLinks').addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;const a=b.dataset.lk;
+  if(a==='reload')loadTaskLinks(true);
+  if(a==='book')showTab('phrases');
+  if(a==='ins'){const id=b.closest('.lk').dataset.id,it=taskLinks.find(x=>x.id===id);if(!it)return;const ta=$('wText'),v=ta.value,at=caret.wText!=null?caret.wText:v.length;const pre=v.slice(0,at),sp=pre&&!/\s$/.test(pre)?' ':'';ta.value=pre+sp+it.ex+(v.slice(at)&&!/^\s/.test(v.slice(at))?' ':'')+v.slice(at);caret.wText=at+sp.length+it.ex.length;ta.dispatchEvent(new Event('input',{bubbles:true}));b.textContent='入れました';b.disabled=true}
+});
+function linkTipHTML(k){
+  const u=(usedNow.get(k)||[]).map(id=>phrases[id]).filter(Boolean),sn=(seenNow.get(k)||[]).map(id=>phrases[id]).filter(Boolean);
+  if(!u.length&&!sn.length)return '';
+  return `<div class="sec linkx"><span class="k">📒 表現帳とのつながり</span>${u.map(p=>`<div>✓ <b class="en">${esc(p.en)}</b> を使えています(通算${Math.max(1,countT(p,'used'))}回)</div>`).join('')}${sn.map(p=>`<div>🔁 添削に、前に覚えた <b class="en">${esc(p.en)}</b> がまた出てきています</div>`).join('')}</div>`;
+}
+function phraseLinkHTML(p){
+  const used=countT(p,'used'),seen=countT(p,'seen'),again=countT(p,'again');
+  const cases=(p.cases||[]).slice(-4).reverse(),hist=(p.log||[]).slice(-4).reverse();
+  const re=phraseRe(p),hl=s=>{const e=esc(s);if(!re)return e;try{return e.replace(new RegExp(re.source.replace(/\['’\]/g,"(?:'|&#39;|’)"),'i'),m=>'<mark>'+m+'</mark>')}catch(_){return e}};
+  const rel=(p.rel||[]).map(id=>phrases[id]).filter(Boolean);
+  if(!used&&!seen&&!again&&!cases.length&&!rel.length)return '';
+  return `<div class="plink">${used||seen||again?`<div>${used?`<span class="badge used">使った ${used}回</span>`:''}${again?`<span class="badge again">また出てきた ${again}回</span>`:''}${seen?`<span class="badge part">添削に登場 ${seen}回</span>`:''}</div>`:''}
+    ${cases.length?`<span class="k">こういう時にこう使える</span><ul>${cases.map(c=>`<li>${esc(c.how||c.w)}<br><span class="en2">${hl(c.ex)}</span> <span class="mute">(${esc(c.w)})</span></li>`).join('')}</ul>`:''}
+    ${hist.length?`<span class="k">これまでの登場</span><ul>${hist.map(h=>`<li><span class="mute">${esc(h.d.slice(5))} ${esc(LOGT[h.t]||h.t)} ・ ${esc(h.w)}</span><br><span class="en2">${hl(h.s)}</span></li>`).join('')}</ul>`:''}
+    ${rel.length?`<span class="k">つながる表現</span>${rel.map(r=>`<button type="button" class="relc" data-rel="${esc(r.id)}">${esc(r.en)}</button>`).join('')}`:''}</div>`;
+}
+
+/* ---------- 模範解答の表現を応用して覚える ---------- */
+function markModel(text,list){
+  let h=esc(text||'');(list||[]).forEach((p,i)=>{const t=String(p&&p.inText||'').trim();if(t.length<4)return;const e=esc(t);const at=h.indexOf(e);if(at<0||/<mark[^>]*>[^<]*$/.test(h.slice(0,at)))return;h=h.slice(0,at)+`<mark class="kp" data-kp="${i}">${e}<sup>${i+1}</sup></mark>`+h.slice(at+e.length)});return h}
+function keyPhrasesHTML(list,added){
+  list=(list||[]).filter(p=>p&&p.en);if(!list.length)return '';
+  return `<div class="kpl"><h3>この模範解答から盗める表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>
+  ${list.map((p,i)=>`<div class="kpi" data-kpi="${i}"><div><b class="en">${i+1}. ${esc(p.en)}</b>${p._again?'<span class="badge again">🔁 前にも出てきた表現</span>':''}</div>${p.ja?`<div class="mute" style="font-size:13px">${esc(p.ja)}</div>`:''}${p.use?`<div class="u"><b style="color:var(--gold);font-size:12px">こういう時に使える</b> ${esc(p.use)}</div>`:''}${p.apply?`<div class="ap">応用: ${esc(p.apply)}</div><div class="apj">${esc(p.apply_ja||'')}</div>`:''}</div>`).join('')}
+  <div class="bar" style="margin-top:10px"><button type="button" class="gold" data-kq="start">🧠 この表現を覚える(${list.length}問)</button><span class="mute" style="font-size:12px">表現帳の復習(間隔反復)にも入っています</span></div><div class="kpq" hidden></div></div>`;
+}
+function wireKeyPhrases(root,list){
+  list=(list||[]).filter(p=>p&&p.en);if(!root||!list.length)return;
+  root.querySelectorAll('mark.kp').forEach(m=>m.addEventListener('click',()=>{const it=root.querySelector(`.kpi[data-kpi="${m.dataset.kp}"]`);if(it){it.scrollIntoView({behavior:'smooth',block:'center'});it.classList.add('flash');setTimeout(()=>it.classList.remove('flash'),1500)}}));
+  const box=root.querySelector('.kpq'),btn=root.querySelector('[data-kq=start]');if(!box||!btn)return;
+  let order=[],i=0,ok=0,miss=[];
+  const norm=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+  const qOf=p=>{const ap=String(p.apply||''),core=String(p.core||'').trim();if(ap&&core&&ap.toLowerCase().includes(core.toLowerCase())){const at=ap.toLowerCase().indexOf(core.toLowerCase());return {ja:p.apply_ja||p.ja,before:ap.slice(0,at),after:ap.slice(at+core.length),ans:core}}
+    return {ja:(p.ja||'')+(p.use?' — '+p.use:''),before:'',after:'',ans:String(p.en).replace(/\s*~\s*/g,' ').trim()}};
+  function show(){
+    if(i>=order.length){box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b>${miss.length?' ・ 間違えた表現は今日の復習に残しました':''}</div><div class="bar" style="margin-top:8px">${miss.length?'<button type="button" class="sm gold" data-kq="retry">間違えた表現だけもう一度</button>':''}<button type="button" class="sm" data-kq="book">表現帳で見る</button></div>`;return}
+    const p=order[i],q=qOf(p),hint=q.ans.split(/\s+/).map(w=>w[0]+'_'.repeat(Math.max(0,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ');
+    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ・ 日本語を見て、空欄の表現を英語で</div><div class="qj">${esc(q.ja)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
+      <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-kq="check">答え合わせ</button><button type="button" class="sm" data-kq="skip">わからない</button></div><div class="res"></div>`;
+    const inp=box.querySelector('input');inp.focus({preventScroll:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(box.querySelector('[data-kq=next]')||box.querySelector('[data-kq=check]')).click()}});
+  }
+  function grade(p,good){const id=p._id;const ph=id&&phrases[id];if(ph){const n={...ph,box:good?Math.min((ph.box||0)+1,GAPS.length-1):0};n.due=good?addDays(dkey(),GAPS[n.box]):dkey();phrases[id]=n;store.put('phrases',n);if(good){bump('reviews');saveDay()}}}
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-kq]');if(!b)return;const a=b.dataset.kq;
+    if(a==='book'){showTab('phrases');return}
+    if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;show();return}
+    if(a==='next'){i++;show();return}
+    if(a==='check'||a==='skip'){const p=order[i],q=qOf(p),v=box.querySelector('input').value;
+      const good=a==='check'&&(norm(v)===norm(q.ans)||norm(v).length>3&&norm(q.ans).startsWith(norm(v))&&norm(v).length>=norm(q.ans).length*.85);
+      if(good)ok++;else miss.push(p);grade(p,good);
+      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b> ':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b> `)+`<div class="mute" style="margin-top:4px">${esc(p.apply||'')}</div>`;
+      if(tts)tts.speak(p.apply||q.ans,{language:'en'}).catch(()=>{});
+      b.parentNode.innerHTML='<button type="button" class="sm gold" data-kq="next">次へ</button>';box.querySelector('[data-kq=next]').focus({preventScroll:true})}
+  });
+  btn.addEventListener('click',()=>{order=list.slice();i=0;ok=0;miss=[];box.hidden=false;show();box.scrollIntoView({behavior:'smooth',block:'center'})});
+}
 /* ---------- 添削前後の比較 ---------- */
 let cmpView='sent',cmpTo='fix',cmpRaf=0;
 function wordDiff(a,b){
@@ -1049,12 +1217,13 @@ Return ONLY JSON:
 {"score":number 0-5 (halves allowed),"summary":"日本語で総評2文","structure":"展開(理由・具体例)とつなぎの表現について日本語で1文",
 "corrections":[{"original":"phrase from the transcript","fix":"corrected","why":"日本語で短く"}],
 "better":"a natural 45-second model answer (about 100 words) that keeps the learner's idea",
-"phrases":[{"en":"a reusable chunk or sentence frame with ~ (NOT a full example sentence)","ja":"意味"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)","levels":{"content":1-5,"lang":1-5},"advice":"次の点に上げるために一番効くこと(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
-    lastS=r;saveSDraft();const added=await collectPhrases(r.phrases,'Speaking');
+"phrases":[{"en":"a reusable chunk or sentence frame TAKEN FROM YOUR MODEL ANSWER ("better"), with ~ for the topic-specific part (NOT a full sentence)","inText":"the exact substring of the model answer where it appears","ja":"意味(短く)","use":"日本語1文: こういう時に使える(場面と働き)","apply":"one natural sentence applying it to a DIFFERENT TOEFL situation","core":"the exact part of apply that is the phrase itself","apply_ja":"applyの日本語訳"}],"mistake_types":["日本語の短いラベル"],"focus":"次回いちばん意識すること(日本語1文)","levels":{"content":1-5,"lang":1-5},"advice":"次の点に上げるために一番効くこと(日本語1文)"}`,{modelTier:'complex',effort:'medium',cache:false});
+    lastS=r;saveSDraft();scanSpeaking(ans,$('sQ').textContent);const added=await collectPhrases(r.phrases,'Speaking');
     $('sResult').innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><p>${esc(r.summary)}</p><p class="mute">${esc(r.structure)}</p><p><b>${esc(r.focus)}</b></p></div>
     <div class="card"><h3>直すところ</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
-    <div class="card"><h3>模範解答</h3><div class="model">${esc(r.better)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay" class="sm">模範解答を聞く</button></div>':''}
-    <h3 style="margin-top:14px">使える表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>${phraseHTML(r.phrases)}</div>`;
+    <div class="card"><h3>模範解答</h3><div class="model">${markModel(r.better,r.phrases)}</div>${tts?'<div class="bar" style="margin-top:10px"><button type="button" id="sPlay" class="sm">模範解答を聞く</button></div>':''}
+    ${keyPhrasesHTML(r.phrases,added)}</div>`;
+    wireKeyPhrases($('sResult'),r.phrases);
     if(tts)$('sPlay').addEventListener('click',()=>tts.speak(r.better||'',{language:'en'}).catch(()=>{}));
     const rec={id:'s'+Date.now(),at:stamp(),skill:'speaking',kind:'interview',title:q.slice(0,60),score:+r.score||0,words:ans.split(/\s+/).length,mistakes:(r.mistake_types||[]).slice(0,8),text:ans,focus:r.focus||''};
     if(typeof r.score==='number'){sEst={overall:r.score,levels:r.levels||{},advice:r.advice||''};updateSScore()}
@@ -1096,13 +1265,13 @@ function renderPhrases(){
   const q=$('pSearch').value.trim().toLowerCase();
   let list=Object.values(phrases);
   if(pFilter==='due')list=dueList();else if(pFilter!=='all')list=list.filter(p=>pStatus(p)===pFilter);
-  if(q)list=list.filter(p=>[p.en,p.ja,p.use,p.ex,(PCAT[p.cat]||[])[1]].join(' ').toLowerCase().includes(q));
+  if(q)list=list.filter(p=>[p.en,p.ja,p.use,p.ex,(PCAT[p.cat]||[])[1],...(p.cases||[]).map(c=>c.how+' '+c.ex+' '+c.w)].join(' ').toLowerCase().includes(q));
   list.sort((a,b)=>String(b.added).localeCompare(String(a.added)));
   const card=p=>{const s=pStatus(p);return `<div class="card ph" data-id="${esc(p.id)}">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="e">${esc(p.en)}</div><span class="st ${s}">${ST[s]}</span></div>
     <p style="margin:6px 0 2px">${esc(p.ja)}</p>
     ${p.use?`<p class="puse"><b>使う場面</b>${esc(p.use)}</p>`:''}
-    
+    ${phraseLinkHTML(p)}
     <p class="mute" style="margin:6px 0 0;font-size:12px">${esc(p.source||'')} ・ 次の復習 ${esc(p.due)}</p>
     <div class="row" style="margin-top:10px">${tts?'<button type="button" class="sm" data-a="play">聞く</button>':''}<button type="button" class="sm" data-a="use">使ってみる</button><button type="button" class="sm" data-a="del">削除</button></div>
     <div class="use" hidden><input type="text" placeholder="この表現を使って英文を1つ書く" aria-label="英文"><div class="row"><button type="button" class="sm gold" data-a="check">AIに確認</button></div><div class="res"></div></div></div>`};
@@ -1131,6 +1300,7 @@ Return ONLY JSON: {"ok":true or false,"fix":"a corrected natural version (same i
     b.disabled=false;b.textContent='AIに確認';
   }
 });
+$('pList').addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(!b)return;const c=document.querySelector(`.ph[data-id="${CSS.escape(b.dataset.rel)}"]`);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)}});
 $('pList').addEventListener('click',e=>{const a=e.target.closest('.pnav a');if(!a)return;e.preventDefault();document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({behavior:'smooth',block:'start'})});
 $('pSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pFilter=b.dataset.f;syncSeg();renderPhrases()});
 $('pSearch').addEventListener('input',renderPhrases);
@@ -1503,17 +1673,19 @@ ${known||'(none)'}
 Phrases to organize:
 ${batch.map(p=>`${p.id}: ${p.en} | ${p.ja}`).join('\n')}
 If the reusable chunk is the same as (or only a small variation of) one already in the notebook or another one in this list, set "dup_of" to that id; otherwise null.
-Return ONLY JSON: {"items":[{"id":"...","en":"the reusable chunk with ~","cat":"category id","ja":"意味(短く)","use":"使う場面(日本語1文。例: 苦情メールで相手を責めずに問題を伝えるとき)","dup_of":null}]}`,{modelTier:'default',effort:'low',cache:false});
+"rel": up to 3 ids of OTHER notebook phrases (from either list) that connect to it: a paraphrase with the same function, a stronger/more formal version, or a phrase often used right before/after it. Empty if none.
+Return ONLY JSON: {"items":[{"id":"...","en":"the reusable chunk with ~","cat":"category id","ja":"意味(短く)","use":"使う場面(日本語1文。例: 苦情メールで相手を責めずに問題を伝えるとき)","dup_of":null,"rel":[]}]}`,{modelTier:'default',effort:'low',cache:false});
       for(const it of r.items||[]){
         const p=phrases[it.id];if(!p)continue;
         if(it.dup_of&&it.dup_of!==p.id&&phrases[it.dup_of]&&!batch.some(b=>b.id===it.dup_of&&b.added>p.added)){
           const keep=phrases[it.dup_of];
+          phrases[keep.id]={...keep,log:[...(keep.log||[]),...(p.log||[]),{t:'again',d:dkey(),w:String(p.source||'').slice(0,60),s:String(p.orig||p.en).slice(0,200)}].slice(-30),cases:[...(keep.cases||[]),...(p.cases||[])].slice(-8)};await store.put('phrases',phrases[keep.id]);
           delete phrases[p.id];await store.del('phrases',p.id);continue;
         }
         const en=String(it.en||p.en).trim();
         const same=Object.values(phrases).find(o=>o.id!==p.id&&o.en.toLowerCase().trim()===en.toLowerCase());
         if(same){delete phrases[p.id];await store.del('phrases',p.id);continue}
-        const n={...p,en,cat:PCAT[it.cat]?it.cat:'vocab',ja:String(it.ja||p.ja),use:String(it.use||''),gen:true};delete n.ex;
+        const n={...p,en,cat:PCAT[it.cat]?it.cat:'vocab',ja:String(it.ja||p.ja),use:String(it.use||''),gen:true,rel:(Array.isArray(it.rel)?it.rel:[]).filter(x=>x!==p.id).slice(0,3)};delete n.ex;
         if(en!==p.en&&!n.orig)n.orig=p.en;
         phrases[p.id]=n;await store.put('phrases',n);
       }
@@ -1615,7 +1787,7 @@ function renderAnn(){
     html+=esc(t.slice(last,start))+`<mark class="an ${LVC(a.level)}" data-k="${esc(k)}" data-lv="${a.level}">${esc(k)}</mark>`;last=start+k.length;n++;
   }
   mir.innerHTML=html+esc(t.slice(last))+'\n ';
-  $('wAnnHint').hidden=!n;renderGradeState();queueCompare();
+  $('wAnnHint').hidden=!n;renderGradeState();queueCompare();queueScan();
 }
 function annAt(x,y){
   for(const mk of $('wMirror').querySelectorAll('mark.an,mark.un'))for(const r of mk.getClientRects())if(x>=r.left-2&&x<=r.right+2&&y>=r.top-4&&y<=r.bottom+4)return mk;
@@ -1643,6 +1815,7 @@ function showAnnTip(mk){
       ${a.level<5&&a.to5?`<div class="sec"><span class="k">5点にするには</span>${esc(a.to5)}</div>`:''}
       ${a.level<5&&a.better&&a.better!==k?`<div class="sec"><span class="k">5点の書き方</span><div class="en bt">${esc(a.better)}</div></div>`:''}
       <div class="row" style="margin-top:8px">${a.level<5&&a.better&&a.better!==k?'<button type="button" class="sm gold" data-t="rep">この文に置き換え</button>':''}<button type="button" class="sm" data-t="ask">この文について質問</button></div>
+      ${linkTipHTML(k)}
       <div class="sec"><span class="k">表現帳の表現を使うと</span><div class="opts"></div></div>
       <p class="note">文ごとの目安です。公式の点数は答案全体で決まります(ETS)。</p>`;
   }
@@ -1821,7 +1994,7 @@ store.list('drafts').then(dr=>{
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
   records=r;phrases=p;
   for(const [k,v] of Object.entries(days)){const o=d[k]||blankDay(k);for(const f of ['sec','sentences','writing','speaking','reviews'])o[f]=(o[f]||0)+(v[f]||0);d[k]=o;dayDirty=true}
-  days=d;loaded=true;renderHome();renderPhrases();if(Object.values(phrases).some(p=>!p.cat||!p.gen))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
+  days=d;loaded=true;renderHome();renderPhrases();if(task&&typeof loadTaskLinks==='function'){loadTaskLinks(false);queueScan()}if(Object.values(phrases).some(p=>!p.cat||!p.gen))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
 });
 const h=location.hash.slice(1);if(TABS.includes(h)&&h!=='home')showTab(h);
 }
