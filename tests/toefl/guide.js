@@ -27,7 +27,7 @@ console.log('order',await p.$$eval('#rpFb .rprh .rpn',x=>x.map(e=>e.textContent)
 const g=await p.evaluate(()=>{const a=document.querySelector('#rpBk'),b=document.querySelector('#wReproIn');return [a.clientWidth-b.clientWidth,b.scrollHeight-b.clientHeight,a.scrollHeight-a.clientHeight]});console.log('overlay',g);assert(g[0]===0&&g[1]<=0&&g[2]<=0);
 if(SHOT)await p.screenshot({path:SHOT+'/g3.png',fullPage:true});
 await p.click('#rpFb .rpr.fix .rprh');assert.equal(await p.$eval('#wReproIn',e=>e.value.slice(e.selectionStart,e.selectionEnd)),'Since moving in, I have noticed that heater is not functioning properly.');assert((await p.textContent('#rpNow .rpbad')).includes('特定の暖房'));
-{const v=await p.evaluate(()=>{const c=document.querySelector('#rpNow').getBoundingClientRect(),f=document.querySelector('#rpBk .foc').getBoundingClientRect(),b=document.querySelector('.rpt').getBoundingClientRect();return {card:[c.top,c.bottom],foc:[f.top,f.bottom],box:[b.top,b.bottom],h:innerHeight}});console.log('visible',JSON.stringify(v));assert(v.card[0]>=150&&v.foc[0]>=v.box[0]&&v.foc[1]<=v.box[1]&&v.box[0]>=v.card[1]&&v.box[1]<=v.h)}
+{const v=await p.evaluate(()=>{const c=document.querySelector('#rpNow').getBoundingClientRect(),f=document.querySelector('#rpBk .foc').getBoundingClientRect(),b=document.querySelector('.rpt').getBoundingClientRect();return {card:[c.top,c.bottom],foc:[f.top,f.bottom],box:[b.top,b.bottom],h:innerHeight}});console.log('visible',JSON.stringify(v));assert(v.box[0]>=150&&v.foc[0]>=v.box[0]&&v.foc[1]<=v.box[1]&&v.card[0]>=v.box[1]&&v.card[1]<=v.h)}
 if(SHOT)await p.screenshot({path:SHOT+'/g4.png'});
 
 // focus: the chunk under the cursor, and hover ties all three places together
