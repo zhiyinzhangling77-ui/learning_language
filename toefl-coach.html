@@ -137,6 +137,13 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #pQuiz .kpq{scroll-margin-top:130px}
 .cdf{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:8px 0;font-size:19px;line-height:1.6}.cdf>span{font-size:12px;color:var(--mute)}.cdf i,.cdf .gapw{font-style:normal}.cx{color:var(--red);background:rgba(255,107,94,.18);text-decoration:line-through;border-radius:3px;padding:0 1px}.cm{color:var(--ok);background:var(--okbg);border-bottom:2px solid var(--ok);border-radius:3px 3px 0 0;padding:0 1px}.gapw{color:var(--red)}
 .errs{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}.errs summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:13px}.erow{display:grid;grid-template-columns:4em 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);line-height:1.6}.errs summary+.erow{margin-top:8px}.erow i{font-style:normal}.erow .en{font-size:16px}.enote{font-size:12px;color:var(--gold)}.esame{margin-top:8px;color:var(--red);font-weight:700;font-size:13px}
+.rpg{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px 16px;margin-top:10px;align-items:start}#rpGuide{grid-column:1;position:sticky;top:172px;z-index:5}.rpw{grid-column:1}.rpmap{grid-column:2;grid-row:1/span 2;position:sticky;top:172px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.noguide .rpg{grid-template-columns:1fr}.noguide .rpmap{display:none}
+.rpnow{border:1px solid var(--gold);border-radius:16px;padding:14px 16px;background:#1b1811;font-size:14px;line-height:1.7}.rph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:16px}.rph .pill{color:var(--gold);margin:0}.rpnow>div>b:first-child{color:var(--gold);font-size:12px;margin-right:4px}.rpnow>.rph>b{color:var(--ink)!important;font-size:16px!important}.rpja{font-size:16px}.rpf .en{font-size:17px;color:var(--gold)}
+.rpc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rpc>div{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card);font-size:14px;line-height:1.5}.rpc small{display:block;font-size:11px;color:var(--mute)}.rpc .en{display:block;color:var(--gold);letter-spacing:.02em}.rpc .ok{border-color:rgba(95,208,142,.45)}.rpc .ok small{color:var(--ok)}.rpc .cur{border-color:var(--gold);background:var(--goldbg)}.rpc .cur small{color:var(--gold);font-weight:700}
+.rpp{font-size:11px;color:var(--mute);margin:8px 0 2px}.rpp:first-child{margin-top:0}.rpi{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 6px;border-radius:8px;min-height:0;font-size:13px;font-weight:500;color:var(--mute)}.rpi.ok{color:var(--ink)}.rpi.ok b{color:var(--ok)}.rpi.fix b{color:var(--red)}.rpi.cur{background:var(--goldbg);color:var(--gold);font-weight:700}
+.rpr{border-left:3px solid var(--line);padding:4px 12px;margin-top:10px;font-size:14px;line-height:1.6}.rpr.ok{border-color:var(--ok)}.rpr.fix{border-color:var(--red)}.rpr .en{font-size:16px}.rpr del{color:var(--red)}.rpr ins{color:var(--ok);text-decoration:none;border-bottom:2px solid var(--ok)}.rpr .why{color:var(--mute)}.rpr summary{cursor:pointer;color:var(--gold);font-size:13px}
+@media(max-height:850px){#rpGuide{position:static}}
+@media(max-width:900px){.rpg{grid-template-columns:1fr}.rpmap{grid-column:1;grid-row:auto;order:3;position:static}#rpGuide{position:static}}
 .cnote{margin:4px 0;padding:0;list-style:none}.cnote li{margin:3px 0}.cnote b{display:inline-block;font-size:12px;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:4px}.cwhy{margin-top:6px;line-height:1.7}
 .flow{display:flex;gap:6px;align-items:stretch;position:sticky;top:80px;z-index:6;flex-wrap:wrap;padding:10px 12px}
 .flow .st{flex:1 1 0;min-width:112px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;color:var(--mute);font-size:13px;line-height:1.3;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
@@ -818,7 +825,7 @@ Draft so far:
 """${text}"""
 ${rubricEN(task.kind)}
 ${nb.length?`The learner's phrase notebook (for next.notebook, 0-2 phrases that truly fit the next part):\n${nb.map(p=>'- '+p.en).join('\n')}`:'next.notebook must be an empty list.'}
-Return ONLY JSON: {"covered":[true or false for each required point],"overall":number 0-5 in halves (score of the WHOLE draft now; unfinished drafts score lower),"levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},"advice":"次の点に上げるために一番効くこと(日本語1文、具体的に)","next":{"part":"次に書く部分(日本語)","pattern":"English sentence pattern with ~","example":"one natural example sentence for this task","tip":"日本語のコツ1文","notebook":[{"phrase":"notebook phrase exactly as listed","example":"how it would read here","effect":"日本語1文"}]}}`,{modelTier:'default',effort:'low',cache:false});
+Return ONLY JSON: {"covered":[true or false for each required point],"overall":number 0-5 in halves (score of the WHOLE draft now; unfinished drafts score lower),"levels":{${task.kind==='email'?'"elab":1-5,"range":1-5,"conv":1-5,"acc":1-5':'"elab":1-5,"range":1-5,"acc":1-5'}},"advice":"次の点に上げるために一番効くこと(日本語1文、具体的に)","next":{"part":"次に書く部分(日本語)","why":"何のためにその文を書くか(読み手・指示・採点への効果。日本語1文)","pattern":"English sentence pattern with ~","example":"one natural example sentence for this task","tip":"日本語のコツ1文","notebook":[{"phrase":"notebook phrase exactly as listed","example":"how it would read here","effect":"日本語1文"}]}}`,{modelTier:'default',effort:'low',cache:false});
     if(Array.isArray(r.covered))covered=task.tasks.map((_,i)=>!!r.covered[i]);
     if(typeof r.overall==='number')wEst={overall:r.overall,levels:r.levels||{},advice:r.advice||''};
     renderCover();if(r.next)renderNext(r.next);updateWScore();
@@ -849,7 +856,7 @@ function addFeed(orig,c,quiet){
   if(quiet)return;
   latestFb=ok?`最新の添削: <span style="color:var(--ok)">✓ ${esc(orig.slice(0,60))}</span>`:`最新の添削: <span class="fix">→ ${esc(c.fix)}</span>`;
 }
-function renderNext(n){const nb=(n.notebook||[]).filter(x=>x&&x.phrase);$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div><div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`+(nb.length?`<div class="nbk"><div class="k">表現帳の表現を使うなら</div>${nb.map(x=>`<div class="nbi"><span class="pill">${esc(x.phrase)}</span><div class="ex">${esc(x.example||'')}</div><div class="tip" style="margin-top:2px">${esc(x.effect||'')}</div></div>`).join('')}</div>`:'')}
+function renderNext(n){const nb=(n.notebook||[]).filter(x=>x&&x.phrase);$('wNext').innerHTML=`<div class="k">次に書く構文:${esc(n.part)}</div>${n.why?`<div class="tip" style="margin:4px 0"><b>何のため?</b> ${esc(n.why)}</div>`:''}<div class="pat">${esc(n.pattern)}</div><div class="ex">例: ${esc(n.example)}</div><div class="tip">${esc(n.tip)}</div>`+(nb.length?`<div class="nbk"><div class="k">表現帳の表現を使うなら</div>${nb.map(x=>`<div class="nbi"><span class="pill">${esc(x.phrase)}</span><div class="ex">${esc(x.example||'')}</div><div class="tip" style="margin-top:2px">${esc(x.effect||'')}</div></div>`).join('')}</div>`:'')}
 function saveDraft(){try{localStorage.setItem('toeflCoach.draft',JSON.stringify({kind:task.kind,title:task.title,task:{title:task.title,text:task.text,tasks:task.tasks,custom:!!task.custom,photo:!!task.photo},text:$('wText').value,ann:typeof ann==='object'?ann:{}}))}catch(e){}saveWDraft()}
 
 function phraseHTML(list){return (list||[]).map(p=>`<p style="margin:6px 0"><b class="en">${esc(p.en)}</b>${p._again?`<span class="badge again" title="表現帳の「${esc(p._again)}」">🔁 前にも出てきた表現</span>`:''}<br><span class="mute">${esc(p.ja)}</span></p>`).join('')}
@@ -1116,7 +1123,7 @@ function flowState(){
     {n:2,ttl:'② 模範解答と比べる',sub:m?'違いを見比べる':'模範解答を貼る',done:!!f.s2},
     {n:3,ttl:'③ 使える表現を確認',sub:'模範解答+添削から',done:!!f.s3},
     {n:4,ttl:'④ 穴埋め問題',sub:f.s4?`${f.s4.ok}/${f.s4.n}問 正解`:'一つずつ',done:!!(f.s4&&f.s4.ok===f.s4.n)},
-    {n:5,ttl:'⑤ いちから再現',sub:f.repro?`表現 ${f.repro.used}/${f.repro.n}個`:'見ないで書く',done:!!f.repro}];
+    {n:5,ttl:'⑤ いちから再現',sub:f.repro?`表現 ${f.repro.used}/${f.repro.n}個`:'ガイドつきで書く',done:!!f.repro}];
 }
 function renderFlow(){
   const box=$('wFlow');if(!box||!task)return;const st=flowState(),cur=wStep||1;
@@ -1163,6 +1170,7 @@ Return ONLY JSON: {"phrases":[{"en":"reusable chunk or frame with ~ for the topi
   corrBusy=false;renderStudy();
 }
 async function openStudy(startQuiz){
+  if(startQuiz&&rpOn&&curModel())getOutline().catch(()=>{});
   const box=$('wStudy');setStep(startQuiz?4:3);stepTop();box.hidden=false;box.innerHTML='';renderStudy();flowSet('s3',flowGet().s3||stamp());
   await ensureCorr();
   if(startQuiz&&wStep===4&&studyList().length&&box._kpGo&&!box.querySelector('.kpq input'))box._kpGo('text');
@@ -1181,15 +1189,132 @@ let reproBusy=false;
 function openRepro(){
   const box=$('wRepro');box.hidden=false;$('wTaskBox').open=true;
   const f=flowGet(),list=studyList();
-  box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>⑤ いちから再現</h3><div class="row"><button type="button" class="sm" data-rp="hint">ヒント(目標の表現)を見る</button><button type="button" class="sm" data-rp="close">やめる</button></div></div>
-    <p class="sub" style="font-size:13px;color:var(--mute);margin:6px 0 0">自分の答案と模範解答は隠しています。お題だけを見て、③④で覚えた表現を使いながら、いちから書き直してください。</p>
+  rpSaw.clear();
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>⑤ いちから再現</h3><div class="row"><button type="button" class="sm" id="rpToggle">${rpOn?'ガイドを隠す':'ガイドを出す'}</button><button type="button" class="sm" data-rp="hint">目標の表現を見る</button><button type="button" class="sm" data-rp="close">やめる</button></div></div>
+    <p class="sub" style="font-size:13px;color:var(--mute);margin:6px 0 0">完璧に覚えていなくて大丈夫です。ガイドを見ながら1文ずつ書きましょう。書き終えた文はすぐに添削します。</p>
     <div class="tg" id="wReproTg" hidden>${list.map(p=>`<span data-en="${esc(p.en)}">${esc(p.en)}</span>`).join('')}</div>
-    <textarea id="wReproIn" spellcheck="false" placeholder="Dear ...">${esc((f.reproDraft)||'')}</textarea>
-    <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-rp="check">確認する</button><span class="mute" id="wReproWc"></span></div><div id="wReproRes"></div>`;
-  const ta=$('wReproIn');ta.focus();const wcU=()=>{$('wReproWc').textContent=wc(ta.value)+' words'};wcU();
-  let dt=0;ta.addEventListener('input',()=>{wcU();clearTimeout(dt);dt=setTimeout(()=>flowSet('reproDraft',ta.value),800)});
+    <div class="rpg"><div id="rpGuide"><div id="rpNow" class="rpnow"></div></div>
+    <div class="rpw"><textarea id="wReproIn" spellcheck="false" placeholder="Dear ...">${esc((f.reproDraft)||'')}</textarea>
+    <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-rp="check">確認する</button><span class="mute" id="wReproWc"></span></div><div id="rpFb"></div></div>
+    <nav id="rpMap" class="rpmap" aria-label="文章の設計図"></nav></div><div id="wReproRes"></div>`;
+  const ta=$('wReproIn');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const wcU=()=>{$('wReproWc').textContent=wc(ta.value)+' words'};wcU();
+  let dt=0;ta.addEventListener('input',()=>{wcU();clearTimeout(dt);dt=setTimeout(()=>flowSet('reproDraft',ta.value),800);clearTimeout(rpT);rpT=setTimeout(rpCheck,500);rpRender()});
+  for(const ev of ['keyup','click'])ta.addEventListener(ev,rpRender);
+  rpStart();
   stepTop();
 }
+/* ---------- ⑤ のガイド: いまどの文を、何のために、どう書くか ---------- */
+const OLBASE=[{"part": "書き出し", "t": "宛名", "why": "相手への敬意を示し、メールの形を整えるため", "ja": "グリーン様", "frame": "Dear ~,", "tip": "「Ms. + 名字」にカンマ。名前だけや Hi はくだけすぎます", "en": "Dear Ms. Green,", "chunks": [{"r": "呼びかけ", "ja": "親愛なる", "en": "Dear"}, {"r": "相手", "ja": "グリーン様", "en": "Ms. Green"}]}, {"part": "書き出し", "t": "あいさつ", "why": "いきなり苦情に入らず、感じよく始めるため", "ja": "お元気でお過ごしのことと思います。", "frame": "I hope you are doing well.", "tip": "そのまま使える決まり文句。1文だけで短く", "en": "I hope you are doing well.", "chunks": [{"r": "主語+動詞", "ja": "〜と願っています", "en": "I hope"}, {"r": "中身", "ja": "お元気でいること", "en": "you are doing well"}]}, {"part": "書き出し", "t": "用件", "why": "読み手が最初の数行で「何のメールか」分かるようにするため", "ja": "新しいアパートの暖房でずっと困っている問題について、お知らせしたくご連絡しました。", "frame": "I am writing to inform you about ~", "tip": "目的(I am writing to)→ 話題(about)→ どこの(in)の順に足す", "en": "I am writing to inform you about some issues I've been experiencing with the heating system in my new apartment.", "chunks": [{"r": "目的", "ja": "〜をお知らせするため書いています", "en": "I am writing to inform you about"}, {"r": "話題", "ja": "ずっと困っている問題", "en": "some issues I've been experiencing"}, {"r": "何の", "ja": "暖房の", "en": "with the heating system"}, {"r": "どこの", "ja": "新しいアパートの", "en": "in my new apartment"}]}, {"part": "問題の説明", "t": "いつから・何が", "why": "指示1「問題を説明する」に答えるため。いつからかを入れると具体的になる", "ja": "入居して以来、暖房がちゃんと動いていないことに気づきました。", "frame": "Since ~ing, I've noticed that ~", "tip": "Since で始めたら、後ろは現在完了(I've noticed)", "en": "Since moving in, I've noticed that the heating system is not functioning properly.", "chunks": [{"r": "時", "ja": "入居して以来", "en": "Since moving in"}, {"r": "主語+動詞", "ja": "〜に気づきました", "en": "I've noticed that"}, {"r": "何が", "ja": "暖房が", "en": "the heating system"}, {"r": "どうだ", "ja": "ちゃんと動いていない", "en": "is not functioning properly"}]}, {"part": "問題の説明", "t": "具体的な症状", "why": "相手が状況を想像でき、修理の必要を納得できるようにするため", "ja": "室温を一定に保つのが難しいようで、特に冷え込む夜は、部屋がかなり寒くなることがよくあります。", "frame": "It seems to struggle to ~, often leaving ~ (+形容詞)", "tip": "文の最後に「, leaving ~」を足すと、結果まで1文で言える", "en": "It seems to struggle to maintain a consistent temperature, often leaving the apartment quite cold, especially during the chilly evenings.", "chunks": [{"r": "主語+動詞", "ja": "〜しづらいようです", "en": "It seems to struggle to"}, {"r": "何を", "ja": "一定の室温を保つ", "en": "maintain a consistent temperature"}, {"r": "その結果", "ja": "よく部屋をかなり寒くする", "en": "often leaving the apartment quite cold"}, {"r": "いつ", "ja": "特に冷え込む夜に", "en": "especially during the chilly evenings"}]}, {"part": "生活への影響", "t": "影響のまとめ", "why": "指示2「影響を説明する」に入ったことを、最初にはっきり示すため", "ja": "この暖房の問題は、私の日常生活に大きく影響しています。", "frame": "~ is/are impacting my daily life significantly.", "tip": "まず大きく言い切り、次の文で具体的に説明する", "en": "These heating issues are impacting my daily life significantly.", "chunks": [{"r": "主語", "ja": "この暖房の問題は", "en": "These heating issues"}, {"r": "動詞", "ja": "影響しています", "en": "are impacting"}, {"r": "何に", "ja": "私の日常生活に", "en": "my daily life"}, {"r": "どのくらい", "ja": "大きく", "en": "significantly"}]}, {"part": "生活への影響", "t": "具体的な影響", "why": "「大きく影響」の中身を例で示し、展開の点を上げるため", "ja": "室温が安定しないせいで暖かく過ごしにくく、くつろぐこと、仕事に集中すること、夜ぐっすり眠ることにまで影響しています。", "frame": "~ makes it uncomfortable to ~, which affects my ability to ~", "tip": "前の内容を「, which」で受ける。例は動詞の原形で A, B, and C とそろえる", "en": "The inconsistent temperature makes it uncomfortable to stay warm, which affects my ability to relax, concentrate on work, and even sleep well at night.", "chunks": [{"r": "主語", "ja": "安定しない室温が", "en": "The inconsistent temperature"}, {"r": "動詞+状態", "ja": "〜しづらくする", "en": "makes it uncomfortable"}, {"r": "何を", "ja": "暖かく過ごすのを", "en": "to stay warm"}, {"r": "その結果", "ja": "それが私の〜する力に影響する", "en": "which affects my ability"}, {"r": "例を3つ", "ja": "くつろぐ・集中する・よく眠る", "en": "to relax, concentrate on work, and even sleep well at night"}]}, {"part": "生活への影響", "t": "今後の心配", "why": "このままでは困ると伝え、次の「お願い」に自然につなげるため", "ja": "寒い季節が近づくにつれて、きちんと動く暖房なしで過ごすのがますます難しくなっています。", "frame": "As ~, it's becoming increasingly difficult to ~", "tip": "As(〜につれて)で変化を示し、increasingly で強める", "en": "As the colder months approach, it's becoming increasingly difficult to manage without a reliable heating system.", "chunks": [{"r": "背景", "ja": "寒い季節が近づくにつれて", "en": "As the colder months approach"}, {"r": "主語+動詞", "ja": "〜になってきています", "en": "it's becoming"}, {"r": "どうだ", "ja": "ますます難しく", "en": "increasingly difficult"}, {"r": "何が", "ja": "きちんと動く暖房なしで過ごすのが", "en": "to manage without a reliable heating system"}]}, {"part": "お願い", "t": "修理の依頼", "why": "指示3「修理を頼む」に答える、このメールで一番大事な文", "ja": "ご都合がつき次第、修理を手配していただけるとありがたいです。", "frame": "I would appreciate it if you could ~ at your earliest convenience.", "tip": "命令形は使わない。appreciate のあとの it を忘れない", "en": "I would appreciate it if you could arrange for a repair at your earliest convenience.", "chunks": [{"r": "丁寧な前置き", "ja": "〜だとありがたいです", "en": "I would appreciate it"}, {"r": "お願い", "ja": "もし〜していただければ", "en": "if you could"}, {"r": "何を", "ja": "修理を手配する", "en": "arrange for a repair"}, {"r": "いつ", "ja": "ご都合がつき次第", "en": "at your earliest convenience"}]}, {"part": "お願い", "t": "時期の確認", "why": "いつ直るかを聞き、相手が返事しやすくするため", "ja": "この問題がいつごろ解決しそうか、時期を教えていただけますか。", "frame": "Could you please let me know ~?", "tip": "疑問文の中の when のあとは「主語+動詞」の語順", "en": "Could you please let me know the timeline for when this issue might be resolved?", "chunks": [{"r": "丁寧な質問", "ja": "〜を教えていただけますか", "en": "Could you please let me know"}, {"r": "何を", "ja": "時期を", "en": "the timeline"}, {"r": "何の時期", "ja": "この問題がいつ解決しそうか", "en": "for when this issue might be resolved"}]}, {"part": "お願い", "t": "早い対応へのひと押し", "why": "急いでほしい理由を、責めずに前向きに伝えるため", "ja": "快適な住環境を保つ助けになりますので、早めにご対応いただけると大変ありがたいです。", "frame": "~ would be greatly appreciated, as it will help ensure ~", "tip": "「, as」で理由を後ろに足す", "en": "Your prompt assistance would be greatly appreciated, as it will help ensure a comfortable living environment.", "chunks": [{"r": "主語", "ja": "早めのご対応が", "en": "Your prompt assistance"}, {"r": "動詞", "ja": "大変ありがたいです", "en": "would be greatly appreciated"}, {"r": "理由", "ja": "助けになるので", "en": "as it will help ensure"}, {"r": "何を", "ja": "快適な住環境を", "en": "a comfortable living environment"}]}, {"part": "締め", "t": "お礼", "why": "対応してもらう前提で感謝し、よい印象で終えるため", "ja": "この件へのご対応に感謝いたします。", "frame": "Thank you for your ~", "tip": "for のあとは名詞(your attention)か ~ing", "en": "Thank you for your attention to this matter.", "chunks": [{"r": "お礼", "ja": "ありがとうございます", "en": "Thank you"}, {"r": "何に", "ja": "ご対応に", "en": "for your attention"}, {"r": "何の", "ja": "この件への", "en": "to this matter"}]}, {"part": "締め", "t": "返事のお願い", "why": "返事を待っていることを、押しつけずに伝えるため", "ja": "お返事をお待ちしております。", "frame": "I look forward to ~", "tip": "look forward to のあとは名詞か ~ing。see のような原形は不可", "en": "I look forward to your response.", "chunks": [{"r": "主語+動詞", "ja": "楽しみに待っています", "en": "I look forward to"}, {"r": "何を", "ja": "お返事を", "en": "your response"}]}, {"part": "締め", "t": "結び", "why": "手紙の形を整えて終えるため", "ja": "敬具", "frame": "Best regards,", "tip": "カンマで終え、改行して名前を書く", "en": "Best regards,", "chunks": [{"r": "結び", "ja": "敬具", "en": "Best regards"}]}, {"part": "締め", "t": "名前", "why": "誰からのメールかを示すため", "ja": "(自分の名前)", "frame": "[your name]", "tip": "結びの次の行に名前だけを書く", "en": "[your name]", "chunks": [{"r": "名前", "ja": "自分の名前", "en": "[your name]"}]}];
+const OLGEN={email:[['書き出し','宛名','相手への敬意を示し、メールの形を整えるため','Dear ~,'],['書き出し','あいさつ','感じよく始めるため','I hope you are doing well.'],['書き出し','用件','何のメールかをすぐ分かってもらうため','I am writing to ~'],['本文','指示1に答える','求められた内容を1つ目から順に満たすため','I recently ~ and noticed that ~'],['本文','指示1を具体的に','様子が想像できるようにし、展開の点を上げるため','For instance, ~'],['本文','指示2に答える','求められた内容を抜かさないため','As a result, ~'],['本文','指示3に答える','お願いや提案をはっきり伝えるため','I would appreciate it if you could ~'],['締め','返事のお願い','次に何をしてほしいかを伝えるため','I look forward to ~'],['締め','結びと名前','手紙の形を整えて終えるため','Best regards,']],
+ discussion:[['意見','自分の立場','質問への答えを最初にはっきり示すため','From my perspective, ~'],['理由','一番の理由','意見を支えるため','The main reason is that ~'],['理由','理由の説明','「なぜそう言えるか」を深めるため','This is largely because ~'],['具体例','例や体験','説得力を上げるため','For instance, ~'],['他の意見','他の学生に触れる','議論に参加していることを示すため','While I see A\'s point, ~'],['まとめ','結論','立場をもう一度はっきりさせるため','For these reasons, ~']]};
+let rpSteps=[],rpGen=false,rpChk={},rpHint={},rpPick=null,rpDone=0,rpT=0,rpBusyO=null,rpOn=true;const rpFly=new Set();
+try{rpOn=localStorage.getItem('toeflCoach.guide')!=='0'}catch(e){}
+const olSplit=t=>allSentences(t,true);
+const olKey=(m,t)=>trKey(m?m.text:t.title+t.text,'outline');
+async function getOutline(){
+  const t=task,m=curModel(),k=olKey(m,t);
+  if(m&&OLBASE.length&&m.text.trim()===(EMAILS[0].model||{}).text.trim())return OLBASE;
+  if(!getOutline.c){getOutline.c=await store.list('outline').catch(()=>({}))}
+  const c=getOutline.c;if(c[k]&&(c[k].steps||[]).length)return c[k].steps;
+  if(rpBusyO&&rpBusyO.k===k)return rpBusyO.p;
+  const ss=m?olSplit(m.text):[];
+  const p=(async()=>{
+    const r=await askJSON(`${m?'A Japanese TOEFL learner will rewrite this high-scoring answer from memory, sentence by sentence.':'A Japanese TOEFL learner will write an answer to this task sentence by sentence. First compose a natural 5-point answer yourself ('+(t.kind==='email'?'110-140 words, with greeting, closing and [your name]':'110-140 words')+'), one item per sentence.'} Make a writing guide that shows, for every sentence, why it is written and how it is built.
+Task (${kindLabel(t.kind)}): """${(t.text||'').slice(0,900)}
+${(t.tasks||[]).join('\n')}"""
+${m?`Sentences:\n${ss.map((x,i)=>`${i+1}. ${x}`).join('\n')}\nReturn exactly one item for every numbered sentence, in order.`:''}
+Rules: write all explanations in natural Japanese a beginner understands. "chunks" splits the whole sentence in order into 2-5 meaning units. Do not reveal the English in "why", "ja", "tip" or chunk "ja", except grammar words in "tip".
+Return ONLY JSON: {"items":[{"n":1,"en":"the English sentence","part":"文章のどの部分か(例: 書き出し/問題の説明/影響/お願い/締め/意見/理由/具体例/反論/まとめ)","t":"この文の役割(10字以内)","why":"何のためにこの文を書くか。読み手や課題の指示、採点への効果(1文)","ja":"文全体の自然な日本語訳","frame":"reusable English frame with ~","tip":"完璧に書くための文法・語順のコツ(1文)","chunks":[{"r":"文の中の役割(主語/動詞/何を/いつ/理由/その結果 など)","ja":"その部分の日本語","en":"the exact English words"}]}]}`,{modelTier:'default',effort:'low',cache:false});
+    const by={};(r.items||[]).forEach((x,i)=>{if(x)by[Number(x.n)||i+1]=x});
+    const mk=(x,en)=>{x=x||{};const f=(v,n=300)=>String(v||'').slice(0,n);return {part:f(x.part,30)||'本文',t:f(x.t,30)||'次の文',why:f(x.why),ja:f(x.ja),frame:f(x.frame),tip:f(x.tip),en,chunks:(Array.isArray(x.chunks)?x.chunks:[]).filter(c=>c&&c.en).slice(0,6).map(c=>({r:f(c.r,30),ja:f(c.ja,120),en:f(c.en)}))}};
+    const steps=m?ss.map((en,i)=>mk(by[i+1],en)):(r.items||[]).filter(x=>x&&x.en).map(x=>mk(x,String(x.en).slice(0,400)));
+    if(!steps.length||!(r.items||[]).length)throw{message:'ガイドを作れませんでした'};
+    c[k]={id:k,steps};store.put('outline',c[k]);return steps;
+  })().finally(()=>{rpBusyO=null});
+  rpBusyO={k,p};return p;
+}
+const rpW=s=>cCanon(s).split(' ').filter(Boolean),RPST=new Set('i a an the to of in on at for and is are was be it that this my your you with as if'.split(' '));
+/* 書いた文 a と手本 b の近さ(0〜1) */
+function rpSim(a,b){const A=[...new Set(rpW(a))],B=new Set(rpW(b)),w=x=>RPST.has(x)?.25:1;let s=0,n=0;for(const x of A){n+=w(x);if(B.has(x))s+=w(x)}return n?s/n:0}
+/* 答案の各文がどのステップにあたるか、いまカーソルがどの文にあるか */
+function rpLocate(text,cur){
+  const sp=sentSpans(text),done=new Map();let last=-1,at=-1,typing='';const N=rpSteps.length;
+  sp.forEach((x,i)=>{
+    const inside=cur>=x.start&&cur<x.start+x.k.length||x.tail&&cur>=x.start;let j=-1;
+    const c=rpChk[x.k];if(c&&c.step>=0&&c.step<N)j=c.step;
+    else{let best=0;for(let k=0;k<N;k++){const s=rpSim(x.k,rpSteps[k].en||rpSteps[k].frame)-(done.has(k)?.3:0)-Math.abs(k-last-1)*.01;if(s>best){best=s;j=k}}
+      if(best<(x.tail?.6:.42)||x.tail&&rpW(x.k).length<3)j=Math.min(last+1,N-1)}
+    if(inside){at=j;typing=x.k;if(x.tail)return}
+    if(!x.tail&&x.start+x.k.length<=cur||!inside)last=Math.max(j,0);
+    done.set(j,x.k)});
+  if(at<0){const before=sp.filter(x=>x.start+x.k.length<=cur&&!x.tail).length;at=before?last+1:0;if(before<sp.length&&before){const k=[...done.entries()].find(([,v])=>v===sp[before-1].k);if(k)at=k[0]+1}while(at<N&&done.has(at))at++}
+  return {done,at,typing,n:sp.filter(x=>!x.tail).length}}
+/* 文の骨組みのうち、どこまで書けたか */
+function rpChunkAt(st,typing){
+  const cs=st.chunks||[];if(!cs.length||!typing)return 0;const T=rpW(typing);let L=-1,full=false,from=0;
+  cs.forEach((c,i)=>{const w=rpW(c.en);let p=from,h=0;for(const x of w){const k=T.indexOf(x,p);if(k>=0){h++;p=k+1}}const r=w.length?h/w.length:0;if(r>=.5&&h>0){L=i;full=T.slice(from).length&&r>=.99;from=p}});
+  if(L>=0)return full?L+1:L;
+  let n=0;for(let i=0;i<cs.length;i++){n+=rpW(cs[i].en).length;if(T.length<n)return i}return cs.length}
+function rpRender(){
+  const ta=$('wReproIn'),box=$('rpNow'),map=$('rpMap');if(!ta||!box||!rpOn)return;
+  if(!rpSteps.length)return;
+  const L=rpLocate(ta.value,ta.selectionStart||0);if(L.n!==rpDone){rpDone=L.n;rpPick=null}
+  const N=rpSteps.length,i=rpPick!=null?rpPick:L.at,st=rpSteps[i];
+  map.innerHTML=rpSteps.map((x,k)=>{const d=L.done.get(k),c=d&&rpChk[d],cls=k===i?'cur':d?(c&&c.ok===false?'fix':'ok'):'';
+    return `${k===0||rpSteps[k-1].part!==x.part?`<div class="rpp">${esc(x.part)}</div>`:''}<button type="button" class="rpi ${cls}" data-rps="${k}"${k===i?' aria-current="step"':''}><b>${k===i?'▶':d?(cls==='fix'?'△':'✓'):'・'}</b> ${esc(x.t)}</button>`}).join('');
+  if(!st){box.innerHTML='<div class="rph"><b>最後の文まで書けました</b></div><p style="margin:6px 0 0">右の「・」はまだ書いていない文、「△」は直すところがある文です。よければ「確認する」を押してください。</p>';return}
+  const typing=rpPick!=null&&rpPick!==L.at?(L.done.get(i)||''):L.typing,ca=rpChunkAt(st,typing),h=rpHint[i]||0,ini=t=>t.split(/\s+/).map(w=>w.replace(/[A-Za-z']+/g,x=>x[0]+'_'.repeat(x.length-1))).join(' ');
+  box.innerHTML=`<div class="rph"><span class="pill">いまここ</span><b>${esc(st.part)} → ${esc(st.t)}</b><span class="mute">${i+1}/${N}文目</span></div>
+    <div class="rpwhy"><b>何のため?</b> ${esc(st.why)}</div>
+    ${st.ja?`<div class="rpja"><b>言いたいこと</b> ${esc(st.ja)}</div>`:''}
+    ${(st.chunks||[]).length?`<div class="rpc">${st.chunks.map((c,k)=>`<div class="${k<ca?'ok':k===ca?'cur':''}"><small>${k<ca?'✓ ':k===ca?'▶ ':''}${esc(c.r)}</small>${esc(c.ja)}${h>=3?`<span class="en">${esc(c.en)}</span>`:h>=2?`<span class="en">${esc(ini(c.en))}</span>`:''}</div>`).join('')}</div>${ca>=st.chunks.length?'<div class="mute" style="font-size:13px">骨組みはそろいました。ピリオドやカンマで文を閉じましょう。</div>':''}`:''}
+    ${h>=1&&st.frame?`<div class="rpf"><b>使う構文</b> <span class="en">${esc(st.frame)}</span></div>`:''}
+    ${h>=3&&st.en&&!(st.chunks||[]).length?`<div class="rpf en">${esc(st.en)}</div>`:''}
+    ${st.tip?`<div class="rptip"><b>コツ</b> ${esc(st.tip)}</div>`:''}
+    <div class="bar" style="margin-top:10px">${h<1&&st.frame?'<button type="button" class="sm gold" data-rph="1">使う構文を見る</button>':h<2&&st.en?'<button type="button" class="sm gold" data-rph="2">頭文字のヒント</button>':h<3&&st.en?'<button type="button" class="sm" data-rph="3">答えの文を見る</button>':''}${h?'<button type="button" class="sm" data-rph="0">隠す</button>':''}${rpPick!=null?'<button type="button" class="sm" data-rps="auto">書いている文に戻る</button>':''}</div>`;
+}
+/* 書き終えた文をひとつずつ添削 */
+function rpCheck(){
+  const ta=$('wReproIn');if(!ta||!rpOn||!rpSteps.length||$('wRepro').hidden)return;
+  for(const x of sentSpans(ta.value)){if(rpFly.size>=2)break;if(x.tail||rpW(x.k).length<4||rpChk[x.k]||rpFly.has(x.k))continue;
+    const k=x.k,ttl=task.title,L=rpLocate(ta.value,0),j=[...L.done.entries()].find(([,v])=>v===k),st=j&&rpSteps[j[0]];rpFly.add(k);
+    askJSON(`A Japanese TOEFL learner is rewriting an answer from memory, one sentence at a time. Check ONE sentence.
+Writing plan:
+${rpSteps.map((s,n)=>`${n+1}. ${s.part}/${s.t}: ${s.en||s.frame}`).join('\n')}
+${st?'It is probably step '+(j[0]+1)+'.':''}
+Learner's sentence: "${k}"
+A paraphrase of the plan is fine; judge grammar, spelling, natural wording, and whether it does the job of its step. Do not demand the same words.
+Return ONLY JSON: {"step":number of the plan step this sentence does,"ok":true if no grammar/spelling/wording error and it does its job,"fix":"the sentence with only the errors corrected (same as the learner's if none)","why":"日本語1〜2文: どこがなぜ違うか。問題なければ、目的を果たせている点","better":"5点レベルにする書き方(英文)。すでに十分なら空"}`,{modelTier:'default',effort:'low',cache:false})
+      .then(r=>{rpChk[k]={step:Number(r.step)>0?Number(r.step)-1:-1,ok:r.ok!==false,fix:String(r.fix||'').trim(),why:String(r.why||''),better:String(r.better||'').trim()}})
+      .catch(e=>{rpChk[k]={step:-1,err:errText(e)}})
+      .finally(()=>{rpFly.delete(k);if(task&&task.title===ttl){rpFeed();rpRender();rpCheck()}})}
+  rpFeed();
+}
+function rpFeed(){
+  const el=$('rpFb'),ta=$('wReproIn');if(!el||!ta)return;if(!rpOn){el.innerHTML='';return}
+  el.innerHTML=sentSpans(ta.value).filter(x=>!x.tail).map(x=>{const c=rpChk[x.k];
+    if(!c)return rpFly.has(x.k)?`<div class="rpr"><span class="en">${esc(x.k)}</span> <span class="mute">確認中…</span></div>`:'';
+    if(c.err)return `<div class="rpr"><span class="en">${esc(x.k)}</span> <span class="mute">確認できませんでした(${esc(c.err)})</span> <button type="button" class="sm" data-rpr="${esc(x.k)}">もう一度</button></div>`;
+    const t=rpSteps[c.step]?`<span class="mute">${esc(rpSteps[c.step].t)}</span> `:'',ch=c.fix&&c.fix!==x.k,d=ch?wordDiff(x.k,c.fix):null;
+    return `<div class="rpr ${c.ok&&!ch?'ok':'fix'}">${t}${ch?`<div class="en">${d.b}</div><div class="en">→ ${d.a}</div>`:`<div class="en">${c.ok?'✓ ':''}${esc(x.k)}</div>`}<div class="why">${esc(c.why)}</div>${c.better&&c.better!==x.k&&c.better!==c.fix?`<details><summary>5点の書き方を見る</summary><span class="en">${esc(c.better)}</span></details>`:''}</div>`}).reverse().join('');
+}
+async function rpStart(){
+  const box=$('rpNow'),ttl=task.title;rpSteps=[];rpPick=null;rpHint={};rpDone=0;rpGen=false;
+  $('rpGuide').hidden=!rpOn;$('wRepro').classList.toggle('noguide',!rpOn);if(!rpOn)return;
+  box.innerHTML='<p class="mute" style="margin:0">この文章の設計図を作っています…(初回だけ。書き始めてかまいません)</p>';$('rpMap').innerHTML='';
+  let s;try{s=await getOutline()}catch(e){rpGen=true;s=(OLGEN[task.kind]||OLGEN.email).map(([part,t,why,frame])=>({part,t,why,frame,ja:'',tip:'',en:'',chunks:[]}))}
+  if(!task||task.title!==ttl||!$('rpNow')||wStep!==5)return;rpSteps=s;rpRender();
+  if(rpGen)$('rpNow').insertAdjacentHTML('beforeend','<p class="mute" style="font-size:12px;margin:8px 0 0">Claude につながらないため、基本の型で案内しています。</p>');
+  rpCheck();
+}
+$('wRepro').addEventListener('click',e=>{
+  const h=e.target.closest('[data-rph]'),s=e.target.closest('[data-rps]'),r=e.target.closest('[data-rpr]'),ta=$('wReproIn');
+  if(h){const L=rpLocate(ta.value,ta.selectionStart||0),i=rpPick!=null?rpPick:L.at,v=+h.dataset.rph;rpHint[i]=v;if(v===3)rpSaw.add(i);rpRender();ta.focus({preventScroll:true})}
+  if(s){rpPick=s.dataset.rps==='auto'?null:+s.dataset.rps;rpRender();ta.focus({preventScroll:true})}
+  if(r){delete rpChk[r.dataset.rpr];rpCheck()}
+  if(e.target.id==='rpToggle'){rpOn=!rpOn;try{localStorage.setItem('toeflCoach.guide',rpOn?'1':'0')}catch(x){}e.target.textContent=rpOn?'ガイドを隠す':'ガイドを出す';rpStart();rpFeed()}
+});
+const rpSaw=new Set();
 function closeRepro(){$('wRepro').hidden=true;setStep(1)}
 function usedIn(text,p){const re=phraseRe(p);if(re&&re.test(text))return true;const n=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim();const tx=n(text);const core=n(String(p.inText||p.core||'').replace(/[.,!?]+$/,''));return core.includes(' ')&&core.length>5&&tx.includes(core)}
 /* 模範解答との見比べ: 単語の差分ではなく、表現が使えているかを色で示す */
@@ -1202,7 +1327,7 @@ function modelPair(text,m,cap){
 }
 $('wRepro').addEventListener('click',async e=>{const b=e.target.closest('[data-rp]');if(!b)return;const a=b.dataset.rp;
   if(a==='close'){closeRepro();return}
-  if(a==='hint'){const tg=$('wReproTg');tg.hidden=!tg.hidden;b.textContent=tg.hidden?'ヒント(目標の表現)を見る':'ヒントを隠す';return}
+  if(a==='hint'){const tg=$('wReproTg');tg.hidden=!tg.hidden;b.textContent=tg.hidden?'目標の表現を見る':'目標の表現を隠す';return}
   if(a==='again'){flowSet('reproDraft','');openRepro();return}
   if(a==='check'){
     const text=$('wReproIn').value.trim();if(wc(text)<20){$('wReproRes').innerHTML='<p class="msg">もう少し書いてから確認しましょう。</p>';return}
@@ -1220,7 +1345,7 @@ Target expressions: ${list.map(p=>p.en).join(' | ')}
 Rewrite from memory: """${text}"""
 Return ONLY JSON: {"score":0-5 (halves allowed),"first":0-5 estimated score of the first answer,"summary":"日本語2文: 最初の答案からどう良くなったか","good":["日本語: うまく再現できた点"],"missing":["日本語: まだ再現できていない点・抜けた内容"],"errors":[{"original":"phrase from the rewrite","fix":"corrected","why":"日本語で短く"}]}`,{modelTier:'default',effort:'low',cache:false})}catch(err){ai={error:errText(err)}}
     const d=m?modelPair(text,m,'再現した答案'):null;
-    $('wReproRes').innerHTML=`<div class="fc" style="margin-top:10px"><div><b>目標の表現: ${used.length}/${list.length}個 使えた</b>${list.length?' ・ 上の緑が使えた表現、赤が使えなかった表現です':''}</div></div>
+    $('wReproRes').innerHTML=`<div class="fc" style="margin-top:10px"><div><b>目標の表現: ${used.length}/${list.length}個 使えた</b>${list.length?' ・ 上の緑が使えた表現、赤が使えなかった表現です':''}</div>${rpOn&&rpSteps.length&&!rpGen?`<div style="margin-top:4px"><b>答えを見ずに進めた文: ${rpSteps.length-rpSaw.size}/${rpSteps.length}</b>${rpSaw.size?' ・ 答えを見た文: '+[...rpSaw].sort((a,b)=>a-b).map(k=>esc(rpSteps[k].t)).join('、'):''}</div>`:''}</div>
       ${ai&&!ai.error?`<div class="card" style="margin-top:10px"><div class="score"><span class="n">${esc(ai.score)}</span><span class="mute">/ 5</span>${ai.first!=null?`<span class="mute" style="margin-left:10px">最初の答案 ${esc(ai.first)}</span>`:''}</div><p>${esc(ai.summary||'')}</p>
         ${(ai.good||[]).length?`<h4>✓ 再現できた</h4><ul>${ai.good.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${(ai.missing||[]).length?`<h4>△ まだ</h4><ul>${ai.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
         ${(ai.errors||[]).length?`<h4>直すところ</h4><div class="feed">${corrHTML(ai.errors)}</div>`:''}</div>`:`<p class="msg">${esc(ai&&ai.error||'')}</p>`}

@@ -10,7 +10,7 @@
 - Claude artifact: slug `f9c9b7ac-f8f8-4fa2-8e4a-05a9c517920a`,
   URL https://claude.ai/artifact/Xr1Bda7hLJdaGt7w4R5cRo, read mode `owner` (no shared_live).
 - Publish: `publish_files` with `{as:"index.html", path:"/home/user/learning_language/toefl-coach.html"}`
-  and `base_version` = live version (get it with `get_artifact` first; last known `1798093389-05fc`).
+  and `base_version` = live version (get it with `get_artifact` first; last known `1798096001-b6d1`).
 - Capabilities declared: `{sample:{images:true}, dictation:{}, tts:{}, db:{}, user:{}, ui:{claims:"all"}}`.
   A new capability must be declared with `declare_capabilities` BEFORE publishing code that uses it.
 - Model for Claude calls: `const MODEL='claude-opus-5-5'` (user asked for Opus 5.5). `askJSON(prompt,opt)` wraps `sample.json`.
@@ -39,6 +39,7 @@
 - Each step shows only its own panel: `setStep(n)` sets `.wg[data-step]`, CSS hides the rest (model answer stays hidden while writing; quiz hides the phrase list; ⑤ hides hints). ②/⑤ use `modelPair` (green = phrase used, gold = not yet) instead of a word diff.
 - ③ `#wStudy`: `studyList()` = model phrases + phrases from sentence corrections (`ensureCorr`, cached in `drafts[id].corr` by signature). ④ = text-mode cloze via `wireKeyPhrases(...,onDone)`.
 - ⑤ `#wRepro`: hides answer/model (`data-step="5"`), rewrite from memory, local phrase check (`usedIn`) + AI feedback + diff vs model.
+- ⑤ guide (user wants it always visible): `#rpNow` card (いまここ, 何のため?, 言いたいこと, sentence chunks with the current one marked, コツ, staged hints: frame → initials → answer) and `#rpMap` (outline). Outline: `OLBASE` for the heating task, else `getOutline()` (one Claude call, saved in the `outline` list), `OLGEN` when Claude is unavailable. `rpLocate` finds the current step from the cursor, `rpChunkAt` the current chunk; `rpCheck` corrects each finished sentence. ① `#wNext` also shows the purpose (`next.why`). Test: `guide.js`.
 - Phone (`pointer:coarse` + small screen, `body.mq`; narrow PC windows keep the full app): only `#mQuiz` (today's reviews, random 20, per-task sets) via `quizRun`; the full app is hidden on phones by the user's request.
 - Cloze Japanese: every question shows the whole-sentence translation with the blank's part in 【】 (`clozeJa`, `trHTML`). `trans` map keyed by `trKey(sentence, blank)`; 18 built-in ones are hand-written, others come from `ensureTrans` (one batched Claude call) and are saved in the `trans` list. If the original sentence has no translation yet, `mqItem` uses the `apply` sentence (has `apply_ja`). Test: `trans.js`.
 - Cloze grading: `clozeOK` (exact words; contractions expanded, no typo tolerance) and `showCloze` → `clozeDiff` (local: spelling per character, word form, missing/extra/wrong word, order) + a short Claude reason for non-spelling mistakes. Test: `mark.js`.
