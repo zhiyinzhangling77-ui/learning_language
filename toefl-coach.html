@@ -132,6 +132,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
 .acc{display:inline-block;font-size:12px;color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin:2px 0}.acc.lo{color:var(--red)}
+.qtr{font-size:17px;line-height:1.7;color:var(--ink)}.qtr:empty{display:none}.gapja{background:var(--goldbg);color:var(--gold);border-radius:4px;padding:0 3px;font-weight:700}.qgap{font-size:13px;margin-top:4px}.qgap b{color:var(--gold);font-size:12px}
 .flow{display:flex;gap:6px;align-items:stretch;position:sticky;top:80px;z-index:6;flex-wrap:wrap;padding:10px 12px}
 .flow .st{flex:1 1 0;min-width:112px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;color:var(--mute);font-size:13px;line-height:1.3;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .flow .st b{display:block;color:var(--ink);font-size:13.5px}.flow .st small{display:block;font-size:11.5px;margin-top:2px}
@@ -564,6 +565,31 @@ const store={db:null,uid:null,ready:null,
   }
 };
 let records={},phrases={},days={},loaded=false,sessionTypes=[];
+
+/* ---------- 穴埋めの文の訳(空欄にあたる部分を【】で示す)。一度作った訳は保存して使い回す ---------- */
+const trKey=(en,gap)=>{const t=(en+'|'+gap).toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim();let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return 't'+a.toString(36)+b.toString(36)};
+let trans={};const trBusy=new Map();
+for(const [en,gap,ja] of [["I hope you are doing well.", "doing well", "お元気で【お過ごしのこと】と思います。"], ["I am writing to inform you about some issues I've been experiencing with the heating system in my new apartment.", "inform you about", "新しいアパートの暖房について、ずっと困っている問題を【お知らせし】たくご連絡しました。"], ["I am writing to inform you about some issues I've been experiencing with the heating system in my new apartment.", "been experiencing", "新しいアパートの暖房について、【ずっと困っている(経験し続けている)】問題をお知らせしたくご連絡しました。"], ["Since moving in, I've noticed that the heating system is not functioning properly.", "Since moving in", "【入居して以来】、暖房がちゃんと動いていないことに気づきました。"], ["Since moving in, I've noticed that the heating system is not functioning properly.", "functioning properly", "入居して以来、暖房が【ちゃんと動いて】いないことに気づきました。"], ["It seems to struggle to maintain a consistent temperature, often leaving the apartment quite cold, especially during the chilly evenings.", "struggle to", "室温を一定に保つのが【難しい(〜するのに苦労している)】ようで、特に冷え込む夜は、部屋がかなり寒くなることがよくあります。"], ["It seems to struggle to maintain a consistent temperature, often leaving the apartment quite cold, especially during the chilly evenings.", "leaving", "室温を一定に保つのが難しいようで、特に冷え込む夜は、よく部屋をかなり寒い【状態にしてしまいます】。"], ["These heating issues are impacting my daily life significantly.", "impacting my daily life", "この暖房の問題は、【私の日常生活に】大きく【影響しています】。"], ["The inconsistent temperature makes it uncomfortable to stay warm, which affects my ability to relax, concentrate on work, and even sleep well at night.", "makes it uncomfortable", "室温が安定しないせいで、暖かく過ごすのが【難しくなり(不快になり)】、くつろぐこと、仕事に集中すること、夜ぐっすり眠ることにまで影響しています。"], ["The inconsistent temperature makes it uncomfortable to stay warm, which affects my ability to relax, concentrate on work, and even sleep well at night.", "affects my ability", "室温が安定しないせいで暖かく過ごしにくく、それが、くつろいだり、仕事に集中したり、夜ぐっすり眠ったりする【私の力(〜できること)に影響しています】。"], ["As the colder months approach, it's becoming increasingly difficult to manage without a reliable heating system.", "increasingly difficult", "寒い季節が近づくにつれて、きちんと動く暖房なしで過ごすのが【ますます難しく】なっています。"], ["I would appreciate it if you could arrange for a repair at your earliest convenience.", "appreciate it if you could", "ご都合がつき次第、修理を手配【していただけるとありがたいです】。"], ["I would appreciate it if you could arrange for a repair at your earliest convenience.", "at your earliest convenience", "【ご都合がつき次第】、修理を手配していただけるとありがたいです。"], ["Could you please let me know the timeline for when this issue might be resolved?", "let me know", "この問題がいつごろ解決しそうか、時期を【教えて】いただけますか。"], ["Your prompt assistance would be greatly appreciated, as it will help ensure a comfortable living environment.", "greatly appreciated", "快適な住環境を保つ助けになりますので、早めにご対応いただけると【大変ありがたいです】。"], ["Your prompt assistance would be greatly appreciated, as it will help ensure a comfortable living environment.", "ensure", "快適な住環境を【確実にする(保証する)】助けになりますので、早めにご対応いただけると大変ありがたいです。"], ["Thank you for your attention to this matter.", "attention to this matter", "【この件へのご対応】に感謝いたします。"], ["I look forward to your response.", "forward to your response", "【お返事を】お待ちして【います(楽しみに〜)】。"]])trans[trKey(en,gap)]={ja};
+const trReady=store.list('trans').then(t=>{trans={...trans,...t}}).catch(()=>{});
+const trOf=(en,gap)=>{const t=trans[trKey(en,gap)];return t&&t.ja||''};
+const trHTML=ja=>esc(ja).replace(/【([^】]*)】/g,'<mark class="gapja">$1</mark>');
+/* 訳がまだない文をまとめて訳す。items: [{en,gap}] */
+async function ensureTrans(items){
+  await trReady;const need=[],wait=[],seen=new Set();
+  for(const x of items){if(!x.en||!x.gap)continue;const k=trKey(x.en,x.gap);if(seen.has(k)||trans[k])continue;seen.add(k);if(trBusy.has(k))wait.push(trBusy.get(k));else need.push({...x,k})}
+  for(let i=0;i<need.length;i+=20){const part=need.slice(i,i+20);
+    const job=(async()=>{
+      const r=await askJSON(`Translate English sentences for a Japanese learner's fill-in-the-blank quiz. The learner sees only your Japanese and must recall the English words in the blank.
+${part.map((x,n)=>`${n+1}. Sentence: ${x.en}\n   Blank: ${x.gap}`).join('\n')}
+For each, write a natural Japanese translation of the WHOLE sentence that stays close to the English wording, and wrap the part that corresponds to the blank in 【】. Every translation must contain exactly one 【】 pair. Never put English words from the blank in the translation.
+Return ONLY JSON: {"items":[{"n":1,"ja":"訳"}]}`,{modelTier:'default',effort:'low',cache:false});
+      for(const it of r.items||[]){const x=part[Number(it.n)-1],ja=String(it.ja||'').trim();if(!x||!ja)continue;const rec={id:x.k,ja:ja.slice(0,500)};trans[x.k]=rec;store.put('trans',rec)}
+    })().finally(()=>{for(const x of part)trBusy.delete(x.k)});
+    for(const x of part)trBusy.set(x.k,job);wait.push(job)}
+  await Promise.all(wait);
+}
+/* 問題の日本語: 文全体の訳 + 空欄の意味 */
+function clozeJa(o){return `<div class="qtr">${o.tr?trHTML(o.tr):o.busy?'<span class="mute">文の訳を準備しています…</span>':''}</div><div class="qgap"><b>空欄の表現</b> ${esc(o.ja||'')}${o.use?` <span class="mute">(${esc(o.use)})</span>`:''}</div>`}
 
 /* ---------- 毎日の活動 ---------- */
 const blankDay=k=>({id:k,date:k,sec:0,sentences:0,writing:0,speaking:0,reviews:0});
@@ -1038,13 +1064,14 @@ function wireKeyPhrases(root,list,modelText,onDone){
   const norm=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
   const qOf=p=>{
     if(mode==='text'&&p.inText){const it=String(p.inText).trim(),sn=(p.ctx&&p.ctx.toLowerCase().includes(it.toLowerCase())?p.ctx:null)||sents.find(x=>x.toLowerCase().includes(it.toLowerCase()))||it;const at=sn.toLowerCase().indexOf(it.toLowerCase());
-      return {ja:(p.ja||'')+(p.use?' — '+p.use:''),before:at>=0?sn.slice(0,at):'',after:at>=0?sn.slice(at+it.length):'',ans:at>=0?sn.slice(at,at+it.length):it}}
-    const ap=String(p.apply||''),core=String(p.core||'').trim();if(ap&&core&&ap.toLowerCase().includes(core.toLowerCase())){const at=ap.toLowerCase().indexOf(core.toLowerCase());return {ja:p.apply_ja||p.ja,before:ap.slice(0,at),after:ap.slice(at+core.length),ans:core}}
-    return {ja:(p.ja||'')+(p.use?' — '+p.use:''),before:'',after:'',ans:String(p.en).replace(/\s*~\s*/g,' ').trim()}};
+      return {ja:p.ja,use:p.use,tr:trOf(sn,it),en:sn,gap:it,before:at>=0?sn.slice(0,at):'',after:at>=0?sn.slice(at+it.length):'',ans:at>=0?sn.slice(at,at+it.length):it}}
+    const ap=String(p.apply||''),core=String(p.core||'').trim();if(ap&&core&&ap.toLowerCase().includes(core.toLowerCase())){const at=ap.toLowerCase().indexOf(core.toLowerCase());return {tr:p.apply_ja,ja:p.ja,use:p.use,en:ap,before:ap.slice(0,at),after:ap.slice(at+core.length),ans:core}}
+    return {ja:p.ja,use:p.use,before:'',after:'',ans:String(p.en).replace(/\s*~\s*/g,' ').trim()}};
+  let trWait=false;
   function show(){
     if(i>=order.length){if(onDone)try{onDone(ok,order.length,mode)}catch(_){}box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b>${miss.length?' ・ 間違えた表現は今日の復習に残しました':''}</div><div class="bar" style="margin-top:8px">${miss.length?'<button type="button" class="sm gold" data-kq="retry">間違えた表現だけもう一度</button>':''}<button type="button" class="sm" data-kq="book">表現帳で見る</button></div>`;return}
     const p=order[i],q=qOf(p),hint=q.ans.split(/\s+/).map(w=>w[0]+'_'.repeat(Math.max(0,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ');
-    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ・ ${mode==='text'?'模範解答の空欄を思い出して英語で':'日本語を見て、空欄の表現を英語で'}</div><div class="qj">${esc(q.ja)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
+    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ・ ${mode==='text'?'訳の色がついた部分を英語で':'日本語を見て、空欄の表現を英語で'}</div><div class="qj">${clozeJa({...q,busy:trWait})}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
       <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-kq="check">答え合わせ</button><button type="button" class="sm" data-kq="skip">わからない</button></div><div class="res"></div>`;
     const inp=box.querySelector('input');inp.focus({preventScroll:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(box.querySelector('[data-kq=next]')||box.querySelector('[data-kq=check]')).click()}});
   }
@@ -1056,12 +1083,15 @@ function wireKeyPhrases(root,list,modelText,onDone){
     if(a==='check'||a==='skip'){const p=order[i],q=qOf(p),v=box.querySelector('input').value;
       const good=a==='check'&&(norm(v)===norm(q.ans)||norm(v).length>3&&norm(q.ans).startsWith(norm(v))&&norm(v).length>=norm(q.ans).length*.85);
       if(good)ok++;else miss.push(p);const gr=grade(p,good);
-      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b> ':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b> `)+`${gr?' '+accHTML(gr):''}<div class="mute" style="margin-top:4px">${esc(p.apply||'')}</div>`;
-      if(tts)tts.speak(p.apply||q.ans,{language:'en'}).catch(()=>{});
+      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b> ':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b> `)+`${gr?' '+accHTML(gr):''}<div class="mute" style="margin-top:4px">${esc(q.en||p.apply||'')}</div>`;
+      if(tts)tts.speak(q.en||p.apply||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="sm gold" data-kq="next">次へ</button>';box.querySelector('[data-kq=next]').focus({preventScroll:true})}
   });
   root._kpGo=m=>go(m);
-  const go=m=>{mode=m;order=(m==='text'?list.filter(p=>p.inText):list.slice());if(m==='text'){const pos=p=>{const t=String(modelText||'').toLowerCase().indexOf(String(p.inText).toLowerCase());return t<0?1e9:t};order.sort((a,b)=>pos(a)-pos(b))}order=clozeOrder(order);i=0;ok=0;miss=[];box.hidden=false;show();box.scrollIntoView({behavior:'smooth',block:'center'})};
+  const go=m=>{mode=m;order=(m==='text'?list.filter(p=>p.inText):list.slice());if(m==='text'){const pos=p=>{const t=String(modelText||'').toLowerCase().indexOf(String(p.inText).toLowerCase());return t<0?1e9:t};order.sort((a,b)=>pos(a)-pos(b))}order=clozeOrder(order);i=0;ok=0;miss=[];box.hidden=false;
+    if(m==='text'){const qs=order.map(qOf).filter(q=>q.en&&q.gap&&!q.tr);trWait=qs.length>0;
+      if(trWait)ensureTrans(qs).catch(()=>{}).then(()=>{trWait=false;const el=box.querySelector('.qj');if(el&&el.querySelector('.qtr')&&order[i])el.innerHTML=clozeJa(qOf(order[i]))})}
+    show();box.scrollIntoView({behavior:'smooth',block:'center'})};
   btn.addEventListener('click',()=>go('apply'));
   const bt=root.querySelector('[data-kq=start-text]');if(bt)bt.addEventListener('click',()=>go('text'));
 }
@@ -1197,11 +1227,15 @@ Return ONLY JSON: {"score":0-5 (halves allowed),"first":0-5 estimated score of t
 const MQ=matchMedia('(pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px)');
 function phoneMode(){const on=MQ.matches;document.body.classList.toggle('mq',on);$('mQuiz').hidden=!on;if(on)renderMQ()}
 function mqItem(p,ctxText){
-  const it=String(p.inText||'').trim(),ctx=p.ctx||(ctxText?sentOf(ctxText,it):'');
-  if(it&&ctx&&ctx.toLowerCase().includes(it.toLowerCase())){const at=ctx.toLowerCase().indexOf(it.toLowerCase());return {p,ja:(p.ja||'')+(p.use?' — '+p.use:''),before:ctx.slice(0,at),after:ctx.slice(at+it.length),ans:ctx.slice(at,at+it.length),say:ctx}}
+  const it=String(p.inText||'').trim(),ctx=p.ctx||(ctxText?sentOf(ctxText,it):''),base={p,ja:p.ja,use:p.use};
+  const cut=(t,g)=>{const at=t.toLowerCase().indexOf(g.toLowerCase());return {before:t.slice(0,at),after:t.slice(at+g.length),ans:t.slice(at,at+g.length),say:t}};
   const ap=String(p.apply||''),core=String(p.core||'').trim();
-  if(ap&&core&&ap.toLowerCase().includes(core.toLowerCase())){const at=ap.toLowerCase().indexOf(core.toLowerCase());return {p,ja:p.apply_ja||p.ja,before:ap.slice(0,at),after:ap.slice(at+core.length),ans:ap.slice(at,at+core.length),say:ap}}
-  return {p,ja:(p.ja||'')+(p.use?' — '+p.use:''),before:'',after:'',ans:String(p.en).replace(/\s*[~〜]\s*/g,' ').replace(/\s+/g,' ').trim(),say:p.en};
+  const hasC=it&&ctx&&ctx.toLowerCase().includes(it.toLowerCase()),hasA=ap&&core&&ap.toLowerCase().includes(core.toLowerCase());
+  const tr=hasC?trOf(ctx,it):'',need=hasC&&!tr?{en:ctx,gap:it}:null;
+  /* 元の文の訳がまだなければ、訳のある応用文で出す */
+  if(hasC&&(tr||!hasA||!p.apply_ja))return {...base,...cut(ctx,it),tr,need};
+  if(hasA)return {...base,...cut(ap,core),tr:p.apply_ja||'',need};
+  return {...base,before:'',after:'',ans:String(p.en).replace(/\s*[~〜]\s*/g,' ').replace(/\s+/g,' ').trim(),say:p.en};
 }
 function mqSets(){
   const sets=[];const all=[...EMAILS.map(t=>({...t,kind:'email'})),...DISCUSS.map(t=>({...t,kind:'discussion'})),...Object.values(drafts).filter(d=>d.type==='writing'&&d.task&&d.custom).map(d=>({...d.task,kind:d.kind}))];
@@ -1231,12 +1265,14 @@ $('mqHome').addEventListener('click',e=>{const b=e.target.closest('[data-mq]');i
 });
 $('mqBack').addEventListener('click',renderMQ);
 function quizRun(box,items,onDone,onBack){
+  /* 次に出すときのために、足りない訳を作っておく。いま訳がない問題は届きしだい表示 */
+  const need=items.filter(q=>q.need);if(need.length)ensureTrans(need.map(q=>q.need)).then(()=>{for(const q of need)if(!q.tr)q.tr=trOf(q.need.en,q.need.gap);const el=box.querySelector('.qj');if(el&&el.querySelector('.qtr')&&order[i])el.innerHTML=clozeJa(order[i])}).catch(()=>{});
   let order=items.slice(),i=0,ok=0,miss=[];
   const norm=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
   function show(){
     if(i>=order.length){onDone&&onDone(ok,order.length);box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b></div><div class="bar" style="margin-top:10px">${miss.length?'<button type="button" class="gold" data-q="retry">間違えた問題をもう一度</button>':''}<button type="button" data-q="back">終わる</button></div>`;return}
     const q=order[i],hint=q.ans.split(/\s+/).map(w=>w[0]+'_'.repeat(Math.max(0,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ');
-    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ${accHTML(phOf(q.p))}</div><div class="qj">${esc(q.ja)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
+    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ${accHTML(phOf(q.p))}</div><div class="qj">${clozeJa(q)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
       <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:10px"><button type="button" class="gold" data-q="check">答え合わせ</button><button type="button" data-q="skip">わからない</button></div><div class="res"></div>`;
     const inp=box.querySelector('input');inp.focus({preventScroll:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(box.querySelector('[data-q=next]')||box.querySelector('[data-q=check]')).click()}});
   }
@@ -2369,7 +2405,7 @@ store.list('drafts').then(dr=>{
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
   records=r;phrases=p;
   for(const [k,v] of Object.entries(days)){const o=d[k]||blankDay(k);for(const f of ['sec','sentences','writing','speaking','reviews'])o[f]=(o[f]||0)+(v[f]||0);d[k]=o;dayDirty=true}
-  days=d;loaded=true;renderHome();renderPhrases();if(task&&typeof loadTaskLinks==='function'){loadTaskLinks(false);queueScan()}if(!modelEdit)renderModel();phoneMode();renderFlow();if(Object.values(phrases).some(p=>!p.cat||!p.gen))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
+  days=d;loaded=true;trReady.then(()=>{if($('mqRun').hidden)renderMQ()});renderHome();renderPhrases();if(task&&typeof loadTaskLinks==='function'){loadTaskLinks(false);queueScan()}if(!modelEdit)renderModel();phoneMode();renderFlow();if(Object.values(phrases).some(p=>!p.cat||!p.gen))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
 });
 const h=location.hash.slice(1);if(TABS.includes(h)&&h!=='home')showTab(h);
 }
