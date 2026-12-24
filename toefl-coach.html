@@ -131,6 +131,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #dropAll div{border:3px dashed var(--gold);border-radius:20px;padding:40px 30px;color:var(--gold);font-size:20px;font-weight:700;background:rgba(0,0,0,.5)}
 .photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
+.acc{display:inline-block;font-size:12px;color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin:2px 0}.acc.lo{color:var(--red)}
 .flow{display:flex;gap:6px;align-items:stretch;position:sticky;top:80px;z-index:6;flex-wrap:wrap;padding:10px 12px}
 .flow .st{flex:1 1 0;min-width:112px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;color:var(--mute);font-size:13px;line-height:1.3;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
 .flow .st b{display:block;color:var(--ink);font-size:13.5px}.flow .st small{display:block;font-size:11.5px;margin-top:2px}
@@ -460,9 +461,10 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="row"><button id="pAdd" class="gold">追加</button><span class="msg" id="pMsg"></span></div>
     </div>
   </div>
+  <div class="card" id="pQuiz" style="margin-top:14px" hidden></div>
   <div class="row" style="margin-top:18px;justify-content:space-between">
     <div class="seg" id="pSeg">
-      <button aria-pressed="true" data-f="all">すべて</button><button aria-pressed="false" data-f="learning">練習中</button><button aria-pressed="false" data-f="due">今日の復習</button><button aria-pressed="false" data-f="new">New</button><button aria-pressed="false" data-f="mastered">定着</button>
+      <button aria-pressed="true" data-f="all">すべて</button><button aria-pressed="false" data-f="learning">練習中</button><button aria-pressed="false" data-f="due">今日の復習</button><button aria-pressed="false" data-f="weak">苦手</button><button aria-pressed="false" data-f="new">New</button><button aria-pressed="false" data-f="mastered">定着</button>
     </div>
     <input type="text" id="pSearch" placeholder="表現を検索" aria-label="表現を検索" style="width:min(100%,260px)">
   </div>
@@ -1046,20 +1048,20 @@ function wireKeyPhrases(root,list,modelText,onDone){
       <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-kq="check">答え合わせ</button><button type="button" class="sm" data-kq="skip">わからない</button></div><div class="res"></div>`;
     const inp=box.querySelector('input');inp.focus({preventScroll:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(box.querySelector('[data-kq=next]')||box.querySelector('[data-kq=check]')).click()}});
   }
-  function grade(p,good){const id=p._id;const ph=id&&phrases[id];if(ph){const n={...ph,box:good?Math.min((ph.box||0)+1,GAPS.length-1):0};n.due=good?addDays(dkey(),GAPS[n.box]):dkey();phrases[id]=n;store.put('phrases',n);if(good){bump('reviews');saveDay()}}}
+  function grade(p,good){return clozeResult(p,good)}
   box.addEventListener('click',e=>{const b=e.target.closest('[data-kq]');if(!b)return;const a=b.dataset.kq;
     if(a==='book'){showTab('phrases');return}
     if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;show();return}
     if(a==='next'){i++;show();return}
     if(a==='check'||a==='skip'){const p=order[i],q=qOf(p),v=box.querySelector('input').value;
       const good=a==='check'&&(norm(v)===norm(q.ans)||norm(v).length>3&&norm(q.ans).startsWith(norm(v))&&norm(v).length>=norm(q.ans).length*.85);
-      if(good)ok++;else miss.push(p);grade(p,good);
-      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b> ':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b> `)+`<div class="mute" style="margin-top:4px">${esc(p.apply||'')}</div>`;
+      if(good)ok++;else miss.push(p);const gr=grade(p,good);
+      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b> ':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b> `)+`${gr?' '+accHTML(gr):''}<div class="mute" style="margin-top:4px">${esc(p.apply||'')}</div>`;
       if(tts)tts.speak(p.apply||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="sm gold" data-kq="next">次へ</button>';box.querySelector('[data-kq=next]').focus({preventScroll:true})}
   });
   root._kpGo=m=>go(m);
-  const go=m=>{mode=m;order=(m==='text'?list.filter(p=>p.inText):list.slice());if(m==='text'){const pos=p=>{const t=String(modelText||'').toLowerCase().indexOf(String(p.inText).toLowerCase());return t<0?1e9:t};order.sort((a,b)=>pos(a)-pos(b))}i=0;ok=0;miss=[];box.hidden=false;show();box.scrollIntoView({behavior:'smooth',block:'center'})};
+  const go=m=>{mode=m;order=(m==='text'?list.filter(p=>p.inText):list.slice());if(m==='text'){const pos=p=>{const t=String(modelText||'').toLowerCase().indexOf(String(p.inText).toLowerCase());return t<0?1e9:t};order.sort((a,b)=>pos(a)-pos(b))}order=clozeOrder(order);i=0;ok=0;miss=[];box.hidden=false;show();box.scrollIntoView({behavior:'smooth',block:'center'})};
   btn.addEventListener('click',()=>go('apply'));
   const bt=root.querySelector('[data-kq=start-text]');if(bt)bt.addEventListener('click',()=>go('text'));
 }
@@ -1134,7 +1136,7 @@ function renderStudy(){
   const head=`<div class="hh" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>${wStep===4?`④ 穴埋め問題(${list.length}問)`:`③ 使える表現(模範解答 ${list.length-nc}個 ・ 添削 ${nc}個)`}</h3>${wStep===4?'<button type="button" class="sm" data-st="3">表現の一覧に戻る</button>':list.length?'<button type="button" class="gold sm" data-st="4">④ 穴埋めに進む →</button>':''}</div>
     <p class="sub">${m?'':'模範解答がまだありません。② で貼り付けると表現が増えます。 '}${corrBusy?'添削から表現を取り出しています…':corrPairs().length?'':'添削で直した文がまだないので、添削からの表現はありません。'}</p>`;
   if(!list.length){box.innerHTML=head+'<p class="empty">まだ表現がありません。答案の添削を終えるか、模範解答を貼り付けてください。</p>';return}
-  box.innerHTML=head+keyPhrasesHTML(list.map(p=>({...p,ja:(p.ja||'')+(p.src?' ・ '+p.src+'から':'')})),0).replace('📝 模範解答で穴埋め','📝 元の文で最初から').replace('🧠 応用文で覚える','🧠 別の場面の文で解く');
+  box.innerHTML=head+keyPhrasesHTML(list.map(p=>({...p,ja:(p.ja||'')+(p.src?' ・ '+p.src+'から':'')})),0).replace('📝 模範解答で穴埋め','📝 元の文で解く').replace('🧠 応用文で覚える','🧠 別の場面の文で解く');
   wireKeyPhrases(box,list,m?m.text:'',(ok,n,mode)=>{if(mode==='text')flowSet('s4',{ok,n,at:stamp()})});
 }
 /* ⑤ いちから再現 */
@@ -1213,38 +1215,38 @@ function renderMQ(){
   if($('mQuiz').hidden)return;
   const due=dueList(),sets=mqSets(),all=Object.values(phrases);
   $('mqStat').textContent=`表現帳 ${all.length}個`;
-  $('mqHome').innerHTML=`<button type="button" class="set gold" data-mq="due">今日の復習 <b>${due.length}問</b><small>表現帳で復習日が来た表現</small></button>
-    <button type="button" class="set" data-mq="rand">表現帳からランダム 20問<small>全部の表現から</small></button>
+  $('mqHome').innerHTML=`<button type="button" class="set gold" data-mq="due">今日の復習 <b>${due.length}問</b><small>復習日が来た表現を、正答率が低い順に出題</small></button>
+    <button type="button" class="set" data-mq="weak">苦手な表現 <b>${weakPh().length}問</b><small>${weakPh().length?'正答率70%未満。低い順に出題':'まだありません。間違えた表現がここに集まります'}</small></button>
+    <button type="button" class="set" data-mq="rand">おまかせ 20問<small>正答率が低い表現ほど多く出ます</small></button>
     ${sets.length?`<h3>お題ごと(模範解答・添削の表現)</h3>`+sets.map((st,i)=>`<button type="button" class="set" data-mq="set" data-i="${i}">${esc(st.title)}<small>${st.items.length}問</small></button>`).join(''):''}`;
   $('mqHome').hidden=false;$('mqRun').hidden=true;
 }
 $('mqHome').addEventListener('click',e=>{const b=e.target.closest('[data-mq]');if(!b)return;const a=b.dataset.mq;let items=[],title='';
   if(a==='due'){items=dueList().map(p=>mqItem(p,''));title='今日の復習'}
-  if(a==='rand'){items=Object.values(phrases).sort(()=>Math.random()-.5).slice(0,20).map(p=>mqItem(p,''));title='ランダム'}
-  if(a==='set'){const st=mqSets()[+b.dataset.i];if(st){items=st.items;title=st.title}}
+  if(a==='weak'){items=weakPh().map(p=>mqItem(p,''));title='苦手な表現'}
+  if(a==='rand'){items=pickWeak(20).map(p=>mqItem(p,''));title='おまかせ'}
+  if(a==='set'){const st=mqSets()[+b.dataset.i];if(st){items=st.items.slice().sort((x,y)=>weakOf(phOf(y.p))-weakOf(phOf(x.p)));title=st.title}}
   if(!items.length){b.querySelector('small').textContent='問題がありません';return}
   $('mqHome').hidden=true;$('mqRun').hidden=false;$('mqTitle').textContent=title;quizRun($('mqBox'),items,()=>{});
 });
 $('mqBack').addEventListener('click',renderMQ);
-function quizRun(box,items,onDone){
+function quizRun(box,items,onDone,onBack){
   let order=items.slice(),i=0,ok=0,miss=[];
   const norm=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
-  const idOf=q=>{const p=q.p;if(p.id&&phrases[p.id])return p.id;if(p._id&&phrases[p._id])return p._id;const f=Object.values(phrases).find(o=>o.en===p.en);return f&&f.id};
-  function grade(q,good){const id=idOf(q),ph=id&&phrases[id];if(!ph)return;const n={...ph,box:good?Math.min((ph.box||0)+1,GAPS.length-1):0};n.due=good?addDays(dkey(),GAPS[n.box]):dkey();phrases[id]=n;store.put('phrases',n);if(good){bump('reviews');saveDay()}}
   function show(){
     if(i>=order.length){onDone&&onDone(ok,order.length);box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b></div><div class="bar" style="margin-top:10px">${miss.length?'<button type="button" class="gold" data-q="retry">間違えた問題をもう一度</button>':''}<button type="button" data-q="back">終わる</button></div>`;return}
     const q=order[i],hint=q.ans.split(/\s+/).map(w=>w[0]+'_'.repeat(Math.max(0,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ');
-    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length}</div><div class="qj">${esc(q.ja)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
+    box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ${accHTML(phOf(q.p))}</div><div class="qj">${esc(q.ja)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
       <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:10px"><button type="button" class="gold" data-q="check">答え合わせ</button><button type="button" data-q="skip">わからない</button></div><div class="res"></div>`;
     const inp=box.querySelector('input');inp.focus({preventScroll:true});inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();(box.querySelector('[data-q=next]')||box.querySelector('[data-q=check]')).click()}});
   }
   box.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q;
-    if(a==='back'){renderMQ();return}
+    if(a==='back'){(onBack||renderMQ)();return}
     if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;show();return}
     if(a==='next'){i++;show();return}
     if(a==='check'||a==='skip'){const q=order[i],v=box.querySelector('input').value;const good=a==='check'&&(norm(v)===norm(q.ans)||norm(v).length>3&&norm(q.ans).startsWith(norm(v))&&norm(v).length>=norm(q.ans).length*.85);
-      if(good)ok++;else miss.push(q);grade(q,good);
-      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b>':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b>`)+`<div class="mute" style="margin-top:4px">${esc(q.say||'')}</div>`;
+      if(good)ok++;else miss.push(q);const gr=clozeResult(q.p,good);
+      box.querySelector('.res').innerHTML=(good?'<b class="okc">✓ 正解!</b>':`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b>`)+(gr?' '+accHTML(gr):'')+`<div class="mute" style="margin-top:4px">${esc(q.say||'')}</div>`;
       if(tts)tts.speak(q.say||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="gold" data-q="next">次へ</button>';}
   };
@@ -1582,12 +1584,36 @@ Return ONLY JSON:
 const GAPS=[0,1,3,7,14,30];
 const pStatus=p=>p.box>=4?'mastered':p.box>=1?'learning':'new';
 const ST={new:'New',learning:'練習中',mastered:'定着'};
-const dueList=()=>Object.values(phrases).filter(p=>p.due<=dkey()).sort((a,b)=>a.due.localeCompare(b.due));
+/* 穴埋めの正答率: p.ans = 直近10回の結果('1'正解 '0'不正解、右が新しい) */
+const accOf=p=>{const a=String(p&&p.ans||'');return a?[...a].filter(c=>c==='1').length/a.length:null};
+/* 苦手度 0〜1: 新しい結果ほど重く、未出題は 0.5(まんなか) */
+function weakOf(p){let ok=.5,n=1;[...String(p&&p.ans||'')].reverse().forEach((c,i)=>{const w=Math.pow(.85,i);n+=w;if(c==='1')ok+=w});return 1-ok/n}
+const isWeak=p=>{const a=accOf(p);return a!==null&&a<.7};
+const byWeak=(a,b)=>weakOf(b)-weakOf(a)||String(a.due).localeCompare(String(b.due));
+const accHTML=p=>{const a=accOf(p);return a===null?'':`<span class="acc${a<.7?' lo':''}">穴埋め正答率 ${Math.round(a*100)}%(直近${p.ans.length}回)</span>`};
+/* 正答率が低い表現は、正解しても次の復習を早める */
+function gapFor(p){const g=GAPS[p.box]||1,a=accOf(p);return a===null||a>=.7?g:a<.5?1:Math.max(1,Math.floor(g/2))}
+function phOf(p){if(!p)return null;return phrases[p.id]||phrases[p._id]||Object.values(phrases).find(o=>o.en===p.en||o.orig===p.en)||null}
+function clozeResult(p,good){
+  const ph=phOf(p);if(!ph)return null;const n={...ph,ans:(String(ph.ans||'')+(good?'1':'0')).slice(-10)},due=ph.due<=dkey();
+  if(!good){n.box=0;n.due=dkey()}
+  else if(due||!ph.box){n.box=Math.min((ph.box||0)+1,GAPS.length-1);n.due=addDays(dkey(),gapFor(n))}
+  phrases[n.id]=n;store.put('phrases',n);if(good){bump('reviews');saveDay()}return n}
+const clozeOrder=l=>l.slice().sort((a,b)=>weakOf(phOf(b))-weakOf(phOf(a)));
+const dueList=()=>Object.values(phrases).filter(p=>p.due<=dkey()).sort(byWeak);
+const weakPh=()=>Object.values(phrases).filter(isWeak).sort(byWeak);
+/* 苦手なものほど選ばれやすい抽選。選んだあとは苦手な順 */
+const pickWeak=n=>Object.values(phrases).map(p=>({p,k:Math.pow(Math.random(),1/Math.pow(weakOf(p)+.05,2))})).sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.p).sort(byWeak);
+function startCloze(){
+  const list=dueList().length?dueList():weakPh();if(!list.length)return;const box=$('pQuiz');box.hidden=false;
+  box.innerHTML='<h3 style="margin:0">穴埋めで復習(苦手な順)</h3><div class="kpq"></div>';
+  const end=()=>{box.hidden=true;box.innerHTML='';renderPhrases();renderHome()};
+  quizRun(box.querySelector('.kpq'),list.map(p=>mqItem(p,'')),()=>{renderPhrases();renderHome()},end);box.scrollIntoView({block:'center'})}
 let pFilter='all',flash={id:null,shown:false};
 function syncSeg(){for(const b of $('pSeg').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.f===pFilter)}
 function renderFlash(){
   const due=dueList(),el=$('pFlash');
-  if(!due.length){el.className='card col';el.innerHTML=`<span class="lbl">今日の復習</span><h2>${Object.keys(phrases).length?'今日の復習は完了です':'まだ表現がありません'}</h2><p class="mute">${Object.keys(phrases).length?'明日また出題されます。下の一覧から「使ってみる」で練習もできます。':'Writing か Speaking で採点すると、使える表現が自動でここにたまります。'}</p>`;return}
+  if(!due.length){el.className='card col';el.innerHTML=`<span class="lbl">今日の復習</span><h2>${Object.keys(phrases).length?'今日の復習は完了です':'まだ表現がありません'}</h2><p class="mute">${Object.keys(phrases).length?'明日また出題されます。下の一覧から「使ってみる」で練習もできます。':'Writing か Speaking で採点すると、使える表現が自動でここにたまります。'}</p>`;clozeBtn(el,0);return}
   let p=phrases[flash.id];if(!p||p.due>dkey()){p=due[0];flash={id:p.id,shown:false}}
   el.className='card flash';
   el.innerHTML=`<span class="lbl">今日の復習 ・ 残り${due.length}問</span><div class="q">${esc(p.ja||'(意味なし)')}</div>${p.use?`<p class="mute" style="margin:0">場面: ${esc(p.use)}</p>`:''}
@@ -1598,10 +1624,12 @@ function renderFlash(){
     if(tts)$('fPlay').addEventListener('click',()=>tts.speak(p.en,{language:'en'}).catch(()=>{}));
     $('fYes').addEventListener('click',()=>grade(p,true));$('fNo').addEventListener('click',()=>grade(p,false));
   }
+  clozeBtn(el,due.length);
 }
+function clozeBtn(el,n){const w=n||weakPh().length;if(!w)return;el.insertAdjacentHTML('beforeend',`<button type="button" class="gold" id="fCloze">📝 ${n?'穴埋めで復習':'苦手を穴埋め'}(${w}問・苦手な順)</button>`);$('fCloze').addEventListener('click',startCloze)}
 async function grade(p,ok){
   const n={...p,box:ok?Math.min(p.box+1,GAPS.length-1):1};
-  n.due=addDays(dkey(),ok?GAPS[n.box]:1);
+  n.due=addDays(dkey(),ok?gapFor(n):1);
   phrases[p.id]=n;flash={id:null,shown:false};bump('reviews');
   renderPhrases();await store.put('phrases',n);saveDay();
 }
@@ -1610,13 +1638,14 @@ function renderPhrases(){
   renderFlash();
   const q=$('pSearch').value.trim().toLowerCase();
   let list=Object.values(phrases);
-  if(pFilter==='due')list=dueList();else if(pFilter!=='all')list=list.filter(p=>pStatus(p)===pFilter);
+  if(pFilter==='due')list=dueList();else if(pFilter==='weak')list=weakPh();else if(pFilter!=='all')list=list.filter(p=>pStatus(p)===pFilter);
   if(q)list=list.filter(p=>[p.en,p.ja,p.use,p.ex,(PCAT[p.cat]||[])[1],...(p.cases||[]).map(c=>c.how+' '+c.ex+' '+c.w)].join(' ').toLowerCase().includes(q));
-  list.sort((a,b)=>String(b.added).localeCompare(String(a.added)));
+  if(pFilter!=='due'&&pFilter!=='weak')list.sort((a,b)=>String(b.added).localeCompare(String(a.added)));
   const card=p=>{const s=pStatus(p);return `<div class="card ph" data-id="${esc(p.id)}">
     <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="e">${esc(p.en)}</div><span class="st ${s}">${ST[s]}</span></div>
     <p style="margin:6px 0 2px">${esc(p.ja)}</p>
     ${p.use?`<p class="puse"><b>使う場面</b>${esc(p.use)}</p>`:''}
+    ${accHTML(p)}
     ${phraseLinkHTML(p)}
     <p class="mute" style="margin:6px 0 0;font-size:12px">${esc(p.source||'')} ・ 次の復習 ${esc(p.due)}</p>
     <div class="row" style="margin-top:10px">${tts?'<button type="button" class="sm" data-a="play">聞く</button>':''}<button type="button" class="sm" data-a="use">使ってみる</button><button type="button" class="sm" data-a="del">削除</button></div>
@@ -2025,12 +2054,12 @@ Return ONLY JSON: {"items":[{"id":"...","en":"the reusable chunk with ~","cat":"
         const p=phrases[it.id];if(!p)continue;
         if(it.dup_of&&it.dup_of!==p.id&&phrases[it.dup_of]&&!batch.some(b=>b.id===it.dup_of&&b.added>p.added)){
           const keep=phrases[it.dup_of];
-          phrases[keep.id]={...keep,log:[...(keep.log||[]),...(p.log||[]),{t:'again',d:dkey(),w:String(p.source||'').slice(0,60),s:String(p.orig||p.en).slice(0,200)}].slice(-30),cases:[...(keep.cases||[]),...(p.cases||[])].slice(-8)};await store.put('phrases',phrases[keep.id]);
+          phrases[keep.id]={...keep,log:[...(keep.log||[]),...(p.log||[]),{t:'again',d:dkey(),w:String(p.source||'').slice(0,60),s:String(p.orig||p.en).slice(0,200)}].slice(-30),cases:[...(keep.cases||[]),...(p.cases||[])].slice(-8),ans:(String(p.ans||'')+String(keep.ans||'')).slice(-10)};await store.put('phrases',phrases[keep.id]);
           delete phrases[p.id];await store.del('phrases',p.id);continue;
         }
         const en=String(it.en||p.en).trim();
         const same=Object.values(phrases).find(o=>o.id!==p.id&&o.en.toLowerCase().trim()===en.toLowerCase());
-        if(same){delete phrases[p.id];await store.del('phrases',p.id);continue}
+        if(same){if(p.ans){phrases[same.id]={...same,ans:(p.ans+String(same.ans||'')).slice(-10)};await store.put('phrases',phrases[same.id])}delete phrases[p.id];await store.del('phrases',p.id);continue}
         const n={...p,en,cat:PCAT[it.cat]?it.cat:'vocab',ja:String(it.ja||p.ja),use:String(it.use||''),gen:true,rel:(Array.isArray(it.rel)?it.rel:[]).filter(x=>x!==p.id).slice(0,3)};delete n.ex;
         if(en!==p.en&&!n.orig)n.orig=p.en;
         phrases[p.id]=n;await store.put('phrases',n);
