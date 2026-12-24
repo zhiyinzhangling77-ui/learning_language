@@ -131,6 +131,24 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #dropAll div{border:3px dashed var(--gold);border-radius:20px;padding:40px 30px;color:var(--gold);font-size:20px;font-weight:700;background:rgba(0,0,0,.5)}
 .photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
+.cmp{margin-top:12px}.cmph{display:flex;justify-content:space-between;align-items:center;gap:8px}.cmph h3{margin:0}
+.cmpctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;border-radius:0;background:transparent;padding:6px 12px;font-size:13px;color:var(--mute);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--goldbg);color:var(--gold);font-weight:700}
+.cmpleg{font-size:12px;color:var(--mute);margin:6px 0 10px}
+.cmp del{color:var(--red);background:var(--redbg);text-decoration:line-through;text-decoration-color:var(--red);border-radius:3px;padding:0 2px}
+.cmp ins{color:var(--ok);background:var(--okbg);text-decoration:none;border-radius:3px;padding:0 2px;font-weight:600}
+.cmprow{display:grid;grid-template-columns:2.6em minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.cmprow .lvb{font-weight:800;font-size:14px;text-align:center;border-radius:8px;padding:2px 0;background:var(--card2)}
+.cmprow .lvb.l2{color:var(--red)}.cmprow .lvb.l3{color:var(--gold)}.cmprow .lvb.l4{color:var(--blue)}.cmprow .lvb.l5{color:var(--ok)}
+.cmprow .b,.cmprow .a,.cmpfull .b,.cmpfull .a{font-family:Literata,Georgia,serif;line-height:1.65;white-space:pre-wrap}
+.cmprow .a{color:var(--ink)}.cmprow .b{color:#cfcabd}
+.cmprow .same{color:var(--ok);font-size:13px;font-family:inherit}.cmprow .why{grid-column:2/4;font-size:12.5px;color:var(--mute);margin-top:-4px}
+.cmpcap{font-size:12px;color:var(--mute);font-weight:700;margin-bottom:4px;font-family:inherit}
+.cmpfull{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cmpfull>div{background:var(--card2);border-radius:12px;padding:12px}
+.cmphead{display:grid;grid-template-columns:2.6em minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:12px;color:var(--mute);font-weight:700}
+@media(max-width:700px){.cmprow{grid-template-columns:2.2em minmax(0,1fr)}.cmprow .a{grid-column:2}.cmprow .why{grid-column:2}.cmphead{display:none}.cmpfull{grid-template-columns:1fr}
+.cmprow .b::before{content:"前 ";color:var(--mute);font-size:11px;font-family:inherit}.cmprow .a::before{content:"後 ";color:var(--mute);font-size:11px;font-family:inherit}}
 .score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.score .n{font-size:56px;font-weight:900;line-height:1;color:var(--gold)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
 .model{font-family:Literata,Georgia,serif;white-space:pre-wrap;line-height:1.7}
@@ -323,9 +341,18 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="pwrap" id="wPaper"><div class="paper mirror" id="wMirror" aria-hidden="true"></div><textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear Sarah,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea></div>
       <p class="annhint" id="wAnnHint" hidden>下線の文にカーソルを合わせる(スマホはタップ)と、<b>その文が何点レベルか・理由・5点にする方法</b>が文の上に出ます。<span class="lg"><i class="l2"></i>1〜2点 <i class="l3"></i>3点 <i class="l4"></i>4点 <i class="l5"></i>5点</span></p>
       <div id="annTip" class="anntip" hidden role="tooltip"></div>
-      <div class="bar" id="wActs"><button id="wPhoto" hidden title="手書き・印刷の答案の写真を読み取って採点します。貼り付け(Ctrl+V)やドラッグでもOK">📷 写真で採点</button><input type="file" id="wPhotoIn" accept="image/*" multiple hidden><button id="wCheck">未採点の文を採点</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
+      <div class="bar" id="wActs"><button id="wPhoto" hidden title="手書き・印刷の答案の写真を読み取って採点します。貼り付け(Ctrl+V)やドラッグでもOK">📷 写真で採点</button><input type="file" id="wPhotoIn" accept="image/*" multiple hidden><button id="wCmpBtn" title="自分の文と添削後の文を並べて見比べます">⇄ 添削前後を比べる</button><button id="wCheck">未採点の文を採点</button><button id="wSubmit" class="coral">提出して採点</button><span class="msg" id="wMsg"></span></div>
       <div class="dropz" id="wDrop" hidden tabindex="0" role="button" aria-label="答案の写真を追加"><b>📷 答案の写真をここにドラッグ&ドロップ</b><span>または Ctrl+V(Mac は ⌘+V)で貼り付け ・ タップして選択</span><button type="button" id="wPasteBtn">📋 コピーした画像を貼り付け</button></div>
       <div class="photoPrev" id="wPhotoNote" hidden></div>
+      <div class="card cmp" id="wCompare" hidden>
+        <div class="cmph"><h3>添削前 ⇄ 添削後</h3><button type="button" class="sm" id="wCmpClose">閉じる</button></div>
+        <div class="cmpctl">
+          <div class="seg" id="wCmpView"><button type="button" data-v="sent" aria-pressed="true">文ごと</button><button type="button" data-v="full" aria-pressed="false">全文</button></div>
+          <div class="seg" id="wCmpTo"><button type="button" data-t="fix" aria-pressed="true">ミスの直し</button><button type="button" data-t="better" aria-pressed="false">5点の書き方</button><button type="button" data-t="rewrite" aria-pressed="false" hidden>書き直し例(提出採点)</button></div>
+        </div>
+        <p class="cmpleg"><del>消す語</del> <ins>足す語</ins> ・ 点数は添削前の文の点数</p>
+        <div id="wCmpBody"></div>
+      </div>
       <div class="card ja" id="wJa" data-target="wText" data-mode="writing"></div>
       <div class="card ask" id="wAsk" data-mode="writing"></div>
     </div>
@@ -783,8 +810,9 @@ Include every sentence that has an error in corrections. Give 3-5 phrases. In "s
     el.innerHTML=`<div class="card"><div class="score"><span class="n">${esc(r.score)}</span><span class="mute">/ 5</span></div><h2 style="margin-top:8px">${esc(r.focus||'')}</h2><p>${esc(r.summary)}</p>
     <table class="stack"><thead><tr><th>指示</th><th>評価</th><th>コメント</th></tr></thead><tbody>${(r.tasks||[]).map(t=>`<tr><td>${esc(t.point)}</td><td>${esc(t.rating)}</td><td>${esc(t.comment)}</td></tr>`).join('')}</tbody></table></div>
     <div class="rgrid"><div class="card"><h3>直すべき文</h3><div class="feed">${corrHTML(r.corrections)}</div></div>
-    <div class="card"><h3>高得点の書き直し例</h3><div class="model">${esc(r.rewrite)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy" class="sm">コピー</button></div>
+    <div class="card"><h3>高得点の書き直し例</h3><div class="model">${esc(r.rewrite)}</div><div class="bar" style="margin-top:10px"><button type="button" id="wCopy" class="sm">コピー</button><button type="button" id="wCmpRw" class="sm">⇄ 自分の答案と見比べる</button></div>
     <h3 style="margin-top:14px">使える表現${added?`<span class="pill" style="color:var(--gold)">表現帳に${added}個追加</span>`:''}</h3>${phraseHTML(r.phrases)}</div></div>`;
+    $('wCmpRw').addEventListener('click',()=>openCompare('rewrite'));
     $('wCopy').addEventListener('click',e=>navigator.clipboard.writeText(r.rewrite||'').then(()=>e.target.textContent='コピーしました',()=>e.target.textContent='コピーできませんでした'));
     el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
     const rec={id:'w'+Date.now(),at:stamp(),skill:'writing',kind:task.kind,title:task.title,score:+r.score||0,words:words(),mistakes:(r.mistake_types||[]).slice(0,8),text,focus:r.focus||''};
@@ -812,6 +840,54 @@ $('wStart').addEventListener('click',()=>{startTimer();if(timer.running)$('wText
 $('wReset').addEventListener('click',()=>resetWriting(true));
 $('wCheck').addEventListener('click',()=>coach(true));
 $('wSubmit').addEventListener('click',submitWriting);
+
+/* ---------- 添削前後の比較 ---------- */
+let cmpView='sent',cmpTo='fix',cmpRaf=0;
+function wordDiff(a,b){
+  const A=a.match(/\s+|[A-Za-z0-9'’\-]+|[^\sA-Za-z0-9]/g)||[],B=b.match(/\s+|[A-Za-z0-9'’\-]+|[^\sA-Za-z0-9]/g)||[];
+  const n=A.length,m=B.length;if(n*m>250000)return {b:esc(a),a:esc(b)};
+  const L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,ob='',oa='';const ws=x=>/^\s+$/.test(x);
+  while(i<n||j<m){
+    if(i<n&&j<m&&A[i]===B[j]){ob+=esc(A[i]);oa+=esc(B[j]);i++;j++}
+    else if(j<m&&(i>=n||L[i][j+1]>=L[i+1][j])){oa+=ws(B[j])?B[j]:'<ins>'+esc(B[j])+'</ins>';j++}
+    else{ob+=ws(A[i])?A[i]:'<del>'+esc(A[i])+'</del>';i++}
+  }
+  return {b:ob.replace(/<\/del>(\s*)<del>/g,'$1').replace(/\n/g,'<br>'),a:oa.replace(/<\/ins>(\s*)<ins>/g,'$1').replace(/\n/g,'<br>')};
+}
+function afterOf(k){const a=ann[k];if(!a)return null;const v=cmpTo==='better'?(a.better||a.fix):a.fix;const t=String(v||'').trim();return t||k}
+function renderCompare(){
+  const box=$('wCompare');if(box.hidden)return;
+  const t=$('wText').value,body=$('wCmpBody');
+  const hasRw=!!(lastW&&lastW.rewrite);$('wCmpTo').querySelector('[data-t=rewrite]').hidden=!hasRw;if(cmpTo==='rewrite'&&!hasRw)cmpTo='fix';
+  for(const b of $('wCmpTo').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.t===cmpTo);
+  for(const b of $('wCmpView').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===cmpView);
+  $('wCmpView').style.display=cmpTo==='rewrite'?'none':'';
+  if(!t.trim()){body.innerHTML='<p class="empty">まだ答案がありません。</p>';return}
+  if(cmpTo==='rewrite'){const d=wordDiff(t.trim(),lastW.rewrite.trim());body.innerHTML=`<div class="cmpfull"><div><div class="cmpcap">添削前(あなたの答案)</div><div class="b">${d.b}</div></div><div><div class="cmpcap">提出採点の書き直し例</div><div class="a">${d.a}</div></div></div>`;return}
+  const sp=sentSpans(t);
+  if(cmpView==='full'){
+    let after='',last=0;for(const x of sp){const af=afterOf(x.k);after+=t.slice(last,x.start)+(af==null?x.k:af);last=x.start+x.k.length}after+=t.slice(last);
+    const d=wordDiff(t.trim(),after.trim()),un=sp.filter(x=>!ann[x.k]).length;
+    body.innerHTML=`<div class="cmpfull"><div><div class="cmpcap">添削前</div><div class="b">${d.b}</div></div><div><div class="cmpcap">添削後(${cmpTo==='better'?'5点の書き方':'ミスの直し'})</div><div class="a">${d.a}</div></div></div>${un?`<p class="cmpleg">未採点の文が${un}つあります(そのまま表示しています)。</p>`:''}`;return}
+  let h=`<div class="cmphead"><span></span><span>添削前</span><span>添削後(${cmpTo==='better'?'5点の書き方':'ミスの直し'})</span></div>`;
+  for(const x of sp){
+    const a=ann[x.k],af=afterOf(x.k);
+    if(!a){h+=`<div class="cmprow"><span class="lvb">${annPending.has(x.k)?'…':'?'}</span><div class="b">${esc(x.k)}</div><div class="a same">${annPending.has(x.k)?'採点中…':'未採点'}</div></div>`;continue}
+    const same=af.replace(/\s+/g,' ')===x.k.replace(/\s+/g,' ');
+    const d=same?null:wordDiff(x.k,af);
+    const why=cmpTo==='better'?a.to5:((a.issues||[]).map(i=>(i.type?i.type+': ':'')+(i.note||'')).join(' / ')||a.why);
+    h+=`<div class="cmprow"><span class="lvb ${LVC(a.level)}">${a.level}</span><div class="b">${same?esc(x.k):d.b}</div><div class="a${same?' same':''}">${same?'✓ 直すところなし':d.a}</div>${!same&&why?`<div class="why">${esc(why)}</div>`:''}</div>`;
+  }
+  body.innerHTML=h;
+}
+function queueCompare(){if($('wCompare').hidden)return;cancelAnimationFrame(cmpRaf);cmpRaf=requestAnimationFrame(renderCompare)}
+function openCompare(to){const box=$('wCompare');if(to)cmpTo=to;box.hidden=false;renderCompare();box.scrollIntoView({behavior:'smooth',block:'start'});const t=$('wText').value;if(sentSpans(t).some(x=>!ann[x.k]&&!x.tail))coach(true)}
+$('wCmpBtn').addEventListener('click',()=>{if($('wCompare').hidden)openCompare();else $('wCompare').hidden=true});
+$('wCmpClose').addEventListener('click',()=>{$('wCompare').hidden=true});
+$('wCmpView').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cmpView=b.dataset.v;renderCompare()}});
+$('wCmpTo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cmpTo=b.dataset.t;renderCompare()}});
 /* ---------- 写真で採点 ---------- */
 let photoOK=false,photoBusy=false;
 P.sample.then(async s=>{
@@ -1539,7 +1615,7 @@ function renderAnn(){
     html+=esc(t.slice(last,start))+`<mark class="an ${LVC(a.level)}" data-k="${esc(k)}" data-lv="${a.level}">${esc(k)}</mark>`;last=start+k.length;n++;
   }
   mir.innerHTML=html+esc(t.slice(last))+'\n ';
-  $('wAnnHint').hidden=!n;renderGradeState();
+  $('wAnnHint').hidden=!n;renderGradeState();queueCompare();
 }
 function annAt(x,y){
   for(const mk of $('wMirror').querySelectorAll('mark.an,mark.un'))for(const r of mk.getClientRects())if(x>=r.left-2&&x<=r.right+2&&y>=r.top-4&&y<=r.bottom+4)return mk;
