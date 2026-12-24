@@ -137,7 +137,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #pQuiz .kpq{scroll-margin-top:130px}
 .cdf{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;margin:8px 0;font-size:19px;line-height:1.6}.cdf>span{font-size:12px;color:var(--mute)}.cdf i,.cdf .gapw{font-style:normal}.cx{color:var(--red);background:rgba(255,107,94,.18);text-decoration:line-through;border-radius:3px;padding:0 1px}.cm{color:var(--ok);background:var(--okbg);border-bottom:2px solid var(--ok);border-radius:3px 3px 0 0;padding:0 1px}.gapw{color:var(--red)}
 .errs{margin:8px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}.errs summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:13px}.erow{display:grid;grid-template-columns:4em 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);line-height:1.6}.errs summary+.erow{margin-top:8px}.erow i{font-style:normal}.erow .en{font-size:16px}.enote{font-size:12px;color:var(--gold)}.esame{margin-top:8px;color:var(--red);font-weight:700;font-size:13px}
-.rpg{display:grid;grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr;gap:12px 16px;margin-top:10px;align-items:start}#rpGuide{grid-column:1;scroll-margin-top:172px}.rpw{grid-column:1}.rpmap{grid-column:2;grid-row:1/span 2;position:sticky;top:172px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.noguide .rpg{grid-template-columns:1fr}.noguide .rpmap{display:none}
+.rpg{display:grid;grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:auto 1fr;gap:12px 16px;margin-top:10px;align-items:start}#rpGuide{grid-column:1;scroll-margin-top:172px}.rpw{grid-column:1}.rpmap{grid-column:2;grid-row:1/span 2;position:sticky;top:172px;border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card2)}.noguide .rpg{grid-template-columns:1fr}.noguide .rpmap{display:none}
 .rpnow{border:1px solid var(--gold);border-radius:16px;padding:14px 16px;background:#1b1811;font-size:14px;line-height:1.7}.rph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:16px}.rph .pill{color:var(--gold);margin:0}.rpnow>div>b:first-child{color:var(--gold);font-size:12px;margin-right:4px}.rpnow>.rph>b{color:var(--ink)!important;font-size:16px!important}.rpja{font-size:16px}.rpf .en{font-size:17px;color:var(--gold)}
 .rpc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.rpc>div{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--card);font-size:14px;line-height:1.5}.rpc small{display:block;font-size:11px;color:var(--mute)}.rpc .en{display:block;color:var(--gold);letter-spacing:.02em}.rpc .ok{border-color:rgba(95,208,142,.45)}.rpc .ok small{color:var(--ok)}.rpc .cur{border-color:var(--gold);background:var(--goldbg)}.rpc .cur small{color:var(--gold);font-weight:700}
 .rpp{font-size:11px;color:var(--mute);margin:8px 0 2px}.rpp:first-child{margin-top:0}.rpi{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 6px;border-radius:8px;min-height:0;font-size:13px;font-weight:500;color:var(--mute)}.rpi.ok{color:var(--ink)}.rpi.ok b{color:var(--ok)}.rpi.fix b{color:var(--red)}.rpi.cur{background:var(--goldbg);color:var(--gold);font-weight:700}
@@ -151,9 +151,14 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .rprh{display:flex;gap:8px;align-items:center;width:100%;min-height:0;border:0;background:none;padding:2px 0;text-align:left;border-radius:6px}.rprh .stt{margin-left:auto;font-size:12px}.rpr.fix .stt{color:var(--red)}.rpr.ok .stt{color:var(--ok)}.rpr dl{display:grid;grid-template-columns:4.2em 1fr;gap:6px 10px;margin:6px 0 0}.rpr dt{font-size:12px;color:var(--mute);padding-top:3px}.rpr dd{margin:0}.rpr .okl{color:var(--mute);font-size:15px!important}
 .rpis{list-style:none;margin:0;padding:0}.rpis li+li{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.rpis .ty{display:inline-block;font-size:12px;font-weight:700;color:var(--red);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:8px}.rpis .en{font-size:16px}.rpis del,.rpnow del{color:var(--red)}.rpis ins,.rpnow ins{color:var(--ok);text-decoration:none}.rpbad{border:1px solid var(--red);border-radius:12px;padding:8px 12px;margin:8px 0}.rpbad>b{color:var(--red)!important;display:block}
 .rpr.gone{animation:rpgone .5s ease forwards}@keyframes rpgone{to{opacity:0;transform:translateY(-6px)}}.rpbt{margin:6px 0;font-size:13px}.rpbt summary{cursor:pointer;color:var(--ok)}
+.rpmap{max-height:calc(100vh - 190px);overflow:auto;scrollbar-width:thin}.rpft{font-size:12px;font-weight:700;margin:0 0 6px}
+.rpbx{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 8px}.rpbx.full{border-color:rgba(95,208,142,.5)}.rpbx.here{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.rpbx .rpp{display:inline;font-size:13px;font-weight:700;color:var(--ink);margin:0}.rpbx.here .rpp{color:var(--gold)}.rprl{display:inline;font-size:11px;color:var(--mute);margin-left:6px}
+.rpbx .rpi{position:relative;padding:3px 4px}.rpbx .rpi .rpn{position:relative;z-index:1}.rpbx .rpi+.rpi::before{content:"";position:absolute;left:14.5px;top:-6px;height:10px;width:2px;background:var(--line)}.rpbx .rpi+.rpi.ok::before{background:var(--ok)}
+.rpar{position:relative;height:27px;display:flex;align-items:center;padding-left:32px;font-size:11.5px;color:var(--gold)}.rpar::before{content:"";position:absolute;left:18px;top:0;bottom:6px;width:2px;background:var(--gold)}.rpar::after{content:"";position:absolute;left:13px;bottom:1px;border:6px solid transparent;border-top:8px solid var(--gold);border-bottom:0}
+.rpc{column-gap:22px!important}.rpc>div{position:relative}.rpc>div+div::before{content:"→";position:absolute;left:-19px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:14px}
 .rpnl{list-style:none;padding:0}.rpnl li{margin:8px 0}.rptg{font-size:12.5px;color:var(--gold);margin-left:6px}
 .rpr{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 14px;margin-top:8px;font-size:14px;line-height:1.6}.rpr.ok{border-color:var(--ok)}.rpr.fix{border-color:var(--red)}.rpr .en{font-size:16px}.rpr del{color:var(--red)}.rpr ins{color:var(--ok);text-decoration:none;border-bottom:2px solid var(--ok)}.rpr .why{color:var(--mute)}.rpr summary{cursor:pointer;color:var(--gold);font-size:13px}
-@media(max-width:900px){.rpg{grid-template-columns:1fr}.rpmap{grid-column:1;grid-row:auto;order:3;position:static}}
+@media(max-width:900px){.rpg{grid-template-columns:1fr}.rpmap{max-height:none!important;grid-column:1;grid-row:auto;order:3;position:static}}
 .cnote{margin:4px 0;padding:0;list-style:none}.cnote li{margin:3px 0}.cnote b{display:inline-block;font-size:12px;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:4px}.cwhy{margin-top:6px;line-height:1.7}
 .flow{display:flex;gap:6px;align-items:stretch;position:sticky;top:80px;z-index:6;flex-wrap:wrap;padding:10px 12px}
 .flow .st{flex:1 1 0;min-width:112px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;color:var(--mute);font-size:13px;line-height:1.3;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
@@ -1206,7 +1211,7 @@ function openRepro(){
     <div class="rpg"><div id="rpGuide"><div id="rpNow" class="rpnow"></div></div>
     <div class="rpw"><div class="rpt"><div id="rpBk" aria-hidden="true"></div><textarea id="wReproIn" spellcheck="false" placeholder="Dear ...">${esc((f.reproDraft)||'')}</textarea></div>
     <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-rp="check">確認する</button><span class="mute" id="wReproWc"></span></div><div id="rpFb"></div></div>
-    <nav id="rpMap" class="rpmap" aria-label="文章の設計図"></nav></div><div id="wReproRes"></div><div id="rpTip" hidden></div>`;
+    <nav id="rpMap" class="rpmap" aria-label="文章の流れ図"></nav></div><div id="wReproRes"></div><div id="rpTip" hidden></div>`;
   const ta=$('wReproIn');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const wcU=()=>{$('wReproWc').textContent=wc(ta.value)+' words'};wcU();
   let dt=0;ta.addEventListener('input',()=>{wcU();clearTimeout(dt);dt=setTimeout(()=>flowSet('reproDraft',ta.value),800);clearTimeout(rpT);rpT=setTimeout(rpCheck,500);rpRender();rpFeed()});
   for(const ev of ['keyup','click'])ta.addEventListener(ev,rpRender);ta.addEventListener('input',()=>rpHover(-1));
@@ -1270,14 +1275,21 @@ function rpChunkAt(st,typing,here){
     return q}
   if(L>=0)return full?L+1:L;
   let n=0;for(let i=0;i<cs.length;i++){n+=rpW(cs[i].en).length;if(T.length<n)return i}return cs.length}
+/* 流れ図の矢印に出す「読み手の疑問」と、箱の役割 */
+const RPROLE=[[/他|反論|相手|譲歩/,'ほかの意見は?','議論に加わる'],[/理由|根拠/,'なぜそう思う?','意見を支える'],[/例|体験/,'たとえば?','説得力を足す'],[/影響|困/,'それでどう困っている?','対応が必要だと伝える'],[/お願い|依頼|要望|質問/,'では何をしてほしい?','してほしい行動を伝える'],[/提案|解決/,'ではどうする?','解決策を出す'],[/締め|結び|お礼|感謝/,'最後に','感じよく終える'],[/まとめ|結論/,'つまり?','意見をもう一度示す'],[/意見|立場|主張/,'あなたの考えは?','質問に答える'],[/書き出し|挨拶|あいさつ|導入/,'何の話?','何の用件かを伝える'],[/問題|状況|症状|説明|背景/,'何が起きている?','状況を分かってもらう'],[/本文|詳/,'くわしくは?','課題の指示に答える']];
+const rpRole=t=>{const r=RPROLE.find(x=>x[0].test(t));return r?[r[1],r[2]]:['','']};
 function rpRender(){
   const ta=$('wReproIn'),box=$('rpNow'),map=$('rpMap');if(!ta||!box||!rpOn)return;
   if(!rpSteps.length)return;
   const L=rpLocate(ta.value,ta.selectionStart||0);if(L.n!==rpDone){rpDone=L.n;rpPick=null}
   const N=rpSteps.length,i=rpPick!=null?rpPick:L.at,st=rpSteps[i];
   rpPaint(L);rpMarkFb(L);
-  map.innerHTML=rpSteps.map((x,k)=>{const d=L.done.get(k),c=d&&rpChk[d],bad=rpBad(c,d),fly=d&&rpFly.has(d),cls=(k===i?'cur ':'')+(d?(bad?'fix':fly?'':'ok'):'');
-    return `${k===0||rpSteps[k-1].part!==x.part?`<div class="rpp">${esc(x.part)}</div>`:''}<button type="button" class="rpi ${cls}" data-rps="${k}"${k===i?' aria-current="step"':''}><i class="rpn">${k+1}</i><span>${esc(x.t)}</span><b>${bad?'△':fly?'…':d?'✓':k===i?'▶':''}</b>${bad?`<small>${esc(rpShort(c,d))}</small>`:''}</button>`}).join('');
+  const node=k=>{const x=rpSteps[k],d=L.done.get(k),c=d&&rpChk[d],bad=rpBad(c,d),fly=d&&rpFly.has(d),cls=(k===i?'cur ':'')+(d?(bad?'fix':fly?'':'ok'):'');
+    return `<button type="button" class="rpi ${cls}" data-rps="${k}"${k===i?' aria-current="step"':''}><i class="rpn">${k+1}</i><span>${esc(x.t)}</span><b>${bad?'△':fly?'…':d?'✓':k===i?'▶':''}</b>${bad?`<small>${esc(rpShort(c,d))}</small>`:''}</button>`};
+  const parts=[];rpSteps.forEach((x,k)=>{const q=parts[parts.length-1];q&&q.part===x.part?q.ks.push(k):parts.push({part:x.part,ks:[k]})});
+  map.innerHTML='<div class="rpft">文章の流れ</div>'+parts.map((q,n)=>{const [ask,role]=rpRole(q.part),all=q.ks.every(k=>L.done.has(k)&&!rpBad(rpChk[L.done.get(k)],L.done.get(k)));
+    return `${n?`<div class="rpar"><span>${ask?`「${esc(ask)}」`:''}</span></div>`:''}<section class="rpbx${q.ks.includes(i)?' here':all?' full':''}"><div class="rpp">${esc(q.part)}</div>${role?`<div class="rprl">${esc(role)}</div>`:''}${q.ks.map(node).join('')}</section>`}).join('');
+  if(rpRender.i!==i){rpRender.i=i;const e=map.querySelector('.here');if(e&&map.scrollHeight>map.clientHeight)map.scrollTop=Math.max(0,e.offsetTop-44)}
   if(!st){box.innerHTML='<div class="rph"><b>最後の文まで書けました</b></div><p style="margin:6px 0 0">右で印がない番号はまだ書いていない文、「△」は直すところがある文です。△の理由は、下の同じ番号のところに書いてあります。よければ「確認する」を押してください。</p>';return}
   const typing=rpPick!=null&&rpPick!==L.at?(L.done.get(i)||''):L.typing,foc=L.foc&&L.foc.step===i&&(rpPick==null||rpPick===L.at)?L.foc:null,ca=foc?rpChunkAt(st,foc.upto,true):rpChunkAt(st,typing),h=rpHint[i]||0,ini=t=>t.split(/\s+/).map(w=>w.replace(/[A-Za-z']+/g,x=>x[0]+'_'.repeat(x.length-1))).join(' ');
   box.innerHTML=`<div class="rph"><span class="pill">${foc?'見ている文':rpPick!=null?'選んだ文':'いまここ'}</span><i class="rpn">${i+1}</i><b>${esc(st.part)} → ${esc(st.t)}</b><span class="mute">${i+1}/${N}文目</span></div>
@@ -1342,7 +1354,7 @@ function rpFeed(){
   rpOld=next;
   if(!rows.length){el.innerHTML='';return}
   let part='';const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k)),nb=next.length;
-  el.innerHTML=`<div class="rpfh"><b>直す文${nb?` ${nb}つ`:''}</b><span class="mute">直すと消えます ・ 番号は右の設計図・答案と同じ。押すと答案のその文を選びます</span></div>`+rows.map(({x,k,c,err,st:stt,gone})=>{
+  el.innerHTML=`<div class="rpfh"><b>直す文${nb?` ${nb}つ`:''}</b><span class="mute">直すと消えます ・ 番号は右の流れ図・答案と同じ。押すと答案のその文を選びます</span></div>`+rows.map(({x,k,c,err,st:stt,gone})=>{
     const st=rpSteps[x.step],hd=st.part!==part?`<div class="rpp">${esc(part=st.part)}</div>`:'';
     const top=`<button type="button" class="rprh" data-rpg="${x.start},${x.start+x.k.length}"><i class="rpn">${x.step+1}</i><b>${esc(st.t)}</b><span class="stt">${gone!=null?'✓ 直りました':stt}</span></button>`;
     if(gone!=null)return hd+`<div data-s="${x.step}" class="rpr ok gone" style="animation-delay:${1200-gone}ms">${top}</div>`;
