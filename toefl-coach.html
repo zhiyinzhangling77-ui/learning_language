@@ -180,7 +180,9 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .wg[data-exam] #wPaper>:not(#wText){visibility:hidden}.alt .seg{width:max-content;max-width:100%}
 .bhint{font-size:13px;color:var(--mute);margin:0 0 12px}.bhint b{color:var(--gold)}.kitb{display:block;width:100%;text-align:left;border-radius:12px;margin-top:6px;padding:8px 12px;font-family:Literata,Georgia,serif;font-weight:400;font-size:15px}.kitb small{display:block;color:var(--gold);font-size:12px}.wg:not([data-step="1"]) #wKit,.wg[data-exam] #wKit{display:none}
 .qt{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px}.qt b{color:var(--gold)}.qt ol{margin:6px 0;padding-left:22px}.qt small{display:block;color:var(--mute);margin-top:6px}
-.gimgs{display:flex;gap:8px;flex-wrap:wrap}.gimgs span{position:relative;margin-top:10px}.gimgs img{height:84px;border-radius:10px;border:1px solid var(--line);display:block}.gimgs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:12px}#gText{min-height:130px}.gi .strans{min-height:110px;width:100%;box-sizing:border-box;font-size:16px}.gi .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:12px}.gi .two .strans{min-height:210px}.gi label>span{display:block;font-size:13px;color:var(--gold);margin-bottom:6px}.gi details{margin-top:12px}.gi summary{cursor:pointer;font-size:13px;color:var(--mute)}.gi details .strans{margin-top:8px;width:100%}
+.gimgs{display:flex;gap:8px;flex-wrap:wrap}.gimgs span{position:relative;margin-top:10px}.gimgs img{height:84px;border-radius:10px;border:1px solid var(--line);display:block}.gimgs button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:12px}.gi .two,#gIn .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}.gbox .strans{width:100%;box-sizing:border-box;min-height:230px;margin-top:8px;font-size:16px}.gbox.q{margin-top:14px}.gbox.q .strans{min-height:84px}.gbox b{color:var(--gold)}.gbox.on .strans{border-color:var(--gold)}.gi .strans{min-height:110px;width:100%;box-sizing:border-box;font-size:16px}.gi .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:12px}.gi .two .strans{min-height:210px}.gi label>span{display:block;font-size:13px;color:var(--gold);margin-bottom:6px}.gi details{margin-top:12px}.gi summary{cursor:pointer;font-size:13px;color:var(--mute)}.gi details .strans{margin-top:8px;width:100%}
+.link2{border:0;background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:6px 8px}.gold1>summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 4px}
+.sown{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}.sown b{color:var(--gold);font-size:14px}.sown .strans{width:100%;box-sizing:border-box;min-height:84px;margin-top:8px}
 .imp{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.imp textarea{width:100%;box-sizing:border-box;min-height:150px}
 .wg:not([data-step="1"]){min-height:calc(100vh - 168px)}.center>:is(.cmp,.hsa,.study,.repro){margin-top:0}#spFb p{margin:10px 0}#spFb .sph{margin:14px 0 0!important}#wActs #wSubmit{order:-1}#wActs #wPhoto{display:none}.phist summary{cursor:pointer;color:var(--gold);font-size:12.5px;margin-top:6px}.rpnl{margin:4px 0}.flow[hidden]{display:none}.wg,#wCompare,#wResult,#sResult,#spFb{scroll-margin-top:96px}#lVaultCard{scroll-margin-top:16px}
 .wg:not([data-step="1"]) :is(#wBar,#wPaper,#wAnnHint,#wActs,#wDrop,#wPhotoNote,#wJa,#wAsk),.wg:not([data-step="1"])>.margin,.wg:not([data-step="1"])~#wResult{display:none!important}
@@ -349,9 +351,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <div class="brand"><i aria-hidden="true"></i>TOEFL コーチ</div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+    <button role="tab" data-tab="grade" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6v3H9zM6 5H5v16h14V5h-1"/><path d="M8.5 14l2.5 2.5 4.5-5"/></svg>採点</button>
     <button role="tab" data-tab="writing" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Writing</button>
     <button role="tab" data-tab="speaking" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speaking</button>
-    <button role="tab" data-tab="grade" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6v3H9zM6 5H5v16h14V5h-1"/><path d="M8.5 14l2.5 2.5 4.5-5"/></svg>採点</button>
     <button role="tab" data-tab="phrases" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>表現帳</button>
     <button role="tab" data-tab="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>記録</button>
   </nav>
@@ -383,9 +385,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
     </div>
   </div>
   <div class="hgrid">
+    <button class="link" id="hGoGrade" type="button"><span class="ic g">✓</span><span><b>貼り付けて採点</b><br><span class="mute">自分の答えと High-Scoring Answer を貼る</span></span><span class="mute">›</span></button>
     <button class="link" id="hReview" type="button"><span class="ic">▶</span><span><b>今日の復習</b><span class="pill" id="hReviewPill" style="color:var(--red)">0問</span><br><span class="mute" id="hReviewSub">採点すると、使える表現がここにたまります</span></span><span class="mute">›</span></button>
     <button class="link" id="hGoWrite" type="button"><span class="ic g">✎</span><span><b id="hWriteT">Writing を練習する</b><br><span class="mute" id="hWriteSub">7分でメールを1本書く</span></span><span class="mute">›</span></button>
-    <button class="link" id="hGoGrade" type="button"><span class="ic g">✓</span><span><b>解いた問題を採点する</b><br><span class="mute">教材やほかのアプリの問題を貼るだけ</span></span><span class="mute">›</span></button>
     <button class="link" id="hGoSpeak" type="button"><span class="ic b">●</span><span><b>Speaking を練習する</b><br><span class="mute">45秒で質問に答える</span></span><span class="mute">›</span></button>
   </div>
   <div class="hgrid">
@@ -438,7 +440,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="pwrap" id="wPaper"><div class="paper mirror" id="wMirror" aria-hidden="true"></div><textarea id="wText" class="paper" spellcheck="false" autocapitalize="sentences" aria-label="答案" placeholder="Dear ...,&#10;&#10;I hope you're doing well. I'm writing because ..."></textarea></div>
       <p class="annhint" id="wAnnHint" hidden>下線の文にカーソルを合わせる(スマホはタップ)と、<b>その文が何点レベルか・理由・5点にする方法</b>が文の上に出ます。<span class="lg"><i class="l2"></i>1〜2点 <i class="l3"></i>3点 <i class="l4"></i>4点 <i class="l5"></i>5点</span></p>
       <div id="annTip" class="anntip" hidden role="tooltip"></div>
-      <div class="bar" id="wActs"><button id="wPhoto" hidden title="手書き・印刷の答案の写真を読み取って採点します。貼り付け(Ctrl+V)やドラッグでもOK">📷 写真で採点</button><input type="file" id="wPhotoIn" accept="image/*" multiple hidden><button id="wCmpBtn" title="自分の文と添削後の文を並べて見比べます">⇄ 添削前後を比べる</button><button id="wCheck">未採点の文を採点</button><button id="wSubmit" class="coral">提出して採点</button></div>
+      <div class="bar" id="wActs"><button id="wPhoto" hidden title="手書き・印刷の答案の写真を読み取って採点します。貼り付け(Ctrl+V)やドラッグでもOK">📷 写真で採点</button><input type="file" id="wPhotoIn" accept="image/*" multiple hidden><button id="wCmpBtn" title="自分の文と添削後の文を並べて見比べます">⇄ 添削前後を比べる</button><button id="wCheck">未採点の文を採点</button><button id="wHS">High-Scoring Answer を貼る</button><button id="wSubmit" class="coral">提出して採点</button></div>
       <div class="dropz" id="wDrop" hidden tabindex="0" role="button" aria-label="答案の写真を追加"><b>📷 答案の写真をここにドラッグ&ドロップ</b><span>または Ctrl+V(Mac は ⌘+V)で貼り付け ・ クリックして選択</span><button type="button" id="wPasteBtn">📋 コピーした画像を貼り付け</button></div>
       <div class="photoPrev" id="wPhotoNote" hidden></div>
       <div class="card cmp" id="wCompare" hidden>
@@ -470,11 +472,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
 <!-- Speaking -->
 <section class="view" id="v-grade" hidden>
   <div class="card" id="gIn">
-    <h2>解いた問題を採点する</h2>
-    <p class="mute" style="margin:4px 0 12px">問題と自分の答えを、文字でも画像でも、まとめて貼ってください。メール・ディスカッション・スピーキングのどれかは自動で見分けます。模範解答もあれば一緒にどうぞ。</p>
-    <textarea class="strans" id="gText" spellcheck="false" aria-label="問題と自分の答え" placeholder="ここに貼り付け(Ctrl+V)。スクリーンショットや、手書きの答案の写真でもOK"></textarea>
-    <div id="gImgs" class="gimgs"></div>
-    <div class="bar" style="margin-top:10px"><button type="button" class="gold" id="gRead">読み取る</button><button type="button" class="sm" id="gPick">画像を選ぶ</button><input type="file" id="gFile" accept="image/*" multiple hidden><button type="button" class="sm" id="gHand">自分で入力する</button><span class="msg" id="gMsg"></span></div>
+    <h2>貼り付けて採点</h2>
+    <p class="mute" style="margin:4px 0 12px">自分の答えと High-Scoring Answer を貼るだけです。文字でも画像でも、そのまま Ctrl+V(Mac は ⌘+V)で入ります。</p>
+    <div class="two"><div class="gbox" data-b="a"><div class="row" style="justify-content:space-between"><b>① 自分の答え</b><button type="button" class="sm" data-pick="a">画像を選ぶ</button></div><textarea class="strans" id="g_a" spellcheck="false" aria-label="① 自分の答え" placeholder="ここに自分の答えを貼る"></textarea><div class="gimgs" data-im="a"></div></div><div class="gbox" data-b="m"><div class="row" style="justify-content:space-between"><b>② High-Scoring Answer</b><button type="button" class="sm" data-pick="m">画像を選ぶ</button></div><textarea class="strans" id="g_m" spellcheck="false" aria-label="② High-Scoring Answer" placeholder="ここに模範解答を貼る(なくても採点できます)"></textarea><div class="gimgs" data-im="m"></div></div></div>
+    <div id="gOpt" hidden><div class="gbox q" data-b="q"><div class="row" style="justify-content:space-between"><b>③ 問題文(なくてもOK)</b><button type="button" class="sm" data-pick="q">画像を選ぶ</button></div><textarea class="strans" id="g_q" spellcheck="false" aria-label="③ 問題文(なくてもOK)" placeholder="貼ると、指示に全部答えたかまで正確に見られます。なければ答えから推測します"></textarea><div class="gimgs" data-im="q"></div></div><div class="bar" style="margin-top:10px"><select id="gKind" aria-label="問題の種類"><option value="">種類は自動で見分ける</option><option value="email">メール</option><option value="discussion">ディスカッション</option><option value="speaking">スピーキング</option></select></div></div>
+    <div class="bar" style="margin-top:14px"><button type="button" class="gold" id="gGo">採点する</button><button type="button" class="link2" id="gMore" aria-expanded="false">問題文も貼る(なくてもOK)</button><input type="file" id="gFile" accept="image/*" multiple hidden><span class="msg" id="gMsg"></span></div>
   </div>
   <div id="gList" class="col" style="margin-top:14px"></div>
 </section>
@@ -486,7 +488,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
   </div>
   <div class="sg" id="sLR" hidden></div>
   <div class="card flow" id="sFlow" style="margin-bottom:14px"></div>
-  <div class="card" id="sStep" hidden></div>
+  <div class="card" id="sStep" hidden></div><input type="file" id="sOwnF" accept="image/*" multiple hidden>
   <div class="sg" id="sMain">
     <div class="col">
       <div class="card">
@@ -502,7 +504,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="card col">
         <h3>文字起こし(タイプやキーボードの音声入力でも OK)</h3>
         <textarea id="sTrans" class="strans" spellcheck="false" aria-label="回答の文字起こし"></textarea>
-        <div class="bar"><button id="sGrade" class="coral">採点する</button><button id="sClear" class="sm">クリア</button><span class="msg" id="sMsg"></span></div>
+        <div class="bar"><button id="sGrade" class="coral">採点する</button><button id="sClear" class="sm">クリア</button><button id="sPrev2" class="sm" hidden>前の答えに戻す</button><span class="msg" id="sMsg"></span></div>
       </div>
       <div class="card ja" id="sJa" data-target="sTrans" data-mode="speaking"></div>
       <div class="card ask" id="sAsk" data-mode="speaking"></div>
@@ -710,7 +712,7 @@ function showTab(name){
   for(const v of TABS)$('v-'+v).hidden=v!==name;
   if(name==='writing')queueAnn();
   if(name==='home')renderHome();if(name==='grade')renderGrade();if(name==='log')renderLog();if(name==='phrases')renderPhrases();
-  history.replaceState(null,'',name==='home'?location.pathname+location.search:'#'+name);
+  history.replaceState(null,'',name==='grade'?location.pathname+location.search:'#'+name);
   window.scrollTo(0,0);
 }
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>showTab(b.dataset.tab));
@@ -1670,7 +1672,7 @@ function renderModel(){
       <textarea id="wModelIn" placeholder="ここに模範解答をコピペ(貼り付けると自動で保存して表現を取り出します)&#10;&#10;Dear Ms. Green,&#10;I hope you are doing well. ...">${esc(m?m.text:'')}</textarea>
       <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-md="save"${modelBusy?' disabled':''}>${modelBusy?'表現を取り出し中…':'保存して表現を取り出す'}</button>${photoOK?'<button type="button" data-md="img">📷 画像から読み取る</button>':''}<input type="file" id="wModelImg" accept="image/*" multiple hidden></div>`;
     $('wModelImg').addEventListener('change',e=>{photoGrade(e.target.files,true);e.target.value=''});return}
-  box.innerHTML=`<div class="hh"><h3>High-Scoring Answer</h3><div class="row"><button type="button" class="sm" data-md="copy">コピー</button><button type="button" class="sm" data-md="cmp">⇄ 自分の答案と比べる</button><button type="button" class="sm" data-md="edit">編集</button><button type="button" class="sm" data-md="del">削除</button></div></div>
+  box.innerHTML=`<div class="hh"><h3>High-Scoring Answer</h3><div class="row"><button type="button" class="sm" data-md="copy">コピー</button><button type="button" class="sm" data-md="cmp">⇄ 自分の答案と比べる</button><button type="button" class="sm" data-md="edit">貼り替える・編集</button><button type="button" class="sm" data-md="del">削除</button></div></div>
     <div class="model">${markModel(m.text,m.phrases)}</div>${modelBusy?'<p class="mute">表現を取り出しています…</p>':m.phrases&&m.phrases.length?`<div class="bar" style="margin-top:8px"><button type="button" class="sm" data-md="more">➕ もっと取り出す(全部で最大25個)</button><span class="mute" style="font-size:12px">取り出した表現 ${m.phrases.length}個 → ③で確認・④で穴埋め</span></div>`:'<div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-md="extract">使える表現を取り出す</button></div>'}`;
   if(m.phrases&&m.phrases.length&&!modelBusy){
     for(const p of m.phrases)if(!p._id||!phrases[p._id]){const f=Object.values(phrases).find(o=>o.en===p.en)||phrasesIn(p.en)[0];if(f)p._id=f.id}
@@ -1718,7 +1720,7 @@ Return ONLY JSON: {"phrases":[{"en":"reusable chunk or frame with ~ for the topi
 }
 $('wModel').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const a=b.dataset.md;
   if(a==='save')saveModel($('wModelIn').value);
-  if(a==='edit'){modelEdit=true;renderModel()}
+  if(a==='edit'){modelEdit=true;renderModel();$('wModelIn').focus();$('wModelIn').select()}
   if(a==='img')$('wModelImg').click();
   if(a==='cancel'){modelEdit=false;renderModel();if(curModel())openCompare('model')}
   if(a==='extract'){const m=curModel();if(m)saveModel(m.text)}
@@ -1808,7 +1810,7 @@ Task currently open in the app (${kindLabel(task.kind)}): ${(task.text||'').slic
 3) Decide whether the answer responds to the task currently open in the app (same situation and recipient).
 4) If the image shows a high-scoring / sample / model answer (labelled e.g. "High-Scoring Answer", "Sample Response", "模範解答"), that is NOT the learner's answer: put it in "model" exactly, and leave "text" empty unless the learner's own answer is also shown.
 ${asModel?'IMPORTANT: The learner says this image is the HIGH-SCORING SAMPLE answer for the task. Put the answer text in "model" and leave "text" empty.\n':''}Return JSON only: {"text":"the transcribed answer, or empty if only a task is shown","model":"the high-scoring sample answer if shown, else empty","unclear":["words you were unsure about"],"note":"short Japanese note about readability, or empty","sameTask":true,"taskSource":"printed|inferred","task":{"kind":"email|discussion","title":"日本語の短いタイトル","text":"for email: situation paragraph in English, a blank line, then 'Write an email to NAME. In your email, do the following:'. For discussion: 'Professor NAME:\\n...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...'","tasks":["for email: the three bullet instructions in English; for discussion: 自分の立場をはっきり述べる, 理由と具体例を書く, 他の学生の意見に触れて、新しい視点を加える"]}}`,{images:imgs,modelTier:'complex'});
-    if(asModel&&r&&!r.model&&r.text){r.model=r.text;r.text=''}
+    if(asModel&&r){r.model=r.model||r.text;r.text='';r.sameTask=true}
     const t=String((r&&r.text)||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim();
     const nt=r&&r.task;let switched='';
     if(r&&r.sameTask===false&&nt&&nt.text&&Array.isArray(nt.tasks)&&nt.tasks.length){
@@ -1875,7 +1877,7 @@ const wc=t=>(String(t||'').match(/[A-Za-z]+/g)||[]).length;
 const isEditable=el=>!!(el&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT'||el.isContentEditable));
 document.addEventListener('paste',async e=>{
   if(curTab!=='writing'||wMode==='build')return;
-  const dt=e.clipboardData,inModel=!!(e.target&&e.target.closest&&e.target.closest('#wModel'));
+  const dt=e.clipboardData,inModel=wStep===2||!!(e.target&&e.target.closest&&e.target.closest('#wModel'));
   const txt=dt?dt.getData('text/plain'):'';
   // 文字がコピーされているときは文字を優先(Word やWebページは画像も一緒に入れることがある)
   if(wc(txt)>=8){
@@ -1908,7 +1910,7 @@ window.addEventListener('drop',async e=>{
   let fs=imgFiles(dt);
   if(!fs.length&&dt&&dt.files&&dt.files.length){$('wMsg').textContent='画像ファイル(JPG・PNG など)をドロップしてください。';return}
   if(!fs.length)fs=await imgFromUrl(dt);
-  if(fs.length)photoGrade(fs,!!(e.target&&e.target.closest&&e.target.closest('#wModel')));
+  if(fs.length)photoGrade(fs,wStep===2||!!(e.target&&e.target.closest&&e.target.closest('#wModel')));
 });
 $('wText').addEventListener('input',()=>{
   words();saveDraft();clearTimeout(scoreT);scoreT=setTimeout(updateWScore,250);
@@ -2013,9 +2015,9 @@ function sHead(t,sub,btn){return `<div style="display:flex;justify-content:space
 function renderSStep(){
   const box=$('sStep'),m=sModel(),n=sStepN;
   if(!m){box.innerHTML=sHead(['','','② 模範解答と比べる','③ 使える表現','④ 穴埋め問題','⑤ もう一度話す'][n],'模範解答がまだありません。①で話して採点すると、あなたの考えを生かした模範解答ができます。ここで先に作ることもできます。')+
-    `<div class="bar" style="margin-top:12px"><button type="button" class="gold" data-sm="ai"${sModelBusy?' disabled':''}>${sModelBusy?'作っています…':'AIで模範解答を作る'}</button><button type="button" data-sgo="1">① で話す</button></div><p class="mute" style="font-size:13px;margin:14px 0 4px">問題集の模範解答があれば貼り付けられます。</p><textarea class="strans" id="sModelIn" style="min-height:110px" aria-label="模範解答" placeholder="In my opinion, ..."></textarea><div class="bar" style="margin-top:8px"><button type="button" class="sm" data-sm="own"${sModelBusy?' disabled':''}>保存して表現を取り出す</button></div><p class="msg">${esc(sModelErr)}</p>`;return}
+    `<div class="bar" style="margin-top:12px"><button type="button" class="gold" data-sm="ai"${sModelBusy?' disabled':''}>${sModelBusy?'作っています…':'AIで模範解答を作る'}</button><button type="button" data-sgo="1">① で話す</button></div>`+sOwnHTML(false);return}
   const list=sList();
-  if(n===2){const t=$('sTrans').value.trim();box.innerHTML=sHead('② 模範解答と比べる','緑 = 使えた表現 ・ 金色 = まだ使っていない表現',`<div class="row">${tts?'<button type="button" class="sm" data-sm="play">模範解答を聞く</button>':''}<button type="button" class="gold sm" data-sgo="3">③ 表現を確認 →</button></div>`)+useSeg()+modelPair(t,m,'あなたの答え(文字起こし)',list,(sDraft()||{}).suse==='fix'?'自分の答えを直した版':'模範解答')+noteHTML();sFlowSet('s2',stamp());return}
+  if(n===2){const t=$('sTrans').value.trim();box.innerHTML=sHead('② 模範解答と比べる','緑 = 使えた表現 ・ 金色 = まだ使っていない表現',`<div class="row">${tts?'<button type="button" class="sm" data-sm="play">模範解答を聞く</button>':''}<button type="button" class="gold sm" data-sgo="3">③ 表現を確認 →</button></div>`)+useSeg()+modelPair(t,m,'あなたの答え(文字起こし)',list,(sDraft()||{}).suse==='fix'?'自分の答えを直した版':'模範解答')+sOwnHTML(true)+noteHTML();sFlowSet('s2',stamp());return}
   if(n===3||n===4){
     box.innerHTML=sHead(n===4?`④ 穴埋め問題(${list.length}問)`:`③ 使える表現(${list.length}個)`,n===4?'声に出しながら答えると、⑤で口から出やすくなります。':'',n===4?'<button type="button" class="gold sm" data-sgo="5">⑤ もう一度話す →</button>':'<button type="button" class="gold sm" data-sgo="4">④ 穴埋めに進む →</button>');
     if(!list.length){box.innerHTML+=useSeg()+(sModelErr?`<p class="msg">${esc(sModelErr)}</p><button type="button" class="sm" data-sm="phr">もう一度取り出す</button>`:'<p class="empty">使える表現を取り出しています…</p>');if(!sModelErr&&!sModelBusy)sMakeModel(m.text);return}
@@ -2182,8 +2184,20 @@ const busyLR=()=>lrPh==='play'||lrPh==='talk'||lrMode==='test'&&lrPh!=='idle'&&l
 const lrPut=o=>{const {s,...rest}=o;return s?{...rest,sj:JSON.stringify(s)}:rest};
 store.list('repeat').then(r=>{for(const [k,v] of Object.entries(r)){let s;try{s=v.sj?JSON.parse(v.sj):null}catch(e){}const {sj,...o}=v;lrData[k]={...o,...(s?{s}:{}),got:{...(o.got||{}),...lrGot(k)}}}if(lrPh==='idle')renderLR()}).catch(()=>{});
 
+function renderSPrev(){const d=sDraft(),v=d&&d.prev;$('sPrev2').hidden=!v||!v.text||v.text===$('sTrans').value.trim()}
+$('sPrev2').addEventListener('click',()=>{const d=sDraft();if(!d||!d.prev)return;const c=$('sTrans').value.trim();$('sTrans').value=d.prev.text;updateSScore();saveSDraft();sPut({prev:c?{text:c}:null});renderSPrev()});
+/* Speaking ②: High-Scoring Answer はいつでも貼れる・貼り替えられる */
+function sOwn(t){t=gClean(t);if(wc(t)<15){sModelErr='もう少し長い模範解答を貼り付けてください。';if($('sOwnM'))$('sOwnM').textContent=sModelErr;return}sModelErr='';sPut({smodel:{text:t,phrases:[],book:true},suse:'model'});renderSStep();renderSFlow();sMakeModel(t)}
+async function sOwnImg(f){const m=$('sOwnM');if(m)m.textContent='画像を読み取り中…';const q=curQ;try{const t=await gOcr(f,'a high-scoring sample answer');if(curQ===q)sOwn(t)}catch(e){if($('sOwnM'))$('sOwnM').textContent='読み取れませんでした: '+errText(e)}}
+const sOwnHTML=has=>`<div class="sown"><b>${has?'High-Scoring Answer を貼り替える':'High-Scoring Answer を貼る'}</b><textarea class="strans" id="sModelIn" aria-label="High-Scoring Answer" placeholder="ここに貼り付けると、自動で保存して表現を取り出します(画像の Ctrl+V もOK)"></textarea><div class="bar" style="margin-top:8px"><button type="button" class="sm" data-sm="own">保存して表現を取り出す</button><button type="button" class="sm" data-sm="img">画像を選ぶ</button><span class="msg" id="sOwnM">${esc(sModelErr)}</span></div></div>`;
+$('sOwnF').addEventListener('change',e=>{if(e.target.files.length)sOwnImg(e.target.files);e.target.value=''});
+document.addEventListener('paste',e=>{if(curTab!=='speaking'||!$('sLR').hidden||sStepN===1)return;const dt=e.clipboardData,f=imgFiles(dt),t=dt?dt.getData('text/plain'):'',inn=e.target.id==='sModelIn';
+  if(f.length&&wc(t)<8){if(inn||sStepN===2){e.preventDefault();sOwnImg(f)}return}
+  if(inn){setTimeout(()=>{const x=$('sModelIn');if(x&&wc(x.value)>=15)sOwn(x.value)},0);return}
+  if(sStepN===2&&!isEditable(document.activeElement)&&wc(t)>=25){e.preventDefault();sOwn(t)}});
+
 /* ---------- 採点タブ: 教材などで解いた新しい問題を貼って、読み取り → 確認 → 採点 ---------- */
-let gL=[],gF=[],gBusy=false;try{gL=JSON.parse(localStorage.getItem('toeflCoach.gradeList')||'[]')}catch(e){}
+let gL=[],gF={a:[],m:[],q:[]},gBox='a',gBusy=false;try{gL=JSON.parse(localStorage.getItem('toeflCoach.gradeList')||'[]')}catch(e){}
 const GK={email:'メール',discussion:'ディスカッション',speaking:'スピーキング'},gKeep=()=>{try{localStorage.setItem('toeflCoach.gradeList',JSON.stringify(gL.slice(0,12)))}catch(e){}};
 const gClean=t=>String(t||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim(),gNewId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const gGuess=(q,a)=>/write an email|in your email/i.test(q)||/^\s*(dear|hi|hello)\b[^\n]*\n/i.test(a)?'email':/professor|classmate|discussion|your post/i.test(q)?'discussion':'speaking';
@@ -2193,17 +2207,18 @@ function gTasks(q){const l=q.split('\n').map(x=>x.trim()).filter(Boolean),b=l.fi
 const gFull=x=>{const q=gClean(x.q),t=(x.tasks||[]).map(gClean).filter(z=>z&&!q.includes(z)).slice(0,5);return x.kind==='email'&&t.length?q+'\n\n'+t.map(z=>'• '+z).join('\n'):q};
 function gDraft(x){return x.did?drafts[x.did]:null}
 function renderGrade(){
-  $('gImgs').innerHTML='';gF.forEach((f,i)=>{const s=document.createElement('span'),im=document.createElement('img'),b=document.createElement('button');im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);im.alt='貼り付けた画像 '+(i+1);b.type='button';b.textContent='×';b.setAttribute('aria-label','この画像を消す');b.onclick=()=>{gF.splice(i,1);renderGrade()};s.append(im,b);$('gImgs').append(s)});
-  $('gList').innerHTML=gL.map((x,i)=>{const d=gDraft(x),sc=d&&(typeof d.score==='number'?d.score:d.sres&&d.sres.score);
+  for(const k in gF){const h=$('gIn').querySelector(`[data-im="${k}"]`);h.innerHTML='';gF[k].forEach((f,i)=>{const s=document.createElement('span'),im=document.createElement('img'),b=document.createElement('button');im.src=URL.createObjectURL(f);im.onload=()=>URL.revokeObjectURL(im.src);im.alt='貼り付けた画像 '+(i+1);b.type='button';b.textContent='×';b.setAttribute('aria-label','この画像を消す');b.onclick=()=>{gF[k].splice(i,1);renderGrade()};s.append(im,b);h.append(s)})}
+  const hs=$('gList').querySelector('.gold1'),hist=hs&&hs.open,card=x=>{const d=gDraft(x),sc=d&&(typeof d.score==='number'?d.score:d.sres&&d.sres.score);
     return `<div class="card gi" data-g="${esc(x.id)}"><div class="bar"><select data-f="kind" aria-label="問題の種類">${Object.entries(GK).map(([k,l])=>`<option value="${k}"${x.kind===k?' selected':''}>${l}</option>`).join('')}</select><b>${esc(x.title||'新しい問題')}</b>${typeof sc==='number'?`<span class="pill" style="color:var(--gold)">${sc} / 5</span>`:''}<button type="button" class="sm" data-ga="del" style="margin-left:auto">消す</button></div>
      ${x.note?`<p class="mute" style="font-size:13px;margin:8px 0 0">${esc(x.note)}</p>`:''}
-     <div class="two"><label><span>問題</span><textarea class="strans" data-f="q" spellcheck="false">${esc(x.q)}</textarea></label><label><span>自分の答え(採点する前に、読み取りの間違いがないか確認)</span><textarea class="strans" data-f="a" spellcheck="false">${esc(x.a)}</textarea></label></div>
-     <details${x.model?' open':''}><summary>模範解答(あれば)</summary><textarea class="strans" data-f="model" spellcheck="false" aria-label="模範解答">${esc(x.model||'')}</textarea></details>
-     <div class="bar" style="margin-top:12px"><button type="button" class="coral" data-ga="go">${typeof sc==='number'?'もう一度採点する':'採点する'}</button>${x.did&&d?'<button type="button" class="sm" data-ga="open">この問題を開く</button>':''}<span class="msg"></span></div></div>`}).join('')}
+     <details class="gd"${typeof sc==='number'?'':' open'}><summary>${typeof sc==='number'?'問題と答えを見る・直す':'内容を確認する'}</summary><div class="two"><label><span>問題</span><textarea class="strans" data-f="q" spellcheck="false">${esc(x.q)}</textarea></label><label><span>自分の答え(採点する前に、読み取りの間違いがないか確認)</span><textarea class="strans" data-f="a" spellcheck="false">${esc(x.a)}</textarea></label></div>
+     <label style="display:block;margin-top:12px"><span>High-Scoring Answer(あれば)</span><textarea class="strans" data-f="model" spellcheck="false">${esc(x.model||'')}</textarea></label></details>
+     <div class="bar" style="margin-top:12px"><button type="button" class="coral" data-ga="go">${typeof sc==='number'?'もう一度採点する':'採点する'}</button>${x.did&&d?'<button type="button" class="sm" data-ga="open">この問題を開く</button>':''}<span class="msg"></span></div></div>`},done=x=>{const d=gDraft(x);return !!d&&(typeof d.score==='number'||!!d.sres)},nw=gL.filter(x=>!done(x)),od=gL.filter(done);
+  $('gList').innerHTML=nw.map(card).join('')+(od.length?`<details class="gold1"${hist?' open':''}><summary>これまでに採点した問題(${od.length})</summary><div class="col" style="margin-top:12px">${od.map(card).join('')}</div></details>`:'')}
 function gAdd(items){const batch=gNewId();gL=[...items.map((x,i)=>({id:gNewId(),batch,n:x.n||i+1,kind:GK[x.kind]?x.kind:gGuess(x.q||'',x.a||''),title:gClean(x.title).slice(0,40),q:gFull(x),a:gClean(x.a),model:gClean(x.model),fix:x.fix||'',snote:x.snote||[],note:x.note||''})),...gL].slice(0,12);gKeep();renderGrade()}
-async function gAsk(text,files){
+async function gAsk(text,files,order){
   const imgs=await Promise.all(files.map(shrinkImg));
-  const r=await askJSON(`A Japanese learner solved TOEFL iBT 2026 practice problems somewhere else and wants them graded. ${imgs.length?'The image(s) show the material (consecutive pages in order).':''}${text?'\nPasted text: <<<'+text.slice(0,14000)+'>>>':''}
+  const r=await askJSON(`A Japanese learner solved TOEFL iBT 2026 practice problems somewhere else and wants them graded. ${imgs.length?'The image(s) show the material (consecutive pages in order).'+(order?' The learner sorted them: '+order+'. Trust this sorting: an image given as the high-scoring answer goes to "model" and never to "a".':''):''}${text?'\nPasted text: <<<'+text.slice(0,14000)+'>>>':''}
 Sort it into separate problems, in order. For each problem:
 - "kind": "email" (Write an Email), "discussion" (Academic Discussion) or "speaking" (one Interview question; every interview question is its own problem).
 - "q": the problem text copied exactly. For email: the situation and "Write an email to ..." but NOT the bullet instructions. For discussion: "Professor NAME:\\n...\\n\\nSTUDENT1:\\n...\\n\\nSTUDENT2:\\n...". If no problem is shown, infer a realistic one from the answer and set "inferred" true.
@@ -2215,34 +2230,56 @@ Sort it into separate problems, in order. For each problem:
 Use normal straight apostrophes. Ignore scores, buttons and other screen text.
 Return ONLY JSON: {"items":[{"kind":"","title":"","q":"","tasks":[],"a":"","model":"","inferred":false,"unclear":[]}]}`,{modelTier:'complex',effort:'low',cache:false,...(imgs.length?{images:imgs}:{})});
   return (r&&Array.isArray(r.items)?r.items:[]).filter(x=>x&&(x.q||x.a)).slice(0,8).map(x=>({...x,note:[x.inferred?'問題文がなかったので、答えから推測しました。違っていたら直してください。':'',(x.unclear||[]).length?'読みにくかった語: '+x.unclear.slice(0,6).join(', '):'',x.a?'':'自分の答えが見つかりませんでした。右の欄に入れてください。'].filter(Boolean).join(' ')}))}
-$('gRead').addEventListener('click',async()=>{
-  if(gBusy)return;const t=$('gText').value.trim(),m=$('gMsg'),b=$('gRead');m.textContent='';
-  if(!gF.length&&wc(t)<8){m.textContent='問題と答えを貼り付けてください。';return}
-  const loc=gF.length?[]:parseSet(t,'mine').filter(x=>x.mine||x.model||x.fix);
-  gBusy=true;b.disabled=true;b.textContent='読み取り中…';
-  try{const got=loc.length?loc.map(x=>({kind:'speaking',n:x.n,q:x.q,a:x.mine||'',model:x.model||'',fix:x.fix||'',snote:x.note,title:'Q'+x.n+' '+GK.speaking,note:x.mine?'':'自分の答えが見つかりませんでした。右の欄に入れてください。'})):await gAsk(t,gF);
-    if(!got.length)throw{message:'問題と答えを見つけられませんでした'};
-    gF=[];$('gText').value='';gAdd(got);m.textContent=`${got.length}問を読み取りました。確認して「採点する」を押してください。`;$('gList').scrollIntoView({block:'start',behavior:'smooth'})}
-  catch(e){m.textContent='読み取れませんでした: '+errText(e)}
-  gBusy=false;b.disabled=false;b.textContent='読み取る'});
-$('gHand').addEventListener('click',()=>{gAdd([{kind:'email',q:'',a:'',title:'新しい問題'}]);const t=$('gList').querySelector('textarea');if(t)t.focus()});
-const gFiles=l=>{gF=[...gF,...[...l].filter(f=>/^image\//.test(f.type))].slice(0,6);renderGrade()};
-$('gPick').addEventListener('click',()=>$('gFile').click());$('gFile').addEventListener('change',e=>{gFiles(e.target.files);e.target.value=''});
-document.addEventListener('paste',e=>{if(curTab!=='grade')return;const f=imgFiles(e.clipboardData);if(f.length&&wc(e.clipboardData.getData('text/plain'))<8){e.preventDefault();gFiles(f)}});
-$('v-grade').addEventListener('dragover',e=>{if(isFileDrag(e))e.preventDefault()});$('v-grade').addEventListener('drop',e=>{const f=imgFiles(e.dataTransfer);if(f.length){e.preventDefault();gFiles(f)}});
+/* 画像の文字をそのまま書き起こす(模範解答など、1つの欄に貼られたとき) */
+async function gOcr(files,what){const imgs=await Promise.all([...files].slice(0,4).map(shrinkImg));
+  const r=await askJSON(`The image(s) show ${what} from TOEFL practice (consecutive pages in order). Copy only that text exactly as written, keeping mistakes and paragraph breaks. Ignore labels, scores, buttons and other screen text. Use normal straight apostrophes. If a line is cut off at the edge, copy what is visible. Return ONLY JSON: {"text":""}`,{modelTier:'complex',effort:'low',cache:false,images:imgs});
+  const t=gClean(r&&r.text);if(!t)throw{message:'画像から文字を読み取れませんでした'};return t}
+$('gGo').addEventListener('click',async()=>{
+  if(gBusy)return;const m=$('gMsg'),b=$('gGo'),v={a:gClean($('g_a').value),m:gClean($('g_m').value),q:gClean($('g_q').value)},kd=$('gKind').value,n=gF.a.length+gF.m.length+gF.q.length;m.textContent='';
+  if(!v.a&&!gF.a.length){m.textContent=v.m||gF.m.length?'「① 自分の答え」も貼り付けてください。':'「① 自分の答え」に貼り付けてください。';$('g_a').focus();return}
+  gBusy=true;b.disabled=true;b.textContent=n?'画像を読み取り中…':'準備中…';let got;
+  try{
+    const A=gF.a.length?[]:parseSet(v.a,'mine'),M=gF.m.length?[]:parseSet(v.m,'model');
+    if(!n&&A.length){got=A.map(x=>{const y=M.find(z=>z.n===x.n)||{};return {kind:'speaking',n:x.n,q:x.q,a:x.mine||'',model:y.model||x.model||(A.length===1&&!M.length?v.m:''),fix:x.fix||'',snote:x.note,title:'Q'+x.n+' '+GK.speaking}})}
+    else if(!n)got=[{kind:kd||gGuess(v.q,v.a),q:v.q,a:v.a,model:v.m,title:'新しい問題',auto:!kd&&!v.q}];
+    else{let c=0;const o=[['a',"the LEARNER'S OWN answer"],['m','the HIGH-SCORING sample answer'],['q','the problem text']].filter(([k])=>gF[k].length).map(([k,l])=>{const s=c+1;c+=gF[k].length;return `image ${s}${c>s?'-'+c:''} = ${l} (the problem may also be visible in it)`}).join('; ');
+      got=await gAsk([v.q&&'Problem: '+v.q,v.a&&"Learner's own answer: "+v.a,v.m&&'High-scoring answer: '+v.m,kd&&'Problem type: '+kd].filter(Boolean).join('\n\n'),[...gF.a,...gF.m,...gF.q],o);
+      if(got.length===1){if(v.a)got[0].a=v.a;if(v.m)got[0].model=v.m;if(v.q&&got[0].kind!=='email')got[0].q=v.q;if(kd)got[0].kind=kd}}
+    if(!got.length)throw{message:'答えを見つけられませんでした'}}
+  catch(e){m.textContent='読み取れませんでした: '+errText(e);gBusy=false;b.disabled=false;b.textContent='採点する';return}
+  gBusy=false;b.disabled=false;b.textContent='採点する';gAdd(got);const one=got.length===1&&!(got[0].unclear||[]).length&&got[0].a;
+  const x=gL[0],c=$('gList').querySelector('[data-g]');x.auto=!!got[0].auto;
+  if(one){if(await gGrade(x,c.querySelector('.msg'),c.querySelector('[data-ga=go]')))gClear();else{m.textContent=c.querySelector('.msg').textContent;gL=gL.filter(z=>z!==x);gKeep();renderGrade()}return}
+  gClear();m.textContent=got.length>1?`${got.length}問に分けました。下で「採点する」を押してください。`:'読みにくい語がありました。下で確認して「採点する」を押してください。';$('gList').scrollIntoView({block:'start',behavior:'smooth'})});
+function gClear(){gF={a:[],m:[],q:[]};for(const k in gF)$('g_'+k).value='';$('gMsg').textContent='';if(!$('gOpt').hidden)$('gMore').click();$('gKind').value='';renderGrade()}
+$('gMore').addEventListener('click',()=>{const h=$('gOpt').hidden;$('gOpt').hidden=!h;$('gMore').setAttribute('aria-expanded',String(h));$('gMore').textContent=h?'問題文の欄を閉じる':'問題文も貼る(なくてもOK)';if(h)$('g_q').focus()});
+const gFiles=(l,k)=>{gF[k]=[...gF[k],...[...l].filter(f=>/^image\//.test(f.type))].slice(0,4);renderGrade()};
+$('gIn').addEventListener('focusin',e=>{const b=e.target.closest('[data-b]');if(b)gBox=b.dataset.b});
+$('gIn').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){gBox=b.dataset.pick;$('gFile').click()}});
+$('gFile').addEventListener('change',e=>{gFiles(e.target.files,gBox);e.target.value=''});
+/* 貼った場所の欄に入れる。欄を選んでいないときは、空いている欄へ順番に */
+document.addEventListener('paste',async e=>{if(curTab!=='grade')return;const dt=e.clipboardData,f=imgFiles(dt),t=dt?dt.getData('text/plain'):'',on=e.target.closest&&e.target.closest('[data-b]'),fl=e.target.closest&&e.target.closest('#gList [data-f]'),nx=($('gOpt').hidden?['a','m']:['a','m','q']).find(k=>!gF[k].length&&!$('g_'+k).value.trim())||'a';
+  if(f.length&&wc(t)<8){e.preventDefault();if(!fl){gFiles(f,on?on.dataset.b:nx);return}
+    const m=fl.closest('[data-g]').querySelector('.msg');m.textContent='画像を読み取り中…';try{fl.value=await gOcr(f,{q:'a problem',a:"a learner's own answer",model:'a high-scoring sample answer'}[fl.dataset.f]||'an answer');fl.dispatchEvent(new Event('input',{bubbles:true}));m.textContent=''}catch(er){m.textContent='読み取れませんでした: '+errText(er)}return}
+  if(!on&&!fl&&wc(t)>=8){e.preventDefault();$('g_'+nx).value=t}});
+$('gIn').addEventListener('dragover',e=>{if(!isFileDrag(e))return;e.preventDefault();const b=e.target.closest('[data-b]');$('gIn').querySelectorAll('.gbox').forEach(x=>x.classList.toggle('on',x===b))});
+$('v-grade').addEventListener('dragover',e=>{if(isFileDrag(e))e.preventDefault()});
+$('v-grade').addEventListener('drop',e=>{$('gIn').querySelectorAll('.gbox').forEach(x=>x.classList.remove('on'));const f=imgFiles(e.dataTransfer),b=e.target.closest('[data-b]');if(f.length){e.preventDefault();gFiles(f,b?b.dataset.b:'a')}});
 $('gList').addEventListener('input',e=>{const c=e.target.closest('[data-g]'),f=e.target.dataset.f,x=c&&gL.find(z=>z.id===c.dataset.g);if(x&&f){x[f]=e.target.value;gKeep()}});
 $('gList').addEventListener('click',async e=>{const b=e.target.closest('[data-ga]');if(!b)return;const c=b.closest('[data-g]'),x=gL.find(z=>z.id===c.dataset.g),m=c.querySelector('.msg');if(!x)return;
   if(b.dataset.ga==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='本当に消す';return}gL=gL.filter(z=>z!==x);gKeep();renderGrade();return}
   if(b.dataset.ga==='open'){const d=gDraft(x);if(!d)return;if(d.type==='speaking'){showTab('speaking');sTab('iv');setQ(d.q,d.custom)}else{showTab('writing');openWTask(d.kind,{...d.task,custom:d.custom})}return}
-  if(gBusy)return;const a=gClean(x.a),sp=x.kind==='speaking';
+  gGrade(x,m,b)});
+async function gGrade(x,m,b){
+  if(gBusy)return;const a=gClean(x.a);let sp=x.kind==='speaking';
   if(wc(a)<(sp?8:15)){m.textContent='自分の答えを入れてください(短すぎると採点できません)。';return}
   if($(sp?'sGrade':'wSubmit').disabled){m.textContent='ほかの答案を採点中です。終わってから押してください。';return}
   /* 問題文がないとき、または指示が分からないときだけ、Claude に整えてもらう */
   let tk=x.kind==='email'?gTasks(gClean(x.q)):{tasks:['自分の立場をはっきり述べる','理由と具体例を書く','他の学生の意見に触れる'],text:gClean(x.q)};
   if(!gClean(x.q)||x.kind==='email'&&!tk.tasks.length){gBusy=true;b.disabled=true;m.textContent='問題を整えています…';
-    try{const g=(await gAsk(`Problem type: ${x.kind}\nProblem: ${x.q||'(not given)'}\nLearner's own answer: ${a}`,[]))[0];if(!g||!g.q)throw{message:'問題文を入れてください'};x.q=gFull({...g,kind:x.kind});if(g.title&&(!x.title||x.title==='新しい問題'))x.title=gClean(g.title).slice(0,40);if(x.kind==='email'){tk=gTasks(x.q);if(!tk.tasks.length)tk.tasks=['問題の指示にすべて答える']}else tk.text=x.q}
+    try{const g=(await gAsk(`Problem type: ${x.auto?'decide from the answer':x.kind}\nProblem: ${x.q||'(not given)'}\nLearner's own answer: ${a}`,[]))[0];if(!g||!g.q)throw{message:'問題文を入れてください'};if(x.auto&&GK[g.kind]){x.kind=g.kind;sp=x.kind==='speaking';tk={tasks:['自分の立場をはっきり述べる','理由と具体例を書く','他の学生の意見に触れる']}}x.q=gFull({...g,kind:x.kind});if(g.title&&(!x.title||x.title==='新しい問題'))x.title=gClean(g.title).slice(0,40);if(x.kind==='email'){tk=gTasks(x.q);if(!tk.tasks.length)tk.tasks=['問題の指示にすべて答える']}else tk.text=x.q}
     catch(er){gBusy=false;b.disabled=false;m.textContent='できませんでした: '+errText(er);return}gBusy=false}
-  sp?gSpeak(x,a):gWrite(x,a,tk);gKeep();renderGrade()});
+  sp?gSpeak(x,a):gWrite(x,a,tk);gKeep();renderGrade();return true}
 function gWrite(x,a,tk){
   if(wExam)exam('');showTab('writing');setWMode(x.kind);
   const same=presets().find(p=>cNorm(p.text)===cNorm(tk.text)&&cNorm(p.tasks.join(' '))===cNorm(tk.tasks.join(' ')));let t=same;
@@ -2256,8 +2293,8 @@ function gSpeak(x,a){
   const l=gL.filter(z=>z.batch===x.batch&&z.kind==='speaking'&&gClean(z.q));
   const ids=addSet(l.map(z=>({n:z.n,q:gClean(z.q),mine:gClean(z.a),model:gClean(z.model),fix:z.fix,note:z.snote})));l.forEach((z,i)=>{z.did=sDraftId(ids[i])});
   const q=ids[l.indexOf(x)];showTab('speaking');sTab('iv');setQ(q,!QUESTIONS.includes(q));
-  const o=$('sTrans').value;if(o.trim()&&o.trim()!==a&&!confirm('この質問には前の答えが残っています。新しい答えに置き換えて採点しますか?'))return;
-  if(o.trim()!==a){$('sTrans').value=a;updateSScore();saveSDraft()}$('sGrade').click()}
+  const o=$('sTrans').value.trim();if(o!==a){$('sTrans').value=a;updateSScore();saveSDraft();if(o)sPut({prev:{text:o}})}renderSPrev();$('sGrade').click()}
+$('wHS').addEventListener('click',()=>{goStep(2);modelEdit=true;renderModel();$('wModelIn').focus({preventScroll:true});$('wModelIn').select();$('wModel').style.scrollMarginTop='160px';$('wModel').scrollIntoView({block:'start'})});
 $('hGoGrade').addEventListener('click',()=>showTab('grade'));
 
 /* ---- 問題集を取り込む: Q1./A1. の文字か、模範解答の画像 ---- */
@@ -2411,7 +2448,7 @@ Return ONLY JSON: {"score":0-5 (halves allowed),"summary":"日本語2文: 最初
   if(!r.error){sFlowSet('re',{score:r.score,used:used.length,n:list.length,at:stamp()});const rec={id:'s'+Date.now(),at:stamp(),skill:'speaking',kind:'interview',title:('再現: '+q).slice(0,60),score:+r.score||0,words:wc(text),mistakes:[],text,focus:r.focus||''};records[rec.id]=rec;bump('speaking');store.put('records',rec);saveDay()}}
 $('sStep').addEventListener('click',e=>{
   const t=e.target,b=t.closest('[data-sm]'),m=t.closest('[data-spm]'),i=t.closest('[data-spi]'),h=t.closest('[data-sph]'),a=t.closest('[data-sp]');
-  if(b){const x=b.dataset.sm;x==='ai'?sMakeModel():x==='own'?sMakeModel($('sModelIn').value):say(sModel().text);return}
+  if(b){const x=b.dataset.sm;x==='ai'?sMakeModel():x==='own'?sOwn($('sModelIn').value):x==='img'?$('sOwnF').click():x==='phr'?0:say(sModel().text);return}
   if(t.closest('#spMic')){spTalk();return}
   if(m||i||a&&a.dataset.sp!=='check'&&a.dataset.sp!=='grade'&&a.dataset.sp!=='timer'&&a.dataset.sp!=='listen'){if(listening)spStop();clearInterval(spT);spT=0;sTo=null}
   if(m){spMode=m.dataset.spm;spEl=0;drawSpeak();return}
@@ -3286,7 +3323,7 @@ function setQ(q,custom){
   $('sTrans').value=d?d.text||'':'';$('sPartial').textContent='';$('sResult').innerHTML='';
   lastS=null;if(ASK.sAsk)resetAsk('sAsk');sEst={};sPrev=0;sLiveAt=0;sElapsed=0;
   if(custom)saveSDraft();
-  fillQ();updateSScore();setSStep(1);renderSResult();
+  fillQ();updateSScore();setSStep(1);renderSResult();renderSPrev();
   try{localStorage.setItem('toeflCoach.lastQ',q)}catch(e){}
 }
 function openWTask(kind,t){
@@ -3359,7 +3396,7 @@ store.list('drafts').then(dr=>{
   if(wd&&!$('wText').value.trim()&&wd.text){$('wText').value=wd.text;ann=wd.ann||{};rebuildFeed();words()}
   const sd=curQ&&drafts[sDraftId(curQ)];
   if(sd&&!$('sTrans').value.trim()&&sd.text){$('sTrans').value=sd.text;updateSScore()}
-  fillPresets();fillQ();renderVault();renderVaultCount();if(!modelEdit)renderModel();renderFlow();renderMQ();if(sStepN===1){renderSFlow();renderSResult()}else setSStep(sStepN);
+  if(curTab==='grade')renderGrade();fillPresets();fillQ();renderVault();renderVaultCount();if(!modelEdit)renderModel();renderFlow();renderMQ();if(sStepN===1){renderSFlow();renderSResult()}else setSStep(sStepN);
   setTimeout(()=>{if(live()&&$('wText').value.trim())coach(false)},900);
 });
 Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).then(([r,p,d])=>{
@@ -3367,7 +3404,7 @@ Promise.all([store.list('records'),store.list('phrases'),store.list('days')]).th
   for(const [k,v] of Object.entries(days)){const o=d[k]||blankDay(k);for(const f of ['sec','sentences','writing','speaking','reviews'])o[f]=(o[f]||0)+(v[f]||0);d[k]=o;dayDirty=true}
   days=d;loaded=true;trReady.then(()=>{if($('mqRun').hidden)renderMQ()});renderHome();renderPhrases();if(task&&typeof loadTaskLinks==='function'){loadTaskLinks(false);queueScan()}if(!modelEdit)renderModel();phoneMode();renderFlow();if(Object.values(phrases).some(p=>!p.cat||!p.gen))organizePhrases(false);if(curTab==='log')renderLog();saveDay();
 });
-const h=location.hash.slice(1);if(TABS.includes(h)&&h!=='home')showTab(h);
+const h=location.hash.slice(1);showTab(TABS.includes(h)?h:'grade');
 }
 </script>
 </body>

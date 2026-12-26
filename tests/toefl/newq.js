@@ -1,31 +1,42 @@
 // 採点タブ: 新しい問題(メール・ディスカッション・スピーキング)を貼って採点する
 const {chromium}=require('playwright'),path=require('path'),assert=require('assert'),SHOT=process.env.SHOT;
 const EQ="You joined a cooking club at your school. Yesterday the kitchen was closed.\n\nWrite an email to Mr. Park, the club leader. In your email, do the following:\n• Explain why you joined the club.\n• Describe what happened yesterday.\n• Ask about the next meeting.",EA="Dear Mr. Park,\n\nI joined the club because I want to cook for my family. Yesterday the kitchen were closed and nobody tell me. When is the next meeting?\n\nBest regards,\nKen";
-const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64');
+const MODEL="Dear Mr. Park, SAMPLE LINE one is here and I hope you are doing well. I am writing to explain why I joined the club and to ask about the next meeting.",PNG64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1366,height:768}}),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>{console.log('ERR',e.message);process.exitCode=1});p.on('dialog',d=>d.accept());
 await p.addInitScript(([EQ,EA])=>{window.asked=[];window.claude={use:async n=>n==='sample'?{json:async(pr,o)=>{asked.push({pr,img:(o.images||[]).length});await new Promise(r=>setTimeout(r,20));let m;
+ if(pr.includes('handwritten or printed answer'))return {text:'',model:'PHOTO MODEL is here. I hope you are doing well and I am writing to tell you about my plan for this week.',sameTask:false,task:{kind:'email',title:'別のお題',text:'other',tasks:['a']}};
+ if(pr.startsWith('The image(s) show a high-scoring'))return {text:'OCR MODEL is here. I really enjoy painting because it helps me relax after a long day at work and school.'};
  if(pr.includes('solved TOEFL iBT 2026 practice'))return o.images?{items:[{kind:'discussion',title:'制服の是非',q:'Professor Ito:\nShould schools have uniforms?\n\nAnn:\nYes.\n\nBen:\nNo.',tasks:['x'],a:'I think uniforms is good because students save time every morning and they feel same as other people in the school.',model:'While I understand the point about freedom, I believe uniforms help students focus on their studies every single day at school.',unclear:['same']},{kind:'speaking',title:'趣味',q:'Can you tell me about a hobby you enjoy?',a:'I like to paint because it make me calm and I can forget my work.'}]}:{items:[{kind:'email',title:'推測したお題',q:'You missed a class.\n\nWrite an email to your teacher. In your email, do the following:',tasks:['Explain why.','Ask for notes.'],a:'x',inferred:true}]};
  if(m=pr.match(/Sentence to rate: "([\s\S]*?)"\nLevel guide/))return {level:4,ok:true,fix:m[1],issues:[],why:'w',to5:'t',better:m[1]};
  if(pr.includes('experienced TOEFL iBT Writing rater'))return {score:3.5,summary:'総評',tasks:[{point:'p',rating:'◎',comment:'c'}],top3:[{title:'時制',from:'tell',to:'told',why:'過去'}],corrections:[],rewrite:'R',phrases:[],focus:'時制',levels:{},sentences:[]};
  if(pr.includes('TOEFL iBT Speaking rater'))return {score:3,summary:'s',better:'I enjoy painting.',phrases:[],corrections:[],sentences:[],levels:{},focus:'f'};
  return {options:[],items:[],phrases:[]}}}:null}},[EQ,EA]);
 await p.goto('file://'+path.resolve(__dirname,'../../toefl-coach.html'));await p.waitForTimeout(500);const tx=s=>p.textContent(s),shot=async n=>{if(SHOT)await p.screenshot({path:SHOT+'/'+n+'.png',fullPage:true})};
-await p.click('#hGoGrade');assert(await p.isVisible('#v-grade'));await shot('n1');
-// 手入力: 箇条書きは画面側で取り出すので、AIの読み取りは要らない
-await p.click('#gHand');await p.fill('.gi [data-f=q]',EQ);await p.click('[data-ga=go]');assert((await tx('.gi .msg')).includes('自分の答え'));await p.fill('.gi [data-f=a]',EA);await p.click('[data-ga=go]');
-await p.waitForSelector('#wResult .t3');assert(await p.isVisible('#v-writing'));assert.equal(await p.inputValue('#wText'),EA);assert.equal(await p.$$eval('#wCover li',x=>x.length),3);assert(!(await tx('#wTask')).includes('• •')&&(await tx('#wTask')).match(/Explain why/g).length===1);
-assert(await p.evaluate(()=>asked.every(x=>!x.pr.includes('solved TOEFL iBT 2026'))&&asked.some(x=>x.pr.includes('Writing rater')&&x.pr.includes('Describe what happened yesterday'))));
-await p.click('[data-tab=grade]');assert((await tx('#gList')).includes('3.5 / 5'));
-// 画像: 2問(ディスカッション+スピーキング)、模範解答つき
-await p.setInputFiles('#gFile',{name:'a.png',mimeType:'image/png',buffer:PNG});assert.equal(await p.$$eval('#gImgs img',x=>x.length),1);await p.click('#gRead');await p.waitForFunction(()=>document.querySelectorAll('.gi').length===3);assert((await tx('#gList')).includes('読みにくかった語: same'));await p.waitForTimeout(500);await shot('n2');
-await p.locator('.gi').nth(0).locator('[data-ga=go]').click();await p.waitForSelector('#wResult .t3');assert(await p.isVisible('#v-writing'));assert((await tx('#wTask')).includes('uniforms'));assert.equal(await p.getAttribute('#wModes [data-m=discussion]','aria-pressed'),'true');
-assert(await p.evaluate(()=>asked.some(x=>x.pr.includes('Writing rater')&&x.pr.includes('While I understand the point about freedom'))),'the sample answer is the reference');assert.equal(await p.getAttribute('.wg','data-step'),'1');
-await p.click('[data-tab=grade]');await p.locator('.gi').nth(1).locator('[data-ga=go]').click();await p.waitForSelector('#sResult *');assert((await tx('#sQ')).includes('hobby'));assert((await p.inputValue('#sTrans')).includes('it make me calm'));
-// 同じ問題をもう一度: 前の答案は残る
-await p.click('[data-tab=grade]');await p.locator('.gi').nth(2).locator('[data-f=a]').fill(EA.replace('nobody tell','nobody told'));await p.locator('.gi').nth(2).locator('[data-ga=go]').click();await p.waitForTimeout(500);assert((await p.inputValue('#wText')).includes('nobody told'));assert(await p.isVisible('#wPrev'));
-// 答えだけ → 問題を推測
-await p.click('[data-tab=grade]');await p.click('#gHand');await p.locator('.gi').first().locator('[data-f=a]').fill(EA);await p.locator('.gi').first().locator('[data-ga=go]').click();await p.waitForFunction(()=>document.querySelector('#wTask').textContent.includes('Ask for notes'));await p.click('[data-tab=grade]');assert((await p.locator('.gi').first().locator('[data-f=q]').inputValue()).includes('• Explain why.'));
-// Q1/A1 の文字
-await p.click('[data-tab=grade]');await p.fill('#gText','Q1. Do you prefer tea or coffee? Why?\nA1. I prefer tea because it make me relax in the morning.\nQ2. Should schools sell coffee?\nA2. No because young student sleep less when they drink it.');await p.click('#gRead');await p.waitForFunction(()=>document.querySelectorAll('.gi').length===6);await p.locator('.gi').nth(1).locator('[data-ga=go]').click();await p.waitForTimeout(300);assert((await tx('#sQ')).includes('sell coffee'));
-await p.waitForTimeout(1400);await p.reload();await p.waitForTimeout(700);await p.click('[data-tab=grade]');assert.equal(await p.$$eval('.gi',x=>x.length),6);await p.locator('.gi').nth(5).locator('[data-ga=open]').click();assert((await p.inputValue('#wText')).includes('nobody told'));
+// 開くと2つの欄だけ
+assert(await p.isVisible('#v-grade'),'starts here');assert.deepEqual(await p.$$eval('#v-grade textarea',x=>x.filter(e=>e.checkVisibility({contentVisibilityAuto:true})).map(e=>e.id)),['g_a','g_m']);await shot('n1');
+await p.click('#gGo');assert((await tx('#gMsg')).includes('自分の答え'));
+const paste=(sel,text,img)=>p.evaluate(([sel,text,img])=>{const dt=new DataTransfer();if(text)dt.setData('text/plain',text);if(img)dt.items.add(new File([Uint8Array.from(atob(img),c=>c.charCodeAt(0))],'x.png',{type:'image/png'}));(sel?document.querySelector(sel):document.body).dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))},[sel,text,img]);
+// 欄を選ばずに貼っても、①→②の順に入る
+await paste('',EA);assert.equal(await p.inputValue('#g_a'),EA);await paste('',MODEL);assert.equal(await p.inputValue('#g_m'),MODEL);
+await p.click('#gGo');await p.waitForSelector('#wResult .t3');assert(await p.isVisible('#v-writing'));assert.equal(await p.inputValue('#wText'),EA);assert((await tx('#wTask')).includes('You missed a class')&&(await tx('#wCover')).includes('Ask for notes'));
+assert(await p.evaluate(()=>asked.some(x=>x.pr.includes('Writing rater')&&x.pr.includes('SAMPLE LINE'))),'the sample answer is the reference');assert.equal(await p.getAttribute('.wg','data-step'),'1');
+await p.click('#wFlow [data-step="2"]');assert((await tx('#wCompare')).includes('SAMPLE LINE'));
+// ② で画像を貼る = 模範解答(自分の答案は変わらない・お題も変わらない)
+const ttl=await tx('#wTaskTtl');await paste('',null,PNG64);await p.waitForFunction(()=>document.querySelector('#wCompare').textContent.includes('PHOTO MODEL'));assert.equal(await p.inputValue('#wText'),EA);assert.equal(await tx('#wTaskTtl'),ttl);
+await p.click('[data-md=edit]');assert.equal(await p.evaluate(()=>getSelection().toString().length>20||document.activeElement.selectionEnd>20),true);await p.fill('#wModelIn','');await p.click('#wModelIn');
+await p.click('#wFlow [data-step="1"]');await p.click('#wHS');assert(await p.isVisible('#wModelIn'));
+await p.click('[data-tab=grade]');assert.deepEqual(await p.$$eval('#v-grade textarea',x=>x.filter(e=>e.checkVisibility({contentVisibilityAuto:true})).map(e=>e.id)),['g_a','g_m'],'history is folded');assert((await tx('.gold1')).includes('3.5 / 5'));
+// 問題文つき: 箇条書きは画面側で取り出す
+let k=await p.evaluate(()=>asked.length);await p.click('#gMore');await p.fill('#g_q',EQ);await p.fill('#g_a',EA);await p.click('#gGo');await p.waitForFunction(()=>document.querySelector('#wTask').textContent.includes('cooking club'));assert.equal(await p.$$eval('#wCover li',x=>x.length),3);assert(!(await p.evaluate(k=>asked.slice(k).some(x=>x.pr.includes('solved TOEFL iBT 2026')),k)));
+await p.waitForFunction(()=>!document.querySelector('#wSubmit').disabled);
+// 画像: 欄ごとに貼る → 2問に分かれる
+await p.click('[data-tab=grade]');await paste('#g_a',null,PNG64);await paste('#g_m',null,PNG64);assert.equal(await p.$$eval('[data-im=a] img',x=>x.length),1);assert.equal(await p.$$eval('[data-im=m] img',x=>x.length),1);await p.click('#gGo');await p.waitForFunction(()=>document.querySelectorAll('#gList>.gi').length===2);
+assert(await p.evaluate(()=>asked.some(x=>x.img===2&&x.pr.includes("image 1 = the LEARNER'S OWN answer")&&x.pr.includes('image 2 = the HIGH-SCORING'))));assert((await tx('#gList')).includes('読みにくかった語: same'));await p.waitForTimeout(400);await shot('n2');
+await p.locator('#gList>.gi').nth(0).locator('[data-ga=go]').click();await p.waitForSelector('#wResult .t3');assert((await tx('#wTask')).includes('uniforms'));await p.waitForFunction(()=>!document.querySelector('#wSubmit').disabled);
+await p.click('[data-tab=grade]');await p.locator('#gList>.gi').nth(0).locator('[data-ga=go]').click();await p.waitForSelector('#sResult *');assert((await tx('#sQ')).includes('hobby'));
+// Speaking ②: 模範解答があっても貼り替えられる(文字・画像)
+await p.waitForTimeout(300);await p.click('#sFlow [data-step="2"]');await shot('n3');await p.fill('#sModelIn',MODEL);await p.click('[data-sm=own]');await p.waitForFunction(()=>document.querySelector('#sStep .a').textContent.includes('SAMPLE LINE'));await paste('',null,PNG64);await p.waitForFunction(()=>document.querySelector('#sStep .a').textContent.includes('OCR MODEL'));
+// 同じ質問に新しい答え → 前の答えに戻せる
+const Q='Q1. Can you tell me about a hobby you enjoy?\nA1. ';await p.click('[data-tab=grade]');await p.fill('#g_a',Q+'My hobby is running because it keep me healthy and happy every day.');await p.click('#gGo');await p.waitForFunction(()=>document.querySelector('#sTrans').value.includes('running'));await p.click('#sPrev2');assert((await p.inputValue('#sTrans')).includes('paint'));await p.click('#sPrev2');assert((await p.inputValue('#sTrans')).includes('running'));
+await p.waitForTimeout(1500);await p.goto('about:blank');await p.goto('file://'+path.resolve(__dirname,'../../toefl-coach.html'));await p.waitForTimeout(700);assert(await p.isVisible('#g_a'));await p.click('.gold1 summary');await p.locator('.gold1 .gi').last().locator('[data-ga=open]').click();assert.equal(await p.inputValue('#wText'),EA);
 console.log('OK');await b.close()})().catch(e=>{console.log(e.message);process.exit(1)});
