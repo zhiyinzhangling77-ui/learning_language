@@ -10,7 +10,7 @@
 - Claude artifact: slug `f9c9b7ac-f8f8-4fa2-8e4a-05a9c517920a`,
   URL https://claude.ai/artifact/Xr1Bda7hLJdaGt7w4R5cRo, read mode `owner` (no shared_live).
 - Publish: `publish_files` with `{as:"index.html", path:"/home/user/learning_language/toefl-coach.html"}`
-  and `base_version` = live version (get it with `get_artifact` first; last known `1798262272-e00c`).
+  and `base_version` = live version (get it with `get_artifact` first; last known `1798263568-5877`).
 - Capabilities declared: `{sample:{images:true}, dictation:{}, tts:{}, db:{}, user:{}, ui:{claims:"all"}}`.
   A new capability must be declared with `declare_capabilities` BEFORE publishing code that uses it.
 - Model for Claude calls: `const MODEL='claude-opus-5-5'` (user asked for Opus 5.5). `askJSON(prompt,opt)` wraps `sample.json`.
@@ -61,7 +61,8 @@
 - `#wForm` (`formRows`): local counts (words, sentences, long sentences, linkers, would/could, repeats); targets are teachers' advice, not ETS. `#wKit`: sentence starters by tone (`toFriend`).
 - Speaking modes `#sModes` (`sTab('lr'|'iv')`). Interview: `QT`/`qType` (4 question types, `#sKind`), sets (`sset`, `sNext`), import (`parseSet`, `addSet`, images via Claude), `smodel.book` is never overwritten by grading, `sfix` = corrected own answer, `suse:'fix'` picks it for ②–⑤, `snote` = earlier corrections.
 - Listen and Repeat (`LRSETS`, `lrCmp`, `renderLR`; list `repeat`, sentences stored as JSON in `sj`): 1文ずつ / 少しずつ長く / 本番どおり. Dictation may only start straight from a click or key, so after the audio the mic button gets focus (Space starts it). The score is a local word comparison.
-- Tests: `exam.js`, `repeat.js`. Run about 5 tests at a time in parallel (more causes timeouts).
+- 採点 tab (`#v-grade`, `gL` kept in localStorage `toeflCoach.gradeList`): paste text/images of problems solved elsewhere → `gAsk` sorts them (Q1/A1 text is parsed locally) → user checks the fields → `gWrite` / `gSpeak` create the task, fill the answer and start the normal grading. An older answer goes to `prev` (Writing) or is confirmed (Speaking).
+- Tests: `newq.js`, `exam.js`, `repeat.js`. Run about 5 tests at a time in parallel (more causes timeouts).
 
 ## Next ideas (not requested yet)
-- Discussion built-in model answers; Reading section (the user sent a Reading tips video; asked whether to add it).
+- Discussion built-in model answers; Reading section (offered; the user said not now).
