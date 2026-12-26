@@ -1292,7 +1292,8 @@ function goStep(n){
   if(n>1&&allSentences($('wText').value,true).some(k=>!ann[k]))coach(true);
   if(n===1){if(allSentences($('wText').value,true).some(k=>!ann[k]))coach(true);return}
   if(n===2){if(!curModel()){$('wCompare').hidden=true;modelEdit=true;renderModel();$('wMsg').textContent='まず、このお題の High-Scoring Answer を下の欄に貼り付けてください。';return}
-    openCompare('model');flowSet('s2',stamp());return}
+    openCompare('model');flowSet('s2',stamp());autoMore();return}
+  if(n===3||n===4)autoMore();
   if(n===3){openStudy();return}
   if(n===4){openStudy(true);return}
   if(n===5){openRepro();return}
@@ -1333,7 +1334,7 @@ function renderStudy(){
   const box=$('wStudy');if(!box||box.hidden||!task)return;if(wStep===4&&box.querySelector('.kpq input,.kpq textarea'))return;
   const list=studyList(),m=curModel(),nc=list.filter(p=>p.src==='添削').length;
   const head=`<div class="hh" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>${wStep===4?`④ 穴埋め問題(${list.length}問)`:`③ 使える表現(模範解答 ${list.length-nc}個 ・ 添削 ${nc}個)`}</h3>${wStep===4?'<button type="button" class="sm" data-st="3">表現の一覧に戻る</button>':list.length?'<button type="button" class="gold sm" data-st="4">④ 穴埋めに進む →</button>':''}</div>
-    <p class="sub">${m?'':'模範解答がまだありません。② で貼り付けると表現が増えます。 '}${corrBusy?'添削から表現を取り出しています…':corrPairs().length?'':'添削で直した文がまだないので、添削からの表現はありません。'}</p>`;
+    <p class="sub">${m?'':'模範解答がまだありません。② で貼り付けると表現が増えます。 '}${modelBusy?'模範解答から残りの表現を取り出しています… ':''}${corrBusy?'添削から表現を取り出しています…':corrPairs().length?'':'添削で直した文がまだないので、添削からの表現はありません。'}</p>`;
   if(!list.length){box.innerHTML=head+'<p class="empty">まだ表現がありません。答案の添削を終えるか、模範解答を貼り付けてください。</p>';return}
   box.innerHTML=head+keyPhrasesHTML(list.map(p=>({...p,ja:(p.ja||'')+(p.src?' ・ '+p.src+'から':'')})),0);
   wireKeyPhrases(box,list,m?m.text:'',(ok,n,mode)=>{if(mode==='text')flowSet('s4',{ok,n,at:stamp()})});if(wStep===4)altBtn(box,wAltSrc);
@@ -1730,7 +1731,7 @@ function renderModel(){
       <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-md="save"${modelBusy?' disabled':''}>${modelBusy?'表現を取り出し中…':'保存して表現を取り出す'}</button>${photoOK?'<button type="button" data-md="img">📷 画像から読み取る</button>':''}<input type="file" id="wModelImg" accept="image/*" multiple hidden></div>`;
     $('wModelImg').addEventListener('change',e=>{photoGrade(e.target.files,true);e.target.value=''});return}
   box.innerHTML=`<div class="hh"><h3>High-Scoring Answer</h3><div class="row"><button type="button" class="sm" data-md="copy">コピー</button><button type="button" class="sm" data-md="cmp">⇄ 自分の答案と比べる</button><button type="button" class="sm" data-md="edit">貼り替える・編集</button><button type="button" class="sm" data-md="del">削除</button></div></div>
-    <div class="model">${markModel(m.text,m.phrases)}</div>${modelBusy?'<p class="mute">表現を取り出しています…</p>':m.phrases&&m.phrases.length?`<div class="bar" style="margin-top:8px"><button type="button" class="sm" data-md="more">➕ もっと取り出す(全部で最大25個)</button><span class="mute" style="font-size:12px">取り出した表現 ${m.phrases.length}個 → ③で確認・④で穴埋め</span></div>`:'<div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-md="extract">使える表現を取り出す</button></div>'}`;
+    <div class="model">${markModel(m.text,m.phrases)}</div>${modelBusy?`<p class="mute">使える表現を全部取り出しています…${(m.phrases||[]).length?`(いま${m.phrases.length}個)`:''}</p>`:m.phrases&&m.phrases.length?`<div class="bar" style="margin-top:8px"><button type="button" class="sm" data-md="more">➕ もっと取り出す(全部で最大30個)</button><span class="mute" style="font-size:12px">取り出した表現 ${m.phrases.length}個 → ③で確認・④で穴埋め</span></div>`:'<div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-md="extract">使える表現を取り出す</button></div>'}`;
   if(m.phrases&&m.phrases.length&&!modelBusy){
     for(const p of m.phrases)if(!p._id||!phrases[p._id]){const f=Object.values(phrases).find(o=>o.en===p.en)||phrasesIn(p.en)[0];if(f)p._id=f.id}
     if(m.builtin&&loaded){const k='toeflCoach.seed.'+task.title,miss=m.phrases.filter(p=>!p._id);let done=false;try{done=!!localStorage.getItem(k)}catch(e){}
@@ -1739,22 +1740,35 @@ function renderModel(){
   }
   if(typeof renderFlow==='function'){renderFlow();if(!$('wStudy').hidden)renderStudy()}
 }
-async function moreModel(){
-  const m=curModel();if(!m||modelBusy)return;const forT=task.title;modelBusy=true;renderModel();
-  try{
-    const r=await askJSON(`From this official high-scoring sample answer for a ${kindLabel(task.kind)} task, list EVERY other expression a Japanese TOEFL learner should memorize (greetings, ways to state purpose, describe a problem, explain an effect, make a request, give reasons, connect ideas, close politely, useful verbs and collocations, grammar patterns like participle clauses or non-restrictive which).
-High-scoring answer: """${m.text}"""
-Already listed (do NOT repeat): ${(m.phrases||[]).map(p=>p.en).join(' | ')}
-Give up to ${Math.max(0,25-(m.phrases||[]).length)} more, in the order they appear in the answer.
+/* 模範解答に残っている使える表現を、できるだけ全部取り出す(Writing・Speaking 共通) */
+const MAXPH=30,moreTried=new Set();
+async function moreOf(label,text,list,max,source){
+  const r=await askJSON(`From this official high-scoring sample answer for a ${label} task, list EVERY other expression a Japanese TOEFL learner should memorize (greetings, ways to state purpose, describe a problem, explain an effect, make a request, give reasons, connect ideas, close politely, useful verbs and collocations, grammar patterns like participle clauses or non-restrictive which).
+High-scoring answer: """${text}"""
+Already listed (do NOT repeat): ${list.map(p=>p.en).join(' | ')}
+Give up to ${max-list.length} more, in the order they appear in the answer. Go through the answer sentence by sentence and leave out nothing reusable, but do not pad: no single easy words, no topic-only phrases, no duplicates of the list.
 Return ONLY JSON: {"phrases":[{"en":"reusable chunk or frame with ~ for the topic-specific part","inText":"the exact substring of the sample where it appears","ja":"意味(短く)","use":"日本語1文: こういう時に使える(場面と働き)","apply":"one natural sentence applying it to a DIFFERENT TOEFL situation","core":"the exact part of apply that is the phrase itself","apply_ja":"applyの日本語訳"}]}`,{modelTier:'default',effort:'low',cache:false});
-    const have=new Set((m.phrases||[]).map(p=>p.en.toLowerCase()));
-    const add=(r.phrases||[]).filter(p=>p&&p.en&&!have.has(p.en.toLowerCase())).slice(0,25-(m.phrases||[]).length);
-    for(const x of add)if(x.inText&&!x.ctx)x.ctx=sentOf(m.text,x.inText);
-    await collectPhrases(add,('High-Scoring: '+forT).slice(0,60));
-    if(task.title===forT){const pos=p=>{const t=m.text.toLowerCase().indexOf(String(p.inText||'').toLowerCase());return t<0?1e9:t};putModel({...m,phrases:[...(m.phrases||[]),...add].sort((a,b)=>pos(a)-pos(b))})}
-  }catch(e){$('wMsg').textContent='表現を取り出せませんでした: '+errText(e)}
-  modelBusy=false;renderModel();renderPhrases();
+  const have=new Set(list.map(p=>String(p.en).toLowerCase())),add=[];
+  for(const x of r.phrases||[]){if(!x||!x.en||have.has(String(x.en).toLowerCase())||list.length+add.length>=max)continue;have.add(String(x.en).toLowerCase());if(x.inText&&!x.ctx)x.ctx=sentOf(text,x.inText);add.push(x)}
+  await collectPhrases(add,source.slice(0,60));
+  const pos=p=>{const t=text.toLowerCase().indexOf(String(p.inText||'').toLowerCase());return t<0?1e9:t};return [...list,...add].sort((a,b)=>pos(a)-pos(b))}
+async function moreModel(){
+  const m=curModel();if(!m||modelBusy)return;const id=wDraftId(task.kind,task.title),ttl=task.title;modelBusy=true;moreTried.add(m.text);if(!modelEdit)renderModel();
+  const same=()=>{const d=drafts[id];return d&&d.model?d.model.text===m.text:!!curModel()&&curModel().text===m.text};
+  try{const list=await moreOf(kindLabel(task.kind),m.text,m.phrases||[],MAXPH,'High-Scoring: '+ttl);
+    if(same()){if(task.title===ttl)putModel({...m,phrases:list,full:true});else{drafts[id]={...drafts[id],model:{...m,phrases:list,full:true}};touchDraft(id)}}
+  }catch(e){if(task.title===ttl)$('wMsg').textContent='表現を全部は取り出せませんでした: '+errText(e)}
+  modelBusy=false;if(!modelEdit)renderModel();else{const b=$('wModel').querySelector('[data-md=save]');if(b){b.disabled=false;b.textContent='保存して表現を取り出す'}}renderPhrases();
 }
+/* 前に少しだけ取り出した模範解答も、開いたときに自動で全部取り出す */
+function autoMore(){const m=curModel();if(m&&!m.full&&!m.builtin&&(m.phrases||[]).length&&m.phrases.length<20&&!moreTried.has(m.text)&&!modelBusy)moreModel()}
+let sMoreBusy=false;
+async function sMore(){
+  const m=sModel(),q=curQ;if(!m||m.full||sMoreBusy||sModelBusy||!(m.phrases||[]).length||moreTried.has(m.text))return;sMoreBusy=true;moreTried.add(m.text);
+  try{const list=await moreOf('Speaking interview',m.text,m.phrases,20,'Speaking'),d=drafts[sDraftId(q)],k=d&&['smodel','sfix'].find(k=>d[k]&&d[k].text===m.text);
+    if(k){drafts[d.id]={...d,[k]:{...d[k],phrases:list,full:true}};touchDraft(d.id)}
+  }catch(e){}
+  sMoreBusy=false;if(curQ===q&&(sStepN===2||sStepN===3)&&curTab==='speaking'&&!($('sModelIn')&&$('sModelIn').value.trim())&&!$('sStep').contains(document.activeElement))renderSStep();else if(curQ!==q&&(sStepN===2||sStepN===3))sMore();renderPhrases()}
 async function saveModel(text,quiet){
   text=String(text||'').replace(/\r/g,'').replace(/[`´‘’]/g,"'").trim();if(text.split(/\s+/).length<15){$('wMsg').textContent='模範解答をもう少し長く貼り付けてください。';return}
   const forT=task.title,forK=task.kind;
@@ -1773,7 +1787,7 @@ Return ONLY JSON: {"phrases":[{"en":"reusable chunk or frame with ~ for the topi
     if(task.title===forT&&task.kind===forK)putModel({text,phrases:list.map(p=>({...p})),at:stamp()});
     else{const id=wDraftId(forK,forT);if(drafts[id]){drafts[id]={...drafts[id],model:{text,phrases:list,at:stamp()}};touchDraft(id)}}
   }catch(e){$('wMsg').textContent='表現を取り出せませんでした: '+errText(e)}
-  modelBusy=false;renderModel();queueCompare();renderPhrases();
+  modelBusy=false;if(task.title===forT)autoMore();if(!modelBusy)renderModel();queueCompare();renderPhrases();
 }
 $('wModel').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const a=b.dataset.md;
   if(a==='save')saveModel($('wModelIn').value);
@@ -2073,10 +2087,10 @@ function renderSStep(){
   const box=$('sStep'),m=sModel(),n=sStepN;
   if(!m){box.innerHTML=sHead(['','','② 模範解答と比べる','③ 使える表現','④ 穴埋め問題','⑤ もう一度話す'][n],'模範解答がまだありません。①で話して採点すると、あなたの考えを生かした模範解答ができます。ここで先に作ることもできます。')+
     `<div class="bar" style="margin-top:12px"><button type="button" class="gold" data-sm="ai"${sModelBusy?' disabled':''}>${sModelBusy?'作っています…':'AIで模範解答を作る'}</button><button type="button" data-sgo="1">① で話す</button></div>`+sOwnHTML(false);return}
-  const list=sList();
-  if(n===2){const t=$('sTrans').value.trim();box.innerHTML=sHead('② 模範解答と比べる','緑 = 使えた表現 ・ 金色 = まだ使っていない表現',`<div class="row">${tts?'<button type="button" class="sm" data-sm="play">模範解答を聞く</button>':''}<button type="button" class="gold sm" data-sgo="3">③ 表現を確認 →</button></div>`)+useSeg()+modelPair(t,m,'あなたの答え(文字起こし)',list,(sDraft()||{}).suse==='fix'?'自分の答えを直した版':'模範解答')+sOwnHTML(true)+noteHTML();sFlowSet('s2',stamp());return}
+  const list=sList();if(n===2||n===3)sMore();const mb=sMoreBusy?' ・ 残りの表現を取り出しています…':'';
+  if(n===2){const t=$('sTrans').value.trim();box.innerHTML=sHead('② 模範解答と比べる','緑 = 使えた表現 ・ 金色 = まだ使っていない表現'+mb,`<div class="row">${tts?'<button type="button" class="sm" data-sm="play">模範解答を聞く</button>':''}<button type="button" class="gold sm" data-sgo="3">③ 表現を確認 →</button></div>`)+useSeg()+modelPair(t,m,'あなたの答え(文字起こし)',list,(sDraft()||{}).suse==='fix'?'自分の答えを直した版':'模範解答')+sOwnHTML(true)+noteHTML();sFlowSet('s2',stamp());return}
   if(n===3||n===4){
-    box.innerHTML=sHead(n===4?`④ 穴埋め問題(${list.length}問)`:`③ 使える表現(${list.length}個)`,n===4?'声に出しながら答えると、⑤で口から出やすくなります。':'',n===4?'<button type="button" class="gold sm" data-sgo="5">⑤ もう一度話す →</button>':'<button type="button" class="gold sm" data-sgo="4">④ 穴埋めに進む →</button>');
+    box.innerHTML=sHead(n===4?`④ 穴埋め問題(${list.length}問)`:`③ 使える表現(${list.length}個)`,n===4?'声に出しながら答えると、⑤で口から出やすくなります。':mb.slice(3),n===4?'<button type="button" class="gold sm" data-sgo="5">⑤ もう一度話す →</button>':'<button type="button" class="gold sm" data-sgo="4">④ 穴埋めに進む →</button>');
     if(!list.length){box.innerHTML+=useSeg()+(sModelErr?`<p class="msg">${esc(sModelErr)}</p><button type="button" class="sm" data-sm="phr">もう一度取り出す</button>`:'<p class="empty">使える表現を取り出しています…</p>');if(!sModelErr&&!sModelBusy)sMakeModel(m.text);return}
     const nw=list.filter(p=>!p._id);if(nw.length&&loaded)collectPhrases(nw,'Speaking').then(()=>{renderPhrases();renderHome()});if(n===3)box.insertAdjacentHTML('beforeend',useSeg());
     const h=document.createElement('div');h.className='study '+(n===4?'sq4':'sq3');h.innerHTML=keyPhrasesHTML(list,0);box.append(h);
