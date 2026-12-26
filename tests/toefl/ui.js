@@ -13,7 +13,7 @@ await p.fill('#wText','Dear Ms. Green,\n\nI hope you are doing well. The heater 
 for(const from of [0,9999])for(const [n,h] of [[2,'#wCmpTtl'],[3,'#wStudy h3'],[4,'#wStudy h3'],[5,'#wRepro h3']]){
   await p.evaluate(y=>scrollTo(0,y),from);await p.click(`#wFlow [data-step="${n}"]`);await p.waitForTimeout(300);
   const r=await p.evaluate(h=>[document.querySelector('#wFlow').getBoundingClientRect().bottom,document.querySelector(h).getBoundingClientRect().top],h);
-  assert(r[0]<165,'bar at the top '+n);assert(r[1]>=r[0]&&r[1]<r[0]+80,`step ${n} heading visible right under the bar: ${r}`)}
+  assert(r[0]<165,'bar at the top '+n);assert(r[1]>=r[0]&&r[1]<r[0]+(n===5?260:160),`step ${n} heading visible right under the bar: ${r}`)}
 await p.evaluate(()=>scrollTo(0,0));await p.click('#wModes [data-m=discussion]');
 assert.doesNotMatch(await p.getAttribute('#wText','placeholder'),/Dear/);assert.doesNotMatch(await p.textContent('#wNext'),/Dear/);
 await p.click('#wModes [data-m=build]');assert(await p.isHidden('#wFlow'));

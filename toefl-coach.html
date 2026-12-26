@@ -157,11 +157,11 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .rpbx .rpi{position:relative;padding:3px 4px}.rpbx .rpi .rpn{position:relative;z-index:1}.rpbx .rpi+.rpi::before{content:"";position:absolute;left:14.5px;top:-6px;height:10px;width:2px;background:var(--line)}.rpbx .rpi+.rpi.ok::before{background:var(--ok)}
 .rpar{position:relative;height:27px;display:flex;align-items:center;padding-left:32px;font-size:12px;color:var(--gold)}.rpar::before{content:"";position:absolute;left:18px;top:0;bottom:6px;width:2px;background:var(--gold)}.rpar::after{content:"";position:absolute;left:13px;bottom:1px;border:6px solid transparent;border-top:8px solid var(--gold);border-bottom:0}
 .rpc{column-gap:22px!important}.rpc>div{position:relative}.rpc>div+div::before{content:"→";position:absolute;left:-19px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:14px}
-#wScore .mini-only{display:none}#wScore,#wLinks,#wNext,#wFeed,#rpNow{box-sizing:border-box}#rpFb,#rpNow,.rpt{overflow-anchor:none}#rpFb{display:flow-root}#rpNow{min-height:344px}.rpi small.done{color:var(--ok)}
+#wScore .mini-only{display:none}#wScore,#wLinks,#wNext,#wFeed,#rpNow{box-sizing:border-box}#rpFb,#rpNow,.rpt{overflow-anchor:none}#rpFb{display:flow-root}.rpi small.done{color:var(--ok)}
 .sg[hidden],#sStep[hidden]{display:none!important}.sq{margin:8px 0 0;font-size:16px;line-height:1.6}.sq b{color:var(--gold);font-size:12px;margin-right:4px}.spin{display:flex;gap:14px;align-items:flex-start}.spin .mic{flex:none}#spText{min-height:0;height:104px;box-sizing:border-box}.spin .partial{min-height:1.6em;margin:4px 0 0}#spNow{box-sizing:border-box;min-height:270px}.sph{font-size:13px!important;font-weight:700;color:var(--gold)!important;margin:16px 0 0!important}.rpr .qbtn{margin-top:8px}.rprh{cursor:default}button.rprh{cursor:pointer}.sq4 .kpi,.study .kpl>h3,.sq3 .kpl>.bar{display:none}#sMain.done #sResult{order:1}#sMain.done #sPlan{order:2}#spText.full{height:150px}#spNow.full{min-height:170px}.spin+.bar .timer{min-width:0}#sPlan .rpbx .en{font-size:14px}
 .rpnl{list-style:none;padding:0}.rpnl li{margin:8px 0}.rptg{font-size:12.5px;color:var(--gold);margin-left:6px}
 .rpr{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;background:var(--card2);padding:10px 14px;margin-top:8px;font-size:14px;line-height:1.6}.rpr.ok{border-color:var(--ok)}.rpr.fix{border-color:var(--red)}.rpr .en{font-size:16px}.rpr del{color:var(--red)}.rpr ins{color:var(--ok);text-decoration:none;border-bottom:2px solid var(--ok)}.rpr .why{color:var(--mute)}.rpr summary{cursor:pointer;color:var(--gold);font-size:13px}
-@media(max-width:900px){.rpg{grid-template-columns:1fr}.rpmap{max-height:none!important;grid-column:1;grid-row:auto;order:3;position:static}}
+@media(max-width:900px){.rpg,#wRepro .rpg{grid-template-columns:1fr}#rpFb{grid-column:1;grid-row:auto;position:static;max-height:none}.rpmap{max-height:none!important;grid-column:1;grid-row:auto;order:3;position:static}}
 .cnote{margin:4px 0;padding:0;list-style:none}.cnote li{margin:3px 0}.cnote b{display:inline-block;font-size:12px;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin-right:4px}.cwhy{margin-top:6px;line-height:1.7}
 .flow{display:flex;gap:6px;align-items:stretch;position:sticky;top:80px;z-index:6;flex-wrap:wrap;padding:10px 12px;box-shadow:0 0 0 12px var(--bg)}
 .flow .st{flex:1 1 0;min-width:112px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;color:var(--mute);font-size:13px;line-height:1.3;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
@@ -187,7 +187,11 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 .wg:not([data-step="1"]){min-height:calc(100vh - 168px)}.center>:is(.cmp,.hsa,.study,.repro){margin-top:0}#spFb p{margin:10px 0}#spFb .sph{margin:14px 0 0!important}#wActs #wSubmit{order:-1}#wActs #wPhoto{display:none}.phist summary{cursor:pointer;color:var(--gold);font-size:12.5px;margin-top:6px}.rpnl{margin:4px 0}.flow[hidden]{display:none}.wg,#wCompare,#wResult,#sResult,#spFb{scroll-margin-top:96px}#lVaultCard{scroll-margin-top:16px}
 .wg:not([data-step="1"]) :is(#wBar,#wPaper,#wAnnHint,#wActs,#wDrop,#wPhotoNote,#wJa,#wAsk),.wg:not([data-step="1"])>.margin,.wg:not([data-step="1"])~#wResult{display:none!important}
 .wg:not([data-step="2"]) #wModel,.wg:is([data-step="3"],[data-step="4"],[data-step="5"]) #wCompare,.wg:not([data-step="3"],[data-step="4"]) #wStudy,.wg:not([data-step="5"]) #wRepro,.wg[data-step="5"] #wCoverBox{display:none!important}
-.wg:not([data-step="1"])>.center{grid-column:2/-1}
+.wg:not([data-step="1"])>.center{grid-column:1/-1}
+.wg:not([data-step="1"])>aside:first-child{grid-column:1/-1;display:flex;flex-direction:row;align-items:flex-start;gap:12px}.wg:not([data-step="1"]) :is(#wCoverBox,#wSetup>p){display:none}.wg:not([data-step="1"]) #wSetup{flex:none;padding:5px 12px}.wg:not([data-step="1"]) #wTaskBox{flex:1;min-width:0;padding:12px 18px}.wg:not([data-step="1"]) #wTask{columns:3 220px;column-gap:28px;max-height:132px;overflow:auto;font-size:14px;line-height:1.5;margin-top:6px!important}#wRepro{padding-top:12px}#wRepro .rpt{height:clamp(190px,calc(100vh - 770px),420px)}
+#wRepro .rpg{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}#wRepro .rpw{grid-row:1}#rpFb{grid-column:2;grid-row:1;position:sticky;top:172px;max-height:calc(100vh - 190px);overflow:auto;scrollbar-width:thin;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:12px 14px}#rpFb .rpfh{margin:0}#rpFb .rpnone{font-size:13px;margin:8px 0 0}#wRepro.noguide :is(#rpFb,#rpMap){display:none}#wRepro.noguide .rpg{grid-template-columns:1fr}
+#rpMap{position:static;max-height:none;overflow:visible;display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;margin-top:10px;padding:8px 10px}#rpMap .rpft,#rpMap .rprl,#rpMap .rpi>:not(.rpn),#rpMap .rpar span{display:none}#rpMap .rpbx{display:flex;align-items:center;gap:3px;padding:3px 8px}#rpMap .rpbx .rpp{margin-right:4px}#rpMap .rpi{display:block!important;width:auto;padding:2px}#rpMap .rpi+.rpi::before{display:none}#rpMap .rpi.cur .rpn{background:var(--gold);border-color:var(--gold);color:#1b1811}#rpMap .rpar{height:auto;padding:0 6px}#rpMap .rpar::before{display:none}#rpMap .rpar::after{position:static;border:0;content:"→"}
+#rpSc{font-size:14px;color:var(--mute)}#rpSc b{font-size:26px;color:var(--gold)}#wRepro #rpNow{min-height:225px;padding:10px 16px}#wRepro .rpc{margin:6px 0}.rpwhy summary{cursor:pointer;color:var(--mute);font-size:12.5px}.rpex{margin:6px 0;padding:6px 12px;display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline;border-radius:12px;background:var(--goldbg)}.rpex>b{color:var(--gold);font-size:12px}.rpex>div{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:baseline;font-size:15px}.rpex i{font-style:normal;width:14px;color:var(--mute)}.rpex .en{font-size:17px;color:var(--gold)}.rpex .ok i,.rpex .ok .en{color:var(--ok)}.rpex .ng i{color:var(--red)}.rpex small{color:var(--mute)}.rpms summary{cursor:pointer;margin:10px 0 4px}.rpms span{display:block;padding:4px 0}#wReproRes{scroll-margin-top:172px}#wReproRes h4{margin:12px 0 4px}
 .wg[data-step="2"] #wModel .model,.wg[data-step="2"] [data-md=cmp],.wg[data-step="2"] #wCmpClose{display:none}
 .study .kpl{margin-top:0}.study .kpl>h3,.wg[data-step="4"] #wStudy .kpi,.wg[data-step="3"] #wStudy .kpq,.wg[data-step="3"] #wStudy .kpl>.bar{display:none}
 .wg[data-step="4"] #wStudy .kpq{padding:20px}.wg[data-step="4"] #wStudy .qe{font-size:21px;line-height:1.6}
@@ -1272,7 +1276,7 @@ function flowState(){
     {n:2,ttl:'② 模範解答と比べる',sub:m?'違いを見比べる':'模範解答を貼る',done:!!f.s2},
     {n:3,ttl:'③ 使える表現を確認',sub:'模範解答+添削から',done:!!f.s3},
     {n:4,ttl:'④ 穴埋め問題',sub:f.s4?`${f.s4.ok}/${f.s4.n}問 正解`:'一つずつ',done:!!(f.s4&&f.s4.ok===f.s4.n)},
-    {n:5,ttl:'⑤ いちから再現',sub:f.repro?`表現 ${f.repro.used}/${f.repro.n}個`:'ガイドつきで書く',done:!!f.repro}];
+    {n:5,ttl:'⑤ いちから再現',sub:f.repro?`${f.repro.score!=null?f.repro.score+'/5点 ・ ':''}表現 ${f.repro.used}/${f.repro.n}個`:'ガイドつきで書く',done:!!f.repro}];
 }
 function renderFlow(){
   const box=$('wFlow');if(!box||!task)return;const st=flowState(),cur=wStep||1;
@@ -1280,7 +1284,7 @@ function renderFlow(){
 }
 var wStep=1;let flowT=0;function queueFlow(){clearTimeout(flowT);flowT=setTimeout(renderFlow,300)}
 $('wFlow').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b)return;goStep(+b.dataset.step)});
-function setStep(n){const g=document.querySelector('#v-writing .wg'),was=wStep;wStep=n;g.dataset.step=n;if(n!==5)$('wRepro').hidden=true;if(n===1&&was!==1)$('wCompare').hidden=true;$('annTip').hidden=true;renderFlow();if(n===1)queueAnn()}
+function setStep(n){const g=document.querySelector('#v-writing .wg'),was=wStep;wStep=n;g.dataset.step=n;if(n!==5)$('wRepro').hidden=true;if(n===1&&was!==1)$('wCompare').hidden=true;$('annTip').hidden=true;if(n!==was)$('wTaskBox').open=n===1||n===5;renderFlow();if(n===1)queueAnn()}
 function stepTop(){const g=document.querySelector('#v-writing .wg');if(wStep>1||g.getBoundingClientRect().top<160)g.scrollIntoView({block:'start'})}
 function goStep(n){
   $('wMsg').textContent='';setStep(n);stepTop();
@@ -1345,20 +1349,21 @@ $('wPreset').addEventListener('change',freeH);$('wModes').addEventListener('clic
 /* ⑤ いちから再現 */
 let reproBusy=false;
 function openRepro(){
-  const box=$('wRepro');box.hidden=false;$('wTaskBox').open=true;
+  const box=$('wRepro');box.hidden=false;
   const f=flowGet(),list=studyList();
   rpSaw.clear();
   box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3>⑤ いちから再現</h3><div class="row"><button type="button" class="sm" id="rpToggle">${rpOn?'ガイドを隠す':'ガイドを出す'}</button><button type="button" class="sm" data-rp="hint">目標の表現を見る</button><button type="button" class="sm" data-rp="close">やめる</button></div></div>
-    <p class="sub" style="font-size:13px;color:var(--mute);margin:6px 0 0">完璧に覚えていなくて大丈夫です。ガイドを見ながら1文ずつ書きましょう。書き終えた文はすぐに添削します。</p>
     <div class="tg" id="wReproTg" hidden>${list.map(p=>`<span data-en="${esc(p.en)}">${esc(p.en)}</span>`).join('')}</div>
-    <div class="rpg"><div class="rpw"><div class="rpt"><div id="rpBk" aria-hidden="true"></div><textarea id="wReproIn" spellcheck="false" placeholder="Dear ...">${esc((f.reproDraft)||'')}</textarea></div>
-    <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-rp="check">確認する</button><span class="mute" id="wReproWc"></span></div>
-    <div id="rpGuide"><div id="rpNow" class="rpnow"></div></div><div id="rpFb"></div></div>
-    <nav id="rpMap" class="rpmap" aria-label="文章の流れ図"></nav></div><div id="wReproRes"></div><div id="rpTip" hidden></div>`;
+    <nav id="rpMap" class="rpmap" aria-label="文章の流れ図"></nav>
+    <div class="rpg"><div class="rpw"><div class="rpt"><div id="rpBk" aria-hidden="true"></div><textarea id="wReproIn" spellcheck="false" placeholder="${task.kind==='email'?'Dear ...':'In my opinion, ...'}">${esc((f.reproDraft)||'')}</textarea></div>
+    <div class="bar" style="margin-top:8px"><button type="button" class="gold" data-rp="check">採点する</button><span class="mute" id="wReproWc"></span><span id="rpSc" role="status"></span></div>
+    <div id="rpGuide"><div id="rpNow" class="rpnow"></div></div></div>
+    <aside id="rpFb" aria-label="直す文"></aside></div><div id="wReproRes"></div><div id="rpTip" hidden></div>`;
+  rpHold=null;rpAs={};rpAutoOff=!!(f.repro&&f.repro.text===String(f.reproDraft||'').trim());rpScore(f.repro);
   const ta=$('wReproIn');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);const wcU=()=>{$('wReproWc').textContent=wc(ta.value)+' words'};wcU();
-  let dt=0;ta.addEventListener('input',()=>{wcU();clearTimeout(dt);dt=setTimeout(()=>flowSet('reproDraft',ta.value),800);clearTimeout(rpT);rpT=setTimeout(rpCheck,500);rpRender();rpFeed()});
+  let dt=0;ta.addEventListener('input',()=>{wcU();clearTimeout(dt);dt=setTimeout(()=>flowSet('reproDraft',ta.value),800);clearTimeout(rpT);rpT=setTimeout(rpCheck,500);rpRender();rpFeed();rpTyped=Date.now();rpAutoRun()});
   for(const ev of ['keyup','click'])ta.addEventListener(ev,rpRender);ta.addEventListener('input',()=>rpHover(-1));
-  for(const id of ['rpNow','rpFb'])keepH($(id));
+  keepH($('rpNow'));
   rpStart();
   stepTop();
 }
@@ -1397,17 +1402,41 @@ const rpW=s=>cCanon(s).split(' ').filter(Boolean),RPST=new Set('i a an the to of
 function rpSim(a,b){const A=[...new Set(rpW(a))],B=new Set(rpW(b)),w=x=>RPST.has(x)?.25:1;let s=0,n=0;for(const x of A){n+=w(x);if(B.has(x))s+=w(x)}return n?s/n:0}
 /* 答案の各文がどのステップにあたるか、いまカーソルがどの文にあるか */
 function rpLocate(text,cur){
-  const sp=sentSpans(text),done=new Map();let last=-1,at=-1,typing='',foc=null;const N=rpSteps.length;
+  const sp=sentSpans(text),done=new Map(),rows=[],cov=new Set(),weak=new Set();let last=-1,at=-1,typing='',foc=null,tail=null,here=-1;const N=rpSteps.length;
+  const en=k=>rpSteps[k].en||rpSteps[k].frame,free=j=>{while(j<N&&(done.has(j)||cov.has(j)))j++;return j},next=()=>Math.min(free(last+1),Math.max(N-1,0));
+  /* 書きかけの文は「次の文」とみなす。別の文だとはっきり分かるときだけ、そちらへ移る(書いた文には戻らない) */
+  const guess=(k,open)=>{const t=open&&!/\s$/.test(text)?k.replace(/\s*\S+$/,''):k,j=next();let b=j,v=0;if(rpW(t).length<4||!N)return {j,strong:false};const base=rpSim(t,en(j));
+    for(let q=0;q<N;q++){if(q===j||cov.has(q)||done.has(q)&&!weak.has(q))continue;const s=rpSim(t,en(q))-Math.abs(q-last-1)*.01;if(s>=.6&&s-base>=.3&&s>v){v=s;b=q}}
+    return {j:b,strong:b!==j}};
   sp.forEach((x,i)=>{
-    const inside=cur>=x.start&&cur<x.start+x.k.length||x.tail&&cur>=x.start;let j=-1;
-    const c=rpChk[x.k];if(c&&c.step>=0&&c.step<N)j=c.step;
-    else{let best=0;for(let k=0;k<N;k++){const s=rpSim(x.k,rpSteps[k].en||rpSteps[k].frame)-(done.has(k)?.3:0)-Math.abs(k-last-1)*.01;if(s>best){best=s;j=k}}
-      if(best<(x.tail?.6:.42)||x.tail&&rpW(x.k).length<3)j=Math.min(last+1,N-1)}
-    if(inside){at=j;typing=x.k;if(!x.tail){const e=x.k.slice(cur-x.start).match(/^[A-Za-z0-9'’]*/)[0].length;foc={step:j,start:x.start,upto:x.k.slice(0,cur-x.start+e)}}if(x.tail)return}
-    if(!x.tail&&x.start+x.k.length<=cur||!inside)last=Math.max(j,0);
-    done.set(j,x.k)});
-  if(at<0){const before=sp.filter(x=>x.start+x.k.length<=cur&&!x.tail).length;at=before?last+1:0;if(before<sp.length&&before){const k=[...done.entries()].find(([,v])=>v===sp[before-1].k);if(k)at=k[0]+1}while(at<N&&done.has(at))at++}
-  return {done,at,typing,foc,n:sp.filter(x=>!x.tail).length}}
+    const tl=x.tail||i===sp.length-1&&ABBR.test(x.k)&&!/\n\s*$/.test(text),inside=cur>=x.start&&cur<x.start+x.k.length||tl&&cur>=x.start;let j=-1,sure=false;
+    if(tl){const g=guess(x.k,true);j=g.j;if(inside){at=j;typing=x.k+(/\s$/.test(text)?' ':'');tail={start:x.start,strong:g.strong};return}}
+    else{const c=rpChk[x.k];let best=0,b=-1,raw=0;
+      for(let k=0;k<N;k++){const r=rpSim(x.k,en(k)),s=r-(done.has(k)&&!weak.has(k)?.3:0)-Math.abs(k-last-1)*.04;if(s>best){best=s;b=k;raw=r}}
+      if(rpAs[x.k]!=null&&rpAs[x.k]<N){j=rpAs[x.k];sure=true}else if(b>=0&&raw>=.6){j=b;sure=true}else if(c&&c.step>=0&&c.step<N){j=c.step;sure=true}else if(best>=.42){j=b;sure=true}else j=next();
+      if(inside){at=j;typing=x.k;const e=x.k.slice(cur-x.start).match(/^[A-Za-z0-9'’]*/)[0].length;foc={step:j,start:x.start,upto:x.k.slice(0,cur-x.start+e)}}
+      /* 1文で次の役割まで書いたら、その文も済みにする */
+      if(c&&c.also)for(const k of c.also)if(k<N&&k!==j)cov.add(k);
+      for(let k=j+1;k<=Math.min(j+2,N-1);k++)if(rpW(en(k)).length>3&&rpSim(en(k),x.k)>=.6)cov.add(k)}
+    if(j<0)return;last=j;rows.push({...x,step:j});if(x.start+x.k.length<=cur)here=j;
+    if(sure)weak.delete(j);else if(!done.has(j))weak.add(j);
+    if(!(done.has(j)&&rpBad(rpChk[done.get(j)],done.get(j))))done.set(j,x.k)});
+  for(const k of done.keys())cov.delete(k);
+  if(at<0)at=free(here+1);
+  return {done,rows,cov,weak,at,typing,foc,tail,n:sp.filter(x=>!x.tail).length}}
+/* いま書いている文の位置。同じ文を書いている間は、別の文だとはっきりするまで動かさない */
+let rpHold=null,rpAs={};
+function rpHere(ta){const L=rpLocate(ta.value,ta.selectionStart||0);
+  if(!L.tail)rpHold=null;else if(rpHold&&rpHold.start===L.tail.start&&!L.tail.strong&&(!L.done.has(rpHold.at)||L.weak.has(rpHold.at))&&rpHold.at<rpSteps.length)L.at=rpHold.at;else rpHold={start:L.tail.start,at:L.at};
+  return L}
+/* 次に書くかたまり: 書き終えたかたまりの次を指す。言い換えていて語が合わないときは語数で進める */
+function rpNextChunk(st,typing){
+  const cs=st.chunks||[];if(!cs.length||!typing.trim())return 0;const W=cs.map(c=>rpW(c.en)),T=rpW(typing),open=!/\s$/.test(typing),eq=(a,b)=>a===b||a.length>3&&b.length>3&&a.slice(0,4)===b.slice(0,4);let q=0,at=0,miss=0;
+  T.forEach((w,n)=>{if(q>=cs.length)return;let hit=-1,pos=0;
+    for(let k=q;k<cs.length&&hit<0;k++)for(let i=k===q?at:0;i<W[k].length;i++)if(eq(W[k][i],w)&&(k===q||!RPST.has(w)||k===q+1&&i===0&&at>=W[q].length-1)){hit=k;pos=i+1;break}
+    if(hit>=0){q=hit;at=pos;miss=0}else if(!(open&&n===T.length-1)){miss++;if(miss>=Math.max(2,W[q].length-at)){q++;at=0;miss=0}}
+    if(q<cs.length&&at>=W[q].length){q++;at=0}});
+  return q}
 /* 文の骨組みのうち、どこまで書けたか */
 function rpChunkAt(st,typing,here){
   const cs=st.chunks||[];if(!cs.length||!typing)return 0;const T=rpW(typing);let L=-1,full=false,from=0;
@@ -1425,42 +1454,50 @@ const rpRole=t=>{const r=RPROLE.find(x=>x[0].test(t));return r?[r[1],r[2]]:['','
 function rpRender(){
   const ta=$('wReproIn'),box=$('rpNow'),map=$('rpMap');if(!ta||!box||!rpOn)return;
   if(!rpSteps.length)return;
-  const L=rpLocate(ta.value,ta.selectionStart||0);if(L.n!==rpDone){rpDone=L.n;rpPick=null}
+  if(rpPick!=null){const q=rpLocate(ta.value,ta.selectionStart||0);if(q.n>rpDone){const r=q.rows.filter(r=>!r.tail&&r.start+r.k.length<=(ta.selectionStart||0)).pop();if(r)rpAs[r.k]=rpPick}}
+  const L=rpHere(ta);if(L.n!==rpDone){rpDone=L.n;rpPick=null}
   const N=rpSteps.length,i=rpPick!=null?rpPick:L.at,st=rpSteps[i];
   rpPaint(L);rpMarkFb(L);
-  const node=k=>{const x=rpSteps[k],d0=L.done.get(k)||(L.at===k&&L.typing)||'',c0=d0&&rpChk[d0],o=d0&&!c0&&rpOldT===task.title&&rpOld.find(o=>o.step===k),d=o?o.k:L.done.get(k),c=o?o.c:c0,bad=rpBad(c,d),fly=d&&rpFly.has(d),cls=(k===i?'cur ':'')+(d?(bad?'fix':fly?'':'ok'):'');
-    return `<button type="button" class="rpi ${cls}" data-rps="${k}"${k===i?' aria-current="step"':''}><i class="rpn">${k+1}</i><span>${esc(x.t)}</span><b>${bad?'△':fly?'…':d?'✓':k===i?'▶':''}</b>${bad?`<small>${esc(rpFix[k]=rpShort(c,d))}</small>`:rpFix[k]&&d?`<small class="done">直しました</small>`:''}</button>`};
+  const node=k=>{const x=rpSteps[k],d0=L.done.get(k)||(L.at===k&&L.typing)||'',c0=d0&&rpChk[d0],o=d0&&!c0&&rpOldT===task.title&&rpOld.find(o=>o.step===k),cv=!L.done.has(k)&&L.cov.has(k),d=o?o.k:L.done.get(k),c=o?o.c:c0,bad=rpBad(c,d),fly=d&&rpFly.has(d),cls=(k===i?'cur ':'')+(d?(bad?'fix':fly?'':'ok'):cv?'ok':'');
+    return `<button type="button" class="rpi ${cls}" data-rps="${k}" title="${esc(x.t)}${bad?' △ '+esc(rpShort(c,d)):''}" aria-label="${k+1} ${esc(x.t)}"${k===i?' aria-current="step"':''}><i class="rpn">${k+1}</i><span>${esc(x.t)}</span><b>${bad?'△':fly?'…':d?'✓':k===i?'▶':''}</b>${bad?`<small>${esc(rpFix[k]=rpShort(c,d))}</small>`:rpFix[k]&&d?`<small class="done">直しました</small>`:''}</button>`};
   const parts=[];rpSteps.forEach((x,k)=>{const q=parts[parts.length-1];q&&q.part===x.part?q.ks.push(k):parts.push({part:x.part,ks:[k]})});
-  map.innerHTML='<div class="rpft">文章の流れ</div>'+parts.map((q,n)=>{const [ask,role]=rpRole(q.part),all=q.ks.every(k=>L.done.has(k)&&!rpBad(rpChk[L.done.get(k)],L.done.get(k)));
+  map.innerHTML='<div class="rpft">文章の流れ</div>'+parts.map((q,n)=>{const [ask,role]=rpRole(q.part),all=q.ks.every(k=>(L.done.has(k)||L.cov.has(k))&&!rpBad(rpChk[L.done.get(k)],L.done.get(k)));
     return `${n?`<div class="rpar"><span>${ask?`「${esc(ask)}」`:''}</span></div>`:''}<section class="rpbx${q.ks.includes(i)?' here':all?' full':''}"><div class="rpp">${esc(q.part)}</div>${role?`<div class="rprl">${esc(role)}</div>`:''}${q.ks.map(node).join('')}</section>`}).join('');
   if(rpRender.i!==i){rpRender.i=i;const e=map.querySelector('.here');if(e&&(e.offsetTop<map.scrollTop||e.offsetTop+e.offsetHeight>map.scrollTop+map.clientHeight))map.scrollTop=Math.max(0,e.offsetTop-44)}
-  if(!st){box.innerHTML='<div class="rph"><b>最後の文まで書けました</b></div><p style="margin:6px 0 0">右で印がない番号はまだ書いていない文、「△」は直すところがある文です。△の理由は、下の同じ番号のところに書いてあります。よければ「確認する」を押してください。</p>';return}
-  const typing=rpPick!=null&&rpPick!==L.at?(L.done.get(i)||''):L.typing,foc=L.foc&&L.foc.step===i&&(rpPick==null||rpPick===L.at)?L.foc:null,ca=foc?rpChunkAt(st,foc.upto,true):rpChunkAt(st,typing),h=rpHint[i]||0,ini=t=>t.split(/\s+/).map(w=>w.replace(/[A-Za-z']+/g,x=>x[0]+'_'.repeat(x.length-1))).join(' ');
+  if(!st){box.innerHTML='<div class="rph"><b>最後の文まで書けました</b></div><p style="margin:6px 0 0">手を止めると自動で採点します。上の流れで色がない番号は、まだ書いていない文です。</p>';return}
+  const typing=rpPick!=null&&rpPick!==L.at?(L.done.get(i)||''):L.typing,foc=L.foc&&L.foc.step===i&&(rpPick==null||rpPick===L.at)?L.foc:null,ca=foc?rpChunkAt(st,foc.upto,true):rpNextChunk(st,typing),h=rpHint[i]||0,ini=t=>t.split(/\s+/).map(w=>w.replace(/[A-Za-z']+/g,x=>x[0]+'_'.repeat(x.length-1))).join(' ');
   box.innerHTML=`<div class="rph"><span class="pill">${foc?'見ている文':rpPick!=null?'選んだ文':'いまここ'}</span><i class="rpn">${i+1}</i><b>${esc(st.part)} → ${esc(st.t)}</b><span class="mute">${i+1}/${N}文目</span></div>
-    <div class="rpwhy"><b>何のため?</b> ${esc(st.why)}</div>
     ${st.ja?`<div class="rpja"><b>言いたいこと</b> ${esc(st.ja)}</div>`:''}
+    ${rpExHTML(st,L.done.get(i)||typing,!!L.done.get(i),h,ini)}
     ${(st.chunks||[]).length?`<div class="rpc">${st.chunks.map((c,k)=>`<div class="${k===ca?'cur':k<ca||foc?'ok':''}"><small>${k===ca?(foc?'👁 ':'▶ '):k<ca||foc?'✓ ':''}${esc(c.r)}${k===ca&&foc?'(ここを見ています)':''}</small>${esc(c.ja)}${h>=3?`<span class="en">${esc(c.en)}</span>`:h>=2?`<span class="en">${esc(ini(c.en))}</span>`:''}</div>`).join('')}</div>${ca>=st.chunks.length?'<div class="mute" style="font-size:13px">骨組みはそろいました。ピリオドやカンマで文を閉じましょう。</div>':''}`:''}
     ${h>=1&&st.frame?`<div class="rpf"><b>使う構文</b> <span class="en">${esc(st.frame)}</span></div>`:''}
     ${h>=3&&st.en&&!(st.chunks||[]).length?`<div class="rpf en">${esc(st.en)}</div>`:''}
     ${st.tip?`<div class="rptip"><b>コツ</b> ${esc(st.tip)}</div>`:''}
+    ${/[—–]/.test(st.en||'')?`<div class="rptip"><b>「—」の打ち方</b> 補足を足す長い線です。<span class="en">--</span> と2回打つか、ピリオドで切って次の文にします。</div>`:''}
+    ${st.why?`<details class="rpwhy"${rpWhy?' open':''}><summary>何のための文?</summary>${esc(st.why)}</details>`:''}
     ${(()=>{const d=L.done.get(i),c=d&&rpChk[d];return rpBad(c,d)?`<div class="rpbad"><b>△の理由</b>${rpIssues(c,d)}</div>`:c&&!c.err&&c.better&&c.better!==d?`<details class="rpbt"><summary>✓ OK ・ 5点の書き方を見る</summary><span class="en">${esc(c.better)}</span></details>`:''})()}
     <div class="bar" style="margin-top:10px">${h<1&&st.frame?'<button type="button" class="sm gold" data-rph="1">使う構文を見る</button>':h<2&&st.en?'<button type="button" class="sm gold" data-rph="2">頭文字のヒント</button>':h<3&&st.en?'<button type="button" class="sm" data-rph="3">答えの文を見る</button>':''}${h?'<button type="button" class="sm" data-rph="0">隠す</button>':''}${rpPick!=null?'<button type="button" class="sm" data-rps="auto">書いている文に戻る</button>':''}</div>`;
 }
+let rpWhy=false;
+/* この文で覚える表現(模範解答・添削から) */
+function rpTargets(st){const t=cNorm(st.en||'');return t?studyList().filter(p=>{const x=cNorm(p.inText);return x&&x.length>3&&t.includes(x)}).slice(0,3):[]}
+function rpExHTML(st,text,fin,h,ini){const l=rpTargets(st);if(!l.length)return '';
+  return `<div class="rpex"><b>この文で覚える表現</b>${l.map(p=>{const ok=!!text&&usedIn(text,p),show=ok||fin||h>=3;return `<div class="${ok?'ok':fin?'ng':''}"><i>${ok?'✓':fin?'△':'・'}</i><span>${esc(p.ja||'')}</span>${show?`<span class="en">${esc(p.en)}</span>`:h>=2?`<span class="en">${esc(ini(p.inText))}</span>`:''}${fin&&!ok?'<small>まだ使っていません</small>':''}</div>`}).join('')}</div>`}
 /* 書き終えた文をひとつずつ添削 */
 function rpCheck(){
   const ta=$('wReproIn');if(!ta||!rpOn||!rpSteps.length||$('wRepro').hidden)return;
   for(const x of sentSpans(ta.value)){if(rpFly.size>=2)break;if(x.tail||rpW(x.k).length<4||rpChk[x.k]||rpFly.has(x.k))continue;
-    const k=x.k,ttl=task.title,L=rpLocate(ta.value,0),j=[...L.done.entries()].find(([,v])=>v===k),st=j&&rpSteps[j[0]];rpFly.add(k);
+    const k=x.k,ttl=task.title,L=rpLocate(ta.value,0),j=L.rows.find(r=>r.k===k),st=j&&rpSteps[j.step],tg=st?rpTargets(st):[];rpFly.add(k);
     askJSON(`A Japanese TOEFL learner is rewriting an answer from memory, one sentence at a time. Check ONE sentence.
 Writing plan:
 ${rpSteps.map((s,n)=>`${n+1}. ${s.part}/${s.t}: ${s.en||s.frame}`).join('\n')}
-${st?'It is probably step '+(j[0]+1)+'.':''}
+${st?'It is probably step '+(j.step+1)+'.':''}${tg.length?'\nExpressions the learner is memorizing for this step: '+tg.map(p=>p.en+' (in the model: '+p.inText+')').join(' | ')+'. If the learner tried one of them but got a word, preposition or form wrong, always report it with type 表現.':''}
 Learner's sentence: "${k}"
-A paraphrase of the plan is fine; judge grammar, spelling, natural wording, and whether it does the job of its step. Do not demand the same words.
-Return ONLY JSON: {"step":number of the plan step this sentence does,"ok":true if no grammar/spelling/wording error and it does its job,"fix":"the sentence with only the errors corrected (same as the learner's if none)","short":"okがfalseのとき必ず: 直すところを15字以内で(例: the が抜けている)","issues":[{"type":"冠詞/前置詞/時制/単複/スペル/語順/語の選び方/内容不足 など","from":"exact wrong words copied from the learner's sentence (if a word is missing, the neighbouring words)","to":"the corrected words","why":"なぜ違うか(日本語1文)"}] (one item per error; for missing content, from and to may be empty),"why":"日本語1文: 問題なければ、目的を果たせている点。問題があれば全体のまとめ","better":"5点レベルにする書き方(英文)。すでに十分なら空"}`,{modelTier:'default',effort:'low',cache:false})
-      .then(r=>{rpChk[k]={step:Number(r.step)>0?Number(r.step)-1:-1,ok:r.ok!==false,fix:String(r.fix||'').trim(),why:String(r.why||''),better:String(r.better||'').trim(),short:String(r.short||'').slice(0,40),issues:(Array.isArray(r.issues)?r.issues:[]).filter(x=>x&&(x.why||x.to)).slice(0,6).map(x=>({type:String(x.type||'直す'),from:String(x.from||''),to:String(x.to||''),why:String(x.why||'')}))}})
+A paraphrase of the plan is fine; judge grammar, spelling, natural wording, and whether it does the job of its step. Do not demand the same words. A long dash may be typed as -- or replaced by a comma or a new sentence; never mark that as an error.
+Return ONLY JSON: {"step":number of the plan step this sentence does,"also":[numbers of other plan steps this same sentence ALSO fully does],"ok":true if no grammar/spelling/wording error and it does its job,"fix":"the sentence with only the errors corrected (same as the learner's if none)","short":"okがfalseのとき必ず: 直すところを15字以内で(例: the が抜けている)","issues":[{"type":"冠詞/前置詞/時制/単複/スペル/語順/語の選び方/内容不足 など","from":"exact wrong words copied from the learner's sentence (if a word is missing, the neighbouring words)","to":"the corrected words","why":"なぜ違うか(日本語1文)"}] (one item per error; for missing content, from and to may be empty),"why":"日本語1文: 問題なければ、目的を果たせている点。問題があれば全体のまとめ","better":"5点レベルにする書き方(英文)。すでに十分なら空"}`,{modelTier:'default',effort:'low',cache:false})
+      .then(r=>{rpChk[k]={step:Number(r.step)>0?Number(r.step)-1:-1,also:(Array.isArray(r.also)?r.also:[]).map(x=>Number(x)-1).filter(x=>x>=0),ok:r.ok!==false,fix:String(r.fix||'').trim(),why:String(r.why||''),better:String(r.better||'').trim(),short:String(r.short||'').slice(0,40),issues:(Array.isArray(r.issues)?r.issues:[]).filter(x=>x&&(x.why||x.to)).slice(0,6).map(x=>({type:String(x.type||'直す'),from:String(x.from||''),to:String(x.to||''),why:String(x.why||'')}))}})
       .catch(e=>{rpChk[k]={step:-1,err:errText(e)}})
-      .finally(()=>{rpFly.delete(k);if(task&&task.title===ttl){rpFeed();rpRender();rpCheck()}})}
+      .finally(()=>{rpFly.delete(k);if(task&&task.title===ttl){rpFeed();rpRender();rpCheck();rpAutoRun()}})}
   rpFeed();
 }
 /* △かどうかと、その理由。理由が空の△は出さない */
@@ -1468,7 +1505,7 @@ function rpBad(c,k){return !!(c&&!c.err&&(c.ok===false||c.fix&&c.fix!==k))}
 function rpAuto(c,k){return c.fix&&c.fix!==k?clozeDiff(k,c.fix).notes.map(([t,x])=>{const m=x.split(' → ');return {type:t,from:m[1]?m[0]:'',to:m[1]||x,why:''}}):[]}
 function rpShort(c,k){if(c.short)return c.short;const x=c.issues&&c.issues[0]||rpAuto(c,k)[0];return x?x.type+(x.to?': '+(x.from?x.from+' → ':'')+x.to:''):(c.why||'内容をもう少し足しましょう').slice(0,40)}
 function rpIssues(c,k){const l=c.issues&&c.issues.length?c.issues:rpAuto(c,k);
-  return `<ol class="rpis">${l.length?l.map(x=>`<li><span class="ty">${esc(x.type)}</span>${x.from||x.to?`<span class="en">${x.from?`<del>${esc(x.from)}</del> → `:''}<ins>${esc(x.to)}</ins></span>`:''}${x.why?`<div>${esc(x.why)}</div>`:''}</li>`).join(''):`<li><span class="ty">内容</span><div>${esc(c.why||'この文の目的をまだ果たせていません。上のガイドの「何のため?」を見て足しましょう。')}</div></li>`}</ol>`}
+  return `<ol class="rpis">${l.length?l.map(x=>`<li><span class="ty">${esc(x.type)}</span>${x.from||x.to?`<span class="en">${x.from?`<del>${esc(x.from)}</del> → `:''}<ins>${esc(x.to)}</ins></span>`:''}${x.why?`<div>${esc(x.why)}</div>`:''}</li>`).join(''):`<li><span class="ty">内容</span><div>${esc(c.why||'この文の目的をまだ果たせていません。ガイドの「何のための文?」を見て足しましょう。')}</div></li>`}</ol>`}
 /* 答案の文字の下に、文の番号と色の線を敷く */
 function rpPaint(L){
   const bk=$('rpBk'),ta=$('wReproIn');if(!bk||!ta)return;
@@ -1478,7 +1515,7 @@ function rpPaint(L){
     h+=`<span data-s="${r.step}" class="${rpBad(c,r.k)?'fix':r.tail?'':c&&!c.err?'ok':''}${L&&L.foc&&L.foc.start===r.start||r.tail&&L&&L.at===r.step?' foc':''}"><i data-n="${r.step+1}"></i>${body}</span>`;at=r.start+r.k.length}
   bk.innerHTML=h+esc(t.slice(at))+'\n ';const hh=Math.max(bk.offsetHeight,ta.parentNode.clientHeight)+'px';if(ta.style.height!==hh)ta.style.height=hh}
 /* 答案の順に、文と番号を並べる */
-function rpRows(t,L){L=L||rpLocate(t,0);const by=new Map([...L.done.entries()].map(([k,v])=>[v,k]));return sentSpans(t).filter(x=>by.has(x.k)).map(x=>({...x,step:by.get(x.k)}))}
+function rpRows(t,L){return (L||rpLocate(t,0)).rows}
 /* 下に出すのは直す文だけ。直ったと確認できたら「直りました」を少し見せて消す。書き直し中と確認中は元の添削を残す */
 let rpFix={},rpOld=[],rpOldT='',rpGone=new Map();
 function rpFeed(){
@@ -1496,9 +1533,9 @@ function rpFeed(){
     if(o)next.push(o);
     if(o)rows.push({x,k:o.k,c:o.c,err:c&&c.err,st:c?'未確認':rpFly.has(x.k)?'確認中…':'書き直し中'});else if(c)rows.push({x,err:c.err,st:'未確認'})}
   rpOld=next;
-  if(!rows.length){el.innerHTML='';return}
+  if(!rows.length){el.innerHTML='<div class="rpfh"><b>直す文</b></div><p class="mute rpnone">間違いがあれば、ここに出ます。</p>';return}
   let part='';const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k)),nb=next.length;
-  el.innerHTML=`<div class="rpfh"><b>直す文${nb?` ${nb}つ`:''}</b><span class="mute">直すと消えます ・ 番号は右の流れ図・答案と同じ。押すと答案のその文を選びます</span></div>`+rows.map(({x,k,c,err,st:stt,gone})=>{
+  el.innerHTML=`<div class="rpfh"><b>直す文${nb?` ${nb}つ`:''}</b><span class="mute">直すと消えます ・ 押すと答案のその文へ</span></div>`+rows.map(({x,k,c,err,st:stt,gone})=>{
     const st=rpSteps[x.step],hd=st.part!==part?`<div class="rpp">${esc(part=st.part)}</div>`:'';
     const top=`<button type="button" class="rprh" data-rpg="${x.start},${x.start+x.k.length}"><i class="rpn">${x.step+1}</i><b>${esc(st.t)}</b><span class="stt">${gone!=null?'✓ 直りました':stt}</span></button>`;
     if(gone!=null)return hd+`<div data-s="${x.step}" class="rpr ok gone" style="animation-delay:${1200-gone}ms">${top}</div>`;
@@ -1540,11 +1577,12 @@ async function rpStart(){
 }
 $('wRepro').addEventListener('click',e=>{
   const h=e.target.closest('[data-rph]'),s=e.target.closest('[data-rps]'),r=e.target.closest('[data-rpr]'),ta=$('wReproIn');
-  if(h){const L=rpLocate(ta.value,ta.selectionStart||0),i=rpPick!=null?rpPick:L.at,v=+h.dataset.rph;rpHint[i]=v;if(v===3)rpSaw.add(i);rpRender();ta.focus({preventScroll:true})}
+  if(h){const L=rpHere(ta),i=rpPick!=null?rpPick:L.at,v=+h.dataset.rph;rpHint[i]=v;if(v===3)rpSaw.add(i);rpRender();ta.focus({preventScroll:true})}
   const g=e.target.closest('[data-rpg]'),sel=(a,b)=>{rpPick=null;ta.focus({preventScroll:true});ta.setSelectionRange(a,b);rpRender();const f=$('rpBk').querySelector('.foc'),w=ta.parentNode;w.scrollIntoView({block:'nearest'});if(f&&(f.offsetTop-14<w.scrollTop||f.offsetTop+f.offsetHeight>w.scrollTop+w.clientHeight))w.scrollTop=Math.max(0,f.offsetTop-40)};
   if(g){const [a,b]=g.dataset.rpg.split(',').map(Number);sel(a,b)}
   if(s){const k=s.dataset.rps,x=k!=='auto'&&rpRows(ta.value).find(r=>r.step===+k&&!r.tail);if(x){sel(x.start,x.start+x.k.length)}else{rpPick=k==='auto'?null:+k;rpRender();ta.focus({preventScroll:true})}}
   if(r){delete rpChk[r.dataset.rpr];rpCheck()}
+  const wy=e.target.closest('details.rpwhy>summary');if(wy)rpWhy=!wy.parentNode.open;
   if(e.target.id==='rpToggle'){rpOn=!rpOn;try{localStorage.setItem('toeflCoach.guide',rpOn?'1':'0')}catch(x){}e.target.textContent=rpOn?'ガイドを隠す':'ガイドを出す';rpStart();rpFeed()}
 });
 const rpSaw=new Set();
@@ -1562,11 +1600,21 @@ $('wRepro').addEventListener('click',async e=>{const b=e.target.closest('[data-r
   if(a==='close'){closeRepro();return}
   if(a==='hint'){const tg=$('wReproTg');tg.hidden=!tg.hidden;b.textContent=tg.hidden?'目標の表現を見る':'目標の表現を隠す';return}
   if(a==='again'){flowSet('reproDraft','');openRepro();return}
-  if(a==='check'){
-    const text=$('wReproIn').value.trim();if(wc(text)<20){$('wReproRes').innerHTML='<p class="msg">もう少し書いてから確認しましょう。</p>';return}
-    if(reproBusy)return;reproBusy=true;b.disabled=true;b.textContent='確認中…';
+  if(a==='drill'){const box=$('rpDrill');box.hidden=false;b.hidden=true;quizRun(box,rpMiss.map(p=>mqItem(p._id&&phrases[p._id]||p,(curModel()||{}).text||'')),()=>{renderPhrases();renderHome()});box.scrollIntoView({block:'center'});return}
+  if(a==='check')reproCheck(false)});
+let rpMiss=[],rpAutoOff=false,rpTyped=0,rpAutoT=0;
+function rpScore(r,old){const el=$('rpSc');if(!el)return;el.innerHTML=r&&r.score!=null&&r.score!==''?`<b>${esc(r.score)}</b> / 5 ・ 表現 ${esc(r.used)}/${esc(r.n)}${old!=null&&old!==''?` ・ 前回 ${esc(old)}`:''}`:''}
+/* 最後の文まで書いて手が止まったら、一度だけ自動で採点する。そのあとはボタンで */
+function rpAutoRun(){clearTimeout(rpAutoT);if(rpAutoOff||!rpOn||!rpSteps.length)return;rpAutoT=setTimeout(()=>{
+  const ta=$('wReproIn');if(!ta||$('wRepro').hidden||rpAutoOff||reproBusy||rpFly.size||Date.now()-rpTyped<2400)return;
+  const L=rpLocate(ta.value,ta.value.length),N=rpSteps.length;if(!(L.at>=N||L.at===N-1&&L.tail)||wc(ta.value)<40||L.done.size+L.cov.size<N*.6)return;
+  rpAutoOff=true;reproCheck(true)},2500)}
+async function reproCheck(auto){
+  const b=$('wRepro').querySelector('[data-rp=check]');{
+    const text=$('wReproIn').value.trim();if(wc(text)<20){$('wReproRes').innerHTML='<p class="msg">もう少し書いてから採点しましょう。</p>';return}
+    if(reproBusy)return;rpAutoOff=true;reproBusy=true;b.disabled=true;b.textContent='採点中…';const forT=task.title,before=(flowGet().repro||{}).score;
     const list=studyList(),used=list.filter(p=>usedIn(text,p)),m=curModel();
-    const tg=$('wReproTg');tg.hidden=false;tg.querySelectorAll('span').forEach(sp=>{const p=list.find(x=>x.en===sp.dataset.en);sp.className=p&&used.includes(p)?'ok':'ng'});
+    const tg=$('wReproTg');tg.querySelectorAll('span').forEach(sp=>{const p=list.find(x=>x.en===sp.dataset.en);sp.className=p&&used.includes(p)?'ok':'ng'});
     for(const p of used){const ph=p._id&&phrases[p._id];if(ph)logPhrase(ph,'used','再現: '+task.title,sentOf(text,(text.match(phraseRe(p)||/$^/)||[''])[0])||p.en)}
     let ai=null;
     try{ai=await askJSON(`A Japanese TOEFL learner first wrote an answer, studied corrections and a high-scoring sample, and has now rewritten the whole answer FROM MEMORY. Evaluate the rewrite on the official 0-5 scale and coach them.
@@ -1577,18 +1625,26 @@ ${m?`High-scoring sample: """${m.text.slice(0,2500)}"""`:''}
 Target expressions: ${list.map(p=>p.en).join(' | ')}
 ${rpSteps.length?`Writing plan (numbered):\n${rpSteps.map((x,n)=>`${n+1}. ${x.part}/${x.t}`).join('\n')}`:''}
 Rewrite from memory: """${text}"""
-Return ONLY JSON: {"score":0-5 (halves allowed),"first":0-5 estimated score of the first answer,"summary":"日本語2文: 最初の答案からどう良くなったか","good":[{"step":plan number or 0 if about the whole answer,"note":"日本語: うまく再現できた点"}],"missing":[{"step":plan number or 0,"note":"日本語: まだ再現できていない点・抜けた内容"}],"errors":[{"original":"exact phrase copied from the rewrite","fix":"corrected","why":"日本語で短く"}]}`,{modelTier:'default',effort:'low',cache:false})}catch(err){ai={error:errText(err)}}
-    const d=m?modelPair(text,m,'再現した答案'):null;
-    $('wReproRes').innerHTML=`<div class="fc" style="margin-top:10px"><div><b>目標の表現: ${used.length}/${list.length}個 使えた</b>${list.length?' ・ 上の緑が使えた表現、赤が使えなかった表現です':''}</div>${rpOn&&rpSteps.length&&!rpGen?`<div style="margin-top:4px"><b>答えを見ずに進めた文: ${rpSteps.length-rpSaw.size}/${rpSteps.length}</b>${rpSaw.size?' ・ 答えを見た文: '+[...rpSaw].sort((a,b)=>a-b).map(k=>esc(rpSteps[k].t)).join('、'):''}</div>`:''}</div>
+Return ONLY JSON: {"score":0-5 (halves allowed),"first":0-5 estimated score of the first answer,"summary":"日本語2文: 最初の答案からどう良くなったか","good":[{"step":plan number or 0 if about the whole answer,"note":"日本語: うまく再現できた点"}],"missing":[{"step":plan number or 0,"note":"日本語: まだ再現できていない点・抜けた内容"}],"expr":[{"en":"target expression","original":"exact words the learner wrote","fix":"the correct words","why":"日本語で短く"}] (ONLY target expressions the learner tried but wrote incorrectly),"errors":[{"original":"exact phrase copied from the rewrite","fix":"corrected","why":"日本語で短く"}] (other errors, not the ones in expr)}
+A long dash may be typed as -- or replaced by a comma or a new sentence; that is not an error.`,{modelTier:'default',effort:'low',cache:false})}catch(err){ai={error:errText(err)}}
+    reproBusy=false;if(!task||task.title!==forT||!$('wReproRes')||!b.isConnected){if(b.isConnected){b.disabled=false;b.textContent='採点する'}return}
+    const d=m?modelPair(text,m,'再現した答案'):null,ex=(ai&&Array.isArray(ai.expr)?ai.expr:[]).filter(x=>x&&x.fix),bad=new Set(ex.map(x=>cNorm(x.en)));rpMiss=list.filter(p=>!used.includes(p)||bad.has(cNorm(p.en)));
+    const pn=p=>`<span><b class="en">${esc(p.en)}</b> ${esc(p.ja||'')}</span>`;
+    $('wReproRes').innerHTML=`<div class="fc" style="margin-top:14px"><b>覚える表現: ${used.length}/${list.length}個 使えた</b>
+      ${ex.length?`<h4>惜しい表現(使ったけれど形が違う)</h4>${ex.map(x=>`<div class="rpr fix"><div class="en"><del>${esc(x.original)}</del> → <ins>${esc(x.fix)}</ins></div><div>${esc(x.why||'')}</div></div>`).join('')}`:''}
+      ${rpMiss.length?`<details class="rpms"${rpMiss.length<9?' open':''}><summary>まだ使えていない表現(${rpMiss.length}個)</summary>${rpMiss.map(pn).join('')}</details><div class="bar" style="margin-top:8px"><button type="button" class="gold sm" data-rp="drill">この${rpMiss.length}個を穴埋めで覚える</button></div><div class="kpq" id="rpDrill" hidden></div>`:''}
+      ${rpOn&&rpSteps.length&&!rpGen&&rpSaw.size?`<div class="mute" style="margin-top:8px">答えを見た文: ${[...rpSaw].sort((a,b)=>a-b).map(k=>esc(rpSteps[k].t)).join('、')}</div>`:''}</div>
       ${ai&&!ai.error?`<div class="card" style="margin-top:10px"><div class="score"><span class="n">${esc(ai.score)}</span><span class="mute">/ 5</span>${ai.first!=null?`<span class="mute" style="margin-left:10px">最初の答案 ${esc(ai.first)}</span>`:''}</div><p>${esc(ai.summary||'')}</p>
         ${(ai.good||[]).length?`<h4>✓ 再現できた</h4><ul class="rpnl">${rpNotes(ai.good)}</ul>`:''}${(ai.missing||[]).length?`<h4>△ まだ</h4><ul class="rpnl">${rpNotes(ai.missing)}</ul>`:''}
         ${(ai.errors||[]).length?`<h4>直すところ(答案の順)</h4>${rpErrs(ai.errors,text)}`:''}</div>`:`<p class="msg">${esc(ai&&ai.error||'')}</p>`}
       ${d?`<div class="cmp" style="margin-top:10px">${d}</div>`:''}
       <div class="bar" style="margin-top:10px"><button type="button" class="sm gold" data-rp="again">もう一度いちから</button><button type="button" class="sm" data-rp="close">答案に戻る</button></div>`;
-    flowSet('repro',{text,used:used.length,n:list.length,score:ai&&ai.score,at:stamp()});
-    reproBusy=false;b.disabled=false;b.textContent='確認する';
+    const sc=ai&&!ai.error&&ai.score!=null&&isFinite(+ai.score)?+ai.score:null,rr={text,used:used.length,n:list.length,score:sc==null?before:sc,at:stamp()};
+    flowSet('repro',rr);rpScore({...rr,score:sc},before);if(sc==null&&ai&&ai.error)$('rpSc').textContent='採点できませんでした';
+    if(sc!=null){const rec={id:'w'+Date.now(),at:stamp(),skill:'writing',kind:task.kind,title:('再現: '+task.title).slice(0,60),score:sc,words:wc(text),mistakes:[],text,focus:''};records[rec.id]=rec;bump('writing');store.put('records',rec).catch(()=>{});saveDay()}
+    b.disabled=false;b.textContent='もう一度採点';if(!auto)$('wReproRes').scrollIntoView({block:'start'});
   }
-});
+}
 /* ---------- スマホ: 穴埋めだけ ---------- */
 const MQ=matchMedia('(pointer:coarse) and (max-width:700px),(pointer:coarse) and (max-height:500px)');
 function phoneMode(){const on=MQ.matches;document.body.classList.toggle('mq',on);$('mQuiz').hidden=!on;if(on)renderMQ()}

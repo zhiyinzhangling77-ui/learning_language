@@ -14,7 +14,7 @@ await p.fill(ta,TXT);await p.waitForTimeout(1500);
 // caret into the middle, text box comfortably on screen
 const put=async w=>{await p.$eval(ta,(e,w)=>{e.focus({preventScroll:true});const i=e.value.indexOf(w)+w.length;e.setSelectionRange(i,i);e.dispatchEvent(new Event('click'))},w);await p.waitForTimeout(150)};
 await p.$eval(ta,e=>{const r=e.getBoundingClientRect();scrollTo(0,scrollY+r.top-(innerHeight-r.top<300?innerHeight-420:Math.min(r.top,innerHeight/2)))});await p.waitForTimeout(200);
-const sel=step===5?['.rpt','#rpNow','#rpNow .rpwhy','#rpFb','#rpMap','#rpMap .rpbx:last-child']:['#wPaper','#wFlow','#wScore','#wLinks','#wNext','#wFeed'];
+const sel=step===5?['.rpt','#rpNow','#rpNow .rpja','#rpFb','#rpMap','#rpMap .rpbx:last-child']:['#wPaper','#wFlow','#wScore','#wLinks','#wNext','#wFeed'];
 await p.evaluate(([sel,ta])=>{window.LOG={};const last={};const tick=()=>{const m={scrollY:scrollY,inner:(document.querySelector(ta).parentNode||{}).scrollTop};for(const s of sel){const e=document.querySelector(s);if(e&&e.offsetParent!==null)m[s]=Math.round(e.getBoundingClientRect().top)}
  const tip=document.querySelector('#annTip');m.tipOpen=tip&&!tip.hidden?1:0;
  for(const k in m){if(k in last&&last[k]!==m[k]){(LOG[k]=LOG[k]||[]).push(m[k]-last[k])}last[k]=m[k]}window.RAF=requestAnimationFrame(tick)};tick()},[sel,ta]);
