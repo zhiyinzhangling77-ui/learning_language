@@ -10,7 +10,7 @@
 - Claude artifact: slug `f9c9b7ac-f8f8-4fa2-8e4a-05a9c517920a`,
   URL https://claude.ai/artifact/Xr1Bda7hLJdaGt7w4R5cRo, read mode `owner` (no shared_live).
 - Publish: `publish_files` with `{as:"index.html", path:"/home/user/learning_language/toefl-coach.html"}`
-  and `base_version` = live version (get it with `get_artifact` first; last known `1798141865-e55c`).
+  and `base_version` = live version (get it with `get_artifact` first; last known `1798262272-e00c`).
 - Capabilities declared: `{sample:{images:true}, dictation:{}, tts:{}, db:{}, user:{}, ui:{claims:"all"}}`.
   A new capability must be declared with `declare_capabilities` BEFORE publishing code that uses it.
 - Model for Claude calls: `const MODEL='claude-opus-5-5'` (user asked for Opus 5.5). `askJSON(prompt,opt)` wraps `sample.json`.
@@ -54,5 +54,14 @@
 - Speaking ①: after grading, the result (`#sResult`) moves above `#sPlan` and is scrolled into view; score/levels are kept in `sres`.
 - Test: `ui.js` (bar in one row, headings not hidden, no sideways scroll at 1024–1920).
 
+## Added from the user's videos and workbook
+- **The GitHub repo is public**: never put the user's answers or pasted workbook text in code, tests, notes or commits. The two interview sets (8 questions) live only in the private `drafts` list of the artifact db.
+- Writing 本番モード (`exam('write'|'check'|'')`, `.wg[data-exam]`): no AI, hints or marks while writing; the old answer goes to `drafts[id].prev` (`#wPrev` swaps back). Then `#wSelf` self-check, then `submitWriting`. `live()` = realtime on and not in exam mode; use it instead of reading `#wLive`.
+- `submitWriting` returns `top3` (shown first, other corrections folded). `altQuiz(box,srcs)` = every other sentence from memory (Writing ④ and Speaking ④, `altBtn`), local comparison.
+- `#wForm` (`formRows`): local counts (words, sentences, long sentences, linkers, would/could, repeats); targets are teachers' advice, not ETS. `#wKit`: sentence starters by tone (`toFriend`).
+- Speaking modes `#sModes` (`sTab('lr'|'iv')`). Interview: `QT`/`qType` (4 question types, `#sKind`), sets (`sset`, `sNext`), import (`parseSet`, `addSet`, images via Claude), `smodel.book` is never overwritten by grading, `sfix` = corrected own answer, `suse:'fix'` picks it for ②–⑤, `snote` = earlier corrections.
+- Listen and Repeat (`LRSETS`, `lrCmp`, `renderLR`; list `repeat`, sentences stored as JSON in `sj`): 1文ずつ / 少しずつ長く / 本番どおり. Dictation may only start straight from a click or key, so after the audio the mic button gets focus (Space starts it). The score is a local word comparison.
+- Tests: `exam.js`, `repeat.js`. Run about 5 tests at a time in parallel (more causes timeouts).
+
 ## Next ideas (not requested yet)
-- Speaking "Listen and Repeat"; Discussion built-in model answers.
+- Discussion built-in model answers; Reading section (the user sent a Reading tips video; asked whether to add it).
