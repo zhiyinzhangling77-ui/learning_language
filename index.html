@@ -815,6 +815,7 @@ function setMode(m){
   mode = m;
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.mode===m));
   document.getElementById('wpm-sec').classList.toggle('hide', m==='phrases' || m==='plan' || m==='train');
+  document.getElementById('phrase-list').parentNode.classList.toggle('hide', m==='train');  // no hints while answering
   markLocks();
   if(m==='train') renderTrain();
   else if(m==='plan') renderPlan();
@@ -908,6 +909,7 @@ function renderTrain(){
   const k = tr.done ? 'done' : TR_STEPS[tr.step].k;
   document.getElementById('stage').innerHTML = `<div class="train">${
     k==='done' ? trDoneHtml() : (k==='answer'||k==='again') ? trAnswerHtml(k) : trDrillHtml(k)}</div>`;
+  document.getElementById('stage').scrollTop = 0; window.scrollTo(0,0);
 }
 function trInputHtml(hint){
   return `<div class="btns"><button class="btn btn-rec" id="tr-rec" onclick="trRec()">🎤 話す</button></div>
