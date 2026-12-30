@@ -231,6 +231,8 @@ button { font-family: inherit; }
 .typed { display:flex; gap:8px; margin-top:12px; }
 .typed input { flex:1; min-width:0; background:var(--bg3); border:1px solid var(--line2); border-radius:8px; color:var(--text0); font:inherit; font-size:16px; padding:9px 12px; }
 
+#rec-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:90; width:max-content; max-width:calc(100vw - 28px); background:var(--bg3); border:1px solid var(--line2); border-radius:10px; padding:11px 16px; font-size:14px; line-height:1.6; color:var(--text0); }
+#rec-bar.bad { border-color:var(--red); }
 /* daily training */
 .tab.locked { opacity:.4; }
 .train { max-width:680px; margin:0 auto; }
@@ -681,62 +683,102 @@ if(window.claude && window.claude.use){
   window.claude.use('dictation').then(d=>{
     if(!d) return;
     dict = d;
-    d.onFinal(e=>{ if(!usingDict) return; sttText += e.text; if(recLive) recLive(sttText.trim()); });
-    d.onPartial(e=>{ if(usingDict && recLive) recLive((sttText + ' ' + e.text).trim()); });
+    d.onFinal(e=>{ if(!usingDict) return; sttText += e.text; recInterim = ''; heard(); if(recLive) recLive(sttText.trim()); });
+    d.onPartial(e=>{ if(!usingDict) return; recInterim = e.text; if(e.text) heard(); if(recLive) recLive((sttText + ' ' + e.text).trim()); });
     d.onState(e=>{
       if(!usingDict) return;
-      if(e.state==='listening') recStart = Date.now();
-      if(e.state==='idle' && recording) stopRec();
+      if(e.state==='listening'){ recStart = Date.now(); recBar('🎤 聞いています。話してください'); recWatch(); }
+      if(e.state==='idle' && recording){ if(e.reason && !['stopped','viewer_stopped','time_limit'].includes(e.reason)) recError = e.reason; stopRec(); }
     });
   }).catch(()=>{});
 }
-let recLive = null;
-function micUnavailable(){
-  toast('ここではマイクを使えません。入力欄をタップして、キーボードの音声入力で話してください');
+let recLive = null, recInterim = '', recHeard = false, recError = '', recStopping = false, recTimer = null, recEnded = null;
+// one status bar for every recording button, so it is always clear whether the voice is getting through
+function recBar(msg, bad){
+  let e = document.getElementById('rec-bar');
+  if(!e){ e = document.createElement('div'); e.id = 'rec-bar'; e.setAttribute('role','status'); document.body.appendChild(e); }
+  e.textContent = msg; e.classList.toggle('bad', !!bad); e.classList.toggle('hide', !msg);
+}
+function heard(){ if(!recHeard){ recHeard = true; clearTimeout(recTimer); } recBar('✅ 声が文字になっています'); }
+function recWatch(){
+  clearTimeout(recTimer);
+  recTimer = setTimeout(()=>{ if(recording && !recHeard) recBar('⚠️ 声がまだ文字になっていません。入力欄をタップし、キーボードの🎤（英語）で話すこともできます', true); }, 5000);
+}
+const MIC_WHY = { 'not-allowed':'マイクが許可されていないか、この画面では使えません', not_granted:'マイクが許可されていません', 'service-not-allowed':'この画面では音声認識を使えません',
+  'audio-capture':'マイクが見つかりません', network:'音声認識のサーバーにつながりません', unavailable:'この画面では音声認識を使えません', rate_limited:'音声認識が混み合っています', dismissed:'マイクの許可が選ばれませんでした' };
+function micUnavailable(code){
+  recBar('');
+  toast(`${MIC_WHY[code]||'ここではマイクを使えません'}${code?`（${code}）`:''}。入力欄をタップして、キーボードの音声入力で話してください`, 7000);
   const f = document.getElementById(mode==='repeat' ? 'rep-typed' : mode==='train' ? 'tr-in' : 'iv-text');
   if(f) f.focus();
 }
+function recFail(code){ if(!recording) return; recError = code; stopRec(); }
 
 function startRec(lang, onLive, onDone){
   stopSpeaking();
-  if(!dict && !sttSupported()){ if(onDone) onDone('',0); micUnavailable(); return; }
-  sttText = ''; recStart = Date.now();
+  if(recStopping){ if(onDone) onDone('',0); return; }
+  recError = '';
+  if(!dict && !sttSupported()){ recError = 'unavailable'; if(onDone) onDone('',0); micUnavailable(recError); return; }
+  sttText = ''; recInterim = ''; recHeard = false; recStart = Date.now();
   recording = true; recCallback = onDone; recLive = onLive;
   usingDict = !!dict;
+  recBar('マイクを準備しています…');
   if(usingDict){
-    dict.start({ language:'en' }).catch(()=>{ if(recording) stopRec(); micUnavailable(); });
+    dict.start({ language:'en' }).catch(e=>{
+      const code = (e && e.code) || 'unavailable';
+      if(code==='stopped') return;
+      if(code==='unavailable') dict = null;      // the next press tries the browser's own recognition
+      recFail(code);
+    });
     return;
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  rec = new SR();
+  const me = rec = new SR();
+  let quickEnds = 0, began = 0;
   rec.lang = lang || 'en-US';
   rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  const join = (a,b)=> (a + ' ' + b).trim();
+  rec.onstart = ()=>{ if(recording && !recHeard) recBar('🎤 聞いています。話してください'); };
   rec.onresult = (e)=>{
-    let interim = '', finalT = sttText;
+    if(rec!==me) return;
+    recInterim = '';
     for(let i=e.resultIndex;i<e.results.length;i++){
       const t = e.results[i][0].transcript;
-      if(e.results[i].isFinal){ finalT += (finalT && !finalT.endsWith(' ') ? ' ' : '') + t.trim(); }
-      else interim += t;
+      if(e.results[i].isFinal) sttText = join(sttText, t.trim()); else recInterim += t;
     }
-    sttText = finalT;
-    if(onLive) onLive((sttText + ' ' + interim).trim());
+    quickEnds = 0;
+    if(sttText || recInterim) heard();
+    if(recLive) recLive(join(sttText, recInterim));
   };
-  rec.onerror = (e)=>{ if(e.error==='no-speech'||e.error==='aborted') return;
-    if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){
-      if(recording) stopRec();
-      micUnavailable(); return;
-    }
-    toast('音声エラー: '+e.error); };
-  rec.onend = ()=>{ if(recording){ try{ rec.start(); }catch(_){}} };
-  try{ rec.start(); }catch(_){}
+  rec.onerror = (e)=>{ if(rec===me && !['no-speech','aborted'].includes(e.error)) recFail(e.error); };
+  rec.onend = ()=>{
+    if(rec!==me) return;
+    if(recInterim){ sttText = join(sttText, recInterim); recInterim = ''; }   // some browsers end without finalizing
+    if(!recording){ if(recEnded) recEnded(); return; }
+    if(Date.now()-began < 700 && ++quickEnds >= 4){ recFail('unavailable'); return; }
+    setTimeout(()=>{ if(recording && rec===me){ began = Date.now(); try{ rec.start(); }catch(_){} } }, 150);
+  };
+  began = Date.now();
+  try{ rec.start(); }catch(_){ recFail('unavailable'); return; }
+  recWatch();
 }
 async function stopRec(){
-  recording = false;
+  if(!recording) return;
+  recording = false; recStopping = true;
+  clearTimeout(recTimer);
   recElapsed = (Date.now()-recStart)/1000;
   const done = recCallback; recCallback = null;
-  if(usingDict){ try{ await dict.stop(); }catch(_){} } // resolves after the last words arrive
-  else if(rec){ try{ rec.stop(); }catch(_){} }
-  if(done) done(sttText.trim(), recElapsed);
+  if(done && !recError) recBar('最後の言葉を待っています…');
+  // the last words arrive after stop: wait for them, but never hang
+  const last = usingDict ? (dict ? dict.stop().catch(()=>{}) : null)
+    : new Promise(ok=>{ recEnded = ok; try{ rec.stop(); }catch(_){ ok(); } });
+  if(!recError) await Promise.race([last, new Promise(ok=>setTimeout(ok, usingDict?5000:2000))]);
+  recEnded = null; recStopping = false; recLive = null;
+  const text = (sttText + ' ' + recInterim).replace(/\s+/g,' ').trim();
+  recBar('');
+  if(done) done(text, recElapsed);
+  if(recError) micUnavailable(recError);
+  else if(done && !text) toast('声が文字になりませんでした。もう一度話すか、入力欄でキーボードの🎤（英語）を使ってください', 6000);
 }
 
 // Bundled recordings, loaded after the page is up
@@ -990,7 +1032,9 @@ function trRec(){
   b.classList.add('recording'); b.textContent = '■ 話し終えた';
   startRec('en-US', t=>{ const i=document.getElementById('tr-in'); if(i) i.value = t; }, t=>{
     b.classList.remove('recording'); b.textContent = '🎤 話す';
-    const i = document.getElementById('tr-in'); if(i && t){ i.value = t; trSubmit(); }
+    const i = document.getElementById('tr-in'); if(!i) return;
+    if(t) i.value = t;
+    if(i.value.trim() && !recError) trSubmit();
   });
 }
 function trSubmit(){
@@ -1007,10 +1051,15 @@ function trCarry(){ trNextItem(); }
 function trGo(sec){
   player.pause();
   trView.on = sec; trView.typed = sec>45; trView.msg = ''; renderTrain();
-  const end = Date.now() + sec*1000;
+  let end = Date.now() + sec*1000;
   if(trView.typed) document.getElementById('tr-in').focus();
   else startRec('en-US', t=>{ const i=document.getElementById('tr-in'); if(i) i.value = t; }, t=>{
-    const i = document.getElementById('tr-in'); if(t && i){ i.value = t; trAnswered(t); }
+    const i = document.getElementById('tr-in'); if(!i) return;
+    if(t) i.value = t;
+    const said = i.value.trim();
+    if(recError){ trView.typed = true; end = Date.now() + 150000; return; }   // no microphone: carry on by typing
+    if(said) trAnswered(said);
+    else { clearInterval(trTimer); trView = { played:true, msg:'声が文字になりませんでした。もう一度話すか、「入力で答える」でキーボードの🎤（英語）を使ってください。' }; renderTrain(); }
   });
   trTimer = setInterval(()=>{
     const left = Math.ceil((end-Date.now())/1000), c = document.getElementById('tr-clock');
@@ -1021,6 +1070,7 @@ function trGo(sec){
 function trEnd(){
   clearInterval(trTimer);
   if(recording){ stopRec(); return; }           // the recording callback hands the text on
+  if(recStopping) return;
   trAnswered(document.getElementById('tr-in').value.trim());
 }
 async function trAnswered(text){
@@ -1573,7 +1623,7 @@ function setWpm(n){ document.getElementById('wpm-num').textContent = n; }
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 // safe JSON literal for use inside a double-quoted HTML attribute
 function aq(s){ return JSON.stringify(s).replace(/"/g,'&quot;'); }
-function toast(msg){ const e=document.createElement('div'); e.className='toast'; e.textContent=msg; document.body.appendChild(e); setTimeout(()=>e.remove(),2300); }
+function toast(msg, ms){ const e=document.createElement('div'); e.className='toast'; e.textContent=msg; document.body.appendChild(e); setTimeout(()=>e.remove(), ms||2300); }
 function openSettings(){ document.getElementById('key-input').value = apiKey; document.getElementById('settings-modal').classList.add('show'); }
 function closeSettings(){ document.getElementById('settings-modal').classList.remove('show'); }
 function saveKey(){ apiKey = document.getElementById('key-input').value.trim(); store.setItem('tsp_key', apiKey); closeSettings(); toast(apiKey?'AI添削が有効になりました':'キーを削除しました'); if(mode==='interview') renderInterviewStage(); }
