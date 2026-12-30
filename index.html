@@ -659,16 +659,45 @@ let rec = null, recording = false, sttText = '', recStart = 0, recElapsed = 0;
 let recCallback = null;
 
 // ════════════════ SPEECH ════════════════
-function sttSupported(){ return ('SpeechRecognition' in window) || ('webkitSpeechRecognition' in window); }
+function sttSupported(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+
+// Claude's own dictation and voice, when the page is opened on claude.ai in a supported browser
+let dict = null, claudeTts = null, usingDict = false;
+if(window.claude && window.claude.use){
+  window.claude.use('tts').then(t=>{ claudeTts = t; }).catch(()=>{});
+  window.claude.use('dictation').then(d=>{
+    if(!d) return;
+    dict = d;
+    d.onFinal(e=>{ if(!usingDict) return; sttText += e.text; if(recLive) recLive(sttText.trim()); });
+    d.onPartial(e=>{ if(usingDict && recLive) recLive((sttText + ' ' + e.text).trim()); });
+    d.onState(e=>{
+      if(!usingDict) return;
+      if(e.state==='listening') recStart = Date.now();
+      if(e.state==='idle' && recording) stopRec();
+    });
+  }).catch(()=>{});
+}
+let recLive = null;
+function micUnavailable(){
+  toast('ここではマイクを使えません。入力欄をタップして、キーボードの音声入力で話してください');
+  const f = document.getElementById(mode==='repeat' ? 'rep-typed' : 'iv-text');
+  if(f) f.focus();
+}
 
 function startRec(lang, onLive, onDone){
-  if(!sttSupported()){ toast('音声入力はChrome/Edgeに対応しています'); if(onDone) onDone('',0); return; }
+  stopSpeaking();
+  if(!dict && !sttSupported()){ if(onDone) onDone('',0); micUnavailable(); return; }
+  sttText = ''; recStart = Date.now();
+  recording = true; recCallback = onDone; recLive = onLive;
+  usingDict = !!dict;
+  if(usingDict){
+    dict.start({ language:'en' }).catch(()=>{ if(recording) stopRec(); micUnavailable(); });
+    return;
+  }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   rec = new SR();
   rec.lang = lang || 'en-US';
   rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-  sttText = ''; recStart = Date.now();
-  recording = true; recCallback = onDone;
   rec.onresult = (e)=>{
     let interim = '', finalT = sttText;
     for(let i=e.resultIndex;i<e.results.length;i++){
@@ -682,23 +711,62 @@ function startRec(lang, onLive, onDone){
   rec.onerror = (e)=>{ if(e.error==='no-speech'||e.error==='aborted') return;
     if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){
       if(recording) stopRec();
-      toast('マイクを使えません。文字入力で練習できます'); return;
+      micUnavailable(); return;
     }
     toast('音声エラー: '+e.error); };
   rec.onend = ()=>{ if(recording){ try{ rec.start(); }catch(_){}} };
   try{ rec.start(); }catch(_){}
 }
-function stopRec(){
+async function stopRec(){
   recording = false;
   recElapsed = (Date.now()-recStart)/1000;
-  if(rec){ try{ rec.stop(); }catch(_){} }
-  if(recCallback) recCallback(sttText.trim(), recElapsed);
-  recCallback = null;
+  const done = recCallback; recCallback = null;
+  if(usingDict){ try{ await dict.stop(); }catch(_){} } // resolves after the last words arrive
+  else if(rec){ try{ rec.stop(); }catch(_){} }
+  if(done) done(sttText.trim(), recElapsed);
 }
 
+// Bundled recordings, loaded after the page is up
+window.AUDIO_DATA = {};
+let audioPending = 4;
+['repeat','questions','phrases','answers'].forEach(n=>{
+  const s = document.createElement('script');
+  s.src = 'audio/'+n+'.js'; s.onload = s.onerror = ()=>{ audioPending--; };
+  document.head.appendChild(s);
+});
+const audioUrls = {};
+function audioUrl(key){
+  if(!audioUrls[key]){
+    const bytes = Uint8Array.from(atob(AUDIO_DATA[key]), c=>c.charCodeAt(0));
+    audioUrls[key] = URL.createObjectURL(new Blob([bytes], {type:'audio/mpeg'}));
+  }
+  return audioUrls[key];
+}
+
+// Bundled MP3s play everywhere; text without one uses Claude's voice, then the device's voice
+const player = new Audio();
+function stopSpeaking(){
+  player.pause();
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  if(claudeTts) claudeTts.stop().catch(()=>{});
+}
 function speak(text, rate){
-  if(!('speechSynthesis' in window)){ toast('読み上げ非対応のブラウザです'); return; }
-  speechSynthesis.cancel();
+  stopSpeaking();
+  const key = words(text).join(' ');
+  if(!AUDIO_DATA[key]){
+    if(audioPending>0){ toast('音声を読み込み中です。数秒後にもう一度押してください'); return; }
+    speakLive(text, rate); return;
+  }
+  player.src = audioUrl(key);
+  player.defaultPlaybackRate = player.playbackRate = rate || 1;
+  player.play().catch(e=>{ if(e.name!=='AbortError') speakLive(text, rate); });
+}
+function speakLive(text, rate){
+  if(claudeTts){
+    claudeTts.speak(text, { language:'en', rate: rate || 1 }).catch(e=>{ if(e.code!=='stopped') toast('音声を再生できませんでした'); });
+    return;
+  }
+  if(!('speechSynthesis' in window)){ toast('この文の音声は、ブラウザで開くと聞けます'); return; }
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'en-US'; u.rate = rate || 0.95;
   const v = speechSynthesis.getVoices().find(x=>/en[-_]US/i.test(x.lang)) || speechSynthesis.getVoices().find(x=>/^en/i.test(x.lang));
@@ -823,7 +891,7 @@ function renderRepeatStage(){
     <div class="transcript-box">
       <div class="tb-label"><span>あなたの発話</span><span id="rep-acc"></span></div>
       <div class="tb-text" id="rep-trans"></div>
-      <div class="typed"><input id="rep-typed" placeholder="マイクがない時は、聞いた文をここに入力" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter'&&!event.isComposing) gradeTyped()">
+      <div class="typed"><input id="rep-typed" placeholder="タップしてキーボードの🎤でも話せます" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter'&&!event.isComposing) gradeTyped()">
         <button class="pmini" onclick="gradeTyped()">採点</button></div>
     </div>
     <div style="max-width:720px;margin:0 auto;display:flex;justify-content:space-between">
@@ -909,7 +977,7 @@ function renderInterviewStage(){
     </div>
     <div class="transcript-box">
       <div class="tb-label"><span>あなたの解答（録音後に編集もできます）</span></div>
-      <textarea id="iv-text" placeholder="🎤で録音するか、ここに直接英語で入力できます"></textarea>
+      <textarea id="iv-text" placeholder="🎤で録音するか、ここに入力。スマホではここをタップし、キーボードの🎤（英語）でも話せます"></textarea>
     </div>
     <div style="max-width:720px;margin:0 auto;display:flex;gap:10px;justify-content:center">
       <button class="btn btn-gold" onclick="analyzeAnswer()">📊 分析する</button>
