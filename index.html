@@ -179,6 +179,28 @@ button { font-family: inherit; }
 .ventry .vd:hover { color:var(--red); }
 .vempty { font-size:12px; color:var(--text2); text-align:center; padding:14px; }
 
+/* plan */
+.plan { max-width:760px; margin:0 auto; }
+.plan h3 { font-size:15px; color:var(--gold); margin:22px 0 8px; }
+.plan h3:first-child { margin-top:0; }
+.plan p, .plan li { font-size:13.5px; line-height:1.75; color:var(--text0); }
+.plan ul, .plan ol { padding-left:20px; }
+.plan li { margin-bottom:5px; }
+.plan table { width:100%; border-collapse:collapse; font-size:13px; }
+.plan th, .plan td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line2); line-height:1.6; }
+.plan th { color:var(--text1); font-weight:600; font-size:12px; }
+.plan .btns { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+.src { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:0 6px; margin-left:4px; line-height:1.7; white-space:nowrap; }
+.src.s { background:var(--blue-bg); color:var(--blue); }
+.src.e { background:var(--green-bg); color:var(--green); }
+.src.p { background:var(--purple-bg); color:var(--purple); }
+.task { display:flex; align-items:flex-start; gap:11px; background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:11px 13px; margin-bottom:7px; cursor:pointer; }
+.task input { margin-top:3px; width:16px; height:16px; accent-color:var(--gold); flex-shrink:0; }
+.task .tm { color:var(--gold); font-weight:600; font-size:13px; width:44px; flex-shrink:0; }
+.task .tt { font-size:13.5px; line-height:1.6; }
+.task .td { font-size:12px; color:var(--text1); }
+.task.done .tt b { text-decoration:line-through; color:var(--text1); }
+
 /* toast */
 .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--bg3); border:1px solid var(--line2); border-radius:8px; padding:9px 18px; font-size:12px; color:var(--gold); z-index:400; box-shadow:0 6px 24px rgba(0,0,0,0.4); }
 
@@ -209,6 +231,7 @@ button { font-family: inherit; }
   <div class="topbar">
     <div class="logo">TOEFL Speaking <em>満点トレーナー</em></div>
     <div class="tabs">
+      <div class="tab" data-mode="plan" onclick="setMode('plan')"><span class="ic">🧭</span>攻略プラン</div>
       <div class="tab active" data-mode="repeat" onclick="setMode('repeat')"><span class="ic">🔁</span>Listen &amp; Repeat</div>
       <div class="tab" data-mode="interview" onclick="setMode('interview')"><span class="ic">🎤</span>Interview</div>
       <div class="tab" data-mode="custom" onclick="setMode('custom')"><span class="ic">🎬</span>自由テーマ</div>
@@ -469,6 +492,102 @@ const GUIDES = [
   ]}
 ];
 
+// ---- study plan: S = Steve Kaufmann, E = ETS, P = this plan's own design ----
+const tagS='<span class="src s">Steve</span>', tagE='<span class="src e">ETS</span>', tagP='<span class="src p">設計</span>';
+const PLAN_TASKS = [
+  { id:'listen', t:'聞く', d:'台本を読んだことがある音声を流す。移動中や家事中でよい。', m:{30:15,60:25,90:40,120:50} },
+  { id:'read', t:'読んで、語を文ごと保存', d:'未知語が1割前後の学術系の話題。1日4〜10語だけ保存する。', m:{30:10,60:15,90:20,120:30} },
+  { id:'repeat', t:'文字を見ずに復唱', d:'1レベル分を1組。落とした語だけ、もう一度聞く。', m:{30:5,60:5,90:10,120:10} },
+  { id:'output', t:'即答して録音／時間内に書く', d:'話す日と書く日を交互に。直した後、同じ問いにもう一度答える。', m:{60:10,90:12,120:20} },
+  { id:'review', t:'昨日の語と間違いを見直す', d:'文脈ごと軽く見る。思い出せなくても先へ進む。', m:{60:5,90:8,120:10} }
+];
+const PLAN_PAGES = [
+  { id:'today', title:'今日のメニュー', sub:'使える時間から組む' },
+  { id:'core', title:'学び方の土台', sub:'点数を支える5つの原則', html:`
+    <h3>5つの原則</h3>
+    <ol>
+      <li><b>同じ素材を、聞いて読む。</b>聴解は言語に慣れるため、読解は語彙を増やすため。${tagS}</li>
+      <li><b>語彙を最優先にする。</b>文法は、触れた後に調べる。${tagS}</li>
+      <li><b>完璧にせず進み、また戻る。</b>5本を1組で回し、1組終えたら1本目へ戻る。${tagS}</li>
+      <li><b>うまく話すには、たくさん話す。</b>聞くだけでは話せるようにならない。${tagS}</li>
+      <li><b>試験があるなら、復習・添削・時間制限を足す。</b>${tagP}</li>
+    </ol>
+    <h3>試験までの配分 ${tagP}</h3>
+    <table><tr><th>残り期間</th><th>聞く・読む</th><th>話す・書く・形式練習</th><th>模試</th></tr>
+      <tr><td>3か月以上</td><td>70%</td><td>30%</td><td>最初に1回、以後は月1回</td></tr>
+      <tr><td>1〜3か月</td><td>50%</td><td>50%</td><td>2週に1回</td></tr>
+      <tr><td>4週間以内</td><td>30%</td><td>70%</td><td>週1回</td></tr></table>
+    <h3>単語帳は使うべきか</h3>
+    <p>Steveは「TOEFL必須単語」の本に否定的で、多くは忘れるし試験に出るとも限らないと言います。${tagS} ただし期限がある場合は、読んで出会った語の復習に限って使うのが現実的です。${tagP}</p>` },
+  { id:'reading', title:'Reading', sub:'約30分・50問・2段階適応型', html:`
+    <h3>出る課題 ${tagE}</h3>
+    <ul><li>単語の穴埋め（Complete the Words）</li><li>日常の文章（Read in Daily Life）</li><li>学術的な文章（Read an Academic Passage）</li></ul>
+    <h3>土台を作る</h3>
+    <ul>
+      <li>1つの分野に5日〜2週間とどまる。同じ語が何度も出て、定着しやすい。${tagS}</li>
+      <li>未知語が10〜15%の文章を選ぶ。25〜30%は難しすぎる。${tagS}</li>
+      <li>最初は音声付きで、慣れたら音声なしで読む。${tagS}</li>
+      <li>速く読めないと試験時間が足りない。量を読んで速さを上げる。${tagS}</li>
+    </ul>
+    <h3>点数につなげる ${tagP}</h3>
+    <ul>
+      <li>週2回は時間を計り、辞書なしで最後まで読む。その後に調べる。</li>
+      <li>段落ごとに要点を1文で言う。言えない段落だけ読み直す。</li>
+      <li>読んだ文章の語の後ろ半分を隠し、文脈からつづりを復元する。穴埋めの練習になる。</li>
+    </ul>` },
+  { id:'listening', title:'Listening', sub:'約29分・47問・2段階適応型', html:`
+    <h3>出る課題 ${tagE}</h3>
+    <ul><li>応答の選択（Listen and Choose a Response）</li><li>会話</li><li>告知</li><li>学術的な講義</li></ul>
+    <h3>土台を作る</h3>
+    <ol>
+      <li>台本を見ずに聞く。</li><li>1文ずつ読み、分からない語を調べる。</li><li>もう一度、通しで聞く。</li><li>別の素材へ進み、数日後に戻る。続けて何度も聞かない。</li>
+    </ol>
+    <p>台本のない、ほとんど分からない音声を流し続けるのは効率が悪いです。${tagS}</p>
+    <h3>点数につなげる ${tagP}</h3>
+    <ul>
+      <li>週2回は初見の音声を1回だけ聞き、「主題・理由・例」を声に出す。</li>
+      <li>間違えた問題は、音・語彙・速さ・内容のどれが原因かを1つ選んで記録する。</li>
+      <li>応答の選択は、質問の直後に自分の答えを先に言ってから選択肢を見る。</li>
+    </ul>` },
+  { id:'speaking', title:'Speaking', sub:'約8分・11問', html:`
+    <h3>Listen and Repeat（7問）</h3>
+    <p>完全に同じで明瞭なら5点。意味が同じでも、言葉が違えば4点です。${tagE}</p>
+    <ul>
+      <li>文字を見ずに聞き、意味のかたまりごとに覚えて復唱する。${tagP}</li>
+      <li>個々の音より、リズムと強勢を先にまねる。${tagS}</li>
+      <li>言えない語は音節に分けて練習し、必ず文に戻す。${tagS}</li>
+      <li>カナやつづりの感覚で読まず、聞こえた音に合わせる。${tagS}</li>
+    </ul>
+    <div class="btns"><button class="btn btn-gold" onclick="startBlindRepeat()">本番モードで復唱する</button></div>
+    <h3>Take an Interview（4問）</h3>
+    <p>的確さ、話の展開、会話らしい速さ、明瞭さ、語彙と文法の正確さが見られます。${tagE}</p>
+    <ol>
+      <li>準備せずに答えて録音する。</li>
+      <li>言えなかった語句と間違いを、最大10個書き出す。Steveも会話の後に10〜15個の報告をもらい、復習しています。${tagS}</li>
+      <li>直した表現を使い、同じ問いにもう一度答える。${tagP}</li>
+      <li>翌日、別の話題で同じ表現を使う。${tagP}</li>
+    </ol>
+    <p>モデル解答の丸暗記は避けます。Steveは、暗記した台本は実際の会話に生きないと言います。${tagS}</p>
+    <div class="btns"><button class="btn btn-gold" onclick="setMode('interview')">インタビューを練習する</button></div>` },
+  { id:'writing', title:'Writing', sub:'約23分・12問', html:`
+    <h3>出る課題 ${tagE}</h3>
+    <ul><li>語の並べ替え 10問（Build a Sentence）</li><li>メール 1問（Write an Email）</li><li>討論への投稿 1問（Write for an Academic Discussion）</li></ul>
+    <h3>土台を作る</h3>
+    <ul>
+      <li>目標とする文章を多く読む。書く力は、同じ種類の文章を読む量で伸びる。${tagS}</li>
+      <li>手本から、話をつなぐ表現を集める。${tagS}</li>
+      <li>読んだ文をばらばらにして組み直す。語順の練習になり、並べ替え問題に近い。${tagS}</li>
+    </ul>
+    <h3>点数につなげる ${tagP}</h3>
+    <ol>
+      <li>時間を計って書く。</li>
+      <li>自分で調べて直してから、人かAIの添削を受ける。</li>
+      <li>同じ間違いを3つまで選び、次の回はそこだけ確認する。</li>
+      <li>翌日、手本を見ずに書き直す。</li>
+    </ol>
+    <p>AIの説明には誤りが混ざるので、辞書や用例で確かめます。</p>` }
+];
+
 // phrase detection patterns for interview transcripts
 const PHRASE_DETECT = [
   { label:"Plus,", re:/\bplus\b/i },
@@ -488,6 +607,9 @@ const PHRASE_DETECT = [
 
 // ════════════════ STATE ════════════════
 let mode = 'repeat';
+let planPage = 'today';
+let planMin = +(localStorage.getItem('tsp_plan_min') || 60);
+let repeatBlind = localStorage.getItem('tsp_repeat_blind') === '1'; // hide the sentence, as in the real test
 let apiKey = localStorage.getItem('tsp_key') || '';
 let vocab = JSON.parse(localStorage.getItem('tsp_vocab') || '[]');
 let curLevel = REPEAT_LEVELS[0];
@@ -566,14 +688,63 @@ function diffWords(target, spoken){
 function setMode(m){
   mode = m;
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.mode===m));
-  document.getElementById('wpm-sec').classList.toggle('hide', m==='phrases');
-  if(m==='repeat') renderRepeat();
+  document.getElementById('wpm-sec').classList.toggle('hide', m==='phrases' || m==='plan');
+  if(m==='plan') renderPlan();
+  else if(m==='repeat') renderRepeat();
   else if(m==='interview') renderInterview();
   else if(m==='custom') renderCustom();
   else renderPhrasesMode();
 }
 
 function renderLeftList(html){ document.getElementById('left-list').innerHTML = html; }
+
+// ---- Study plan ----
+function renderPlan(){
+  const pg = PLAN_PAGES.find(p=>p.id===planPage);
+  document.getElementById('chead-title').textContent = 'TOEFL 高得点の攻略プラン';
+  document.getElementById('chead-sub').textContent = '聞く・読むで土台を作り、試験の形式に合わせて点数に変える学び方です。';
+  document.getElementById('left-label').textContent = 'プラン';
+  renderLeftList(PLAN_PAGES.map(p=>`
+    <div class="card ${p.id===planPage?'active':''}" onclick="selectPlan('${p.id}')">
+      <div class="c-title">${p.title}</div><div class="c-sub">${p.sub}</div>
+    </div>`).join(''));
+  document.getElementById('right-label').textContent = '根拠の見分け方';
+  document.getElementById('model-answer').innerHTML = `<div style="font-size:12.5px;line-height:1.8;color:var(--text1)">
+    <p>${tagS} Steve Kaufmannの発言。公開文字起こし262本を調べたもの。本人の経験談です。</p>
+    <p style="margin-top:8px">${tagE} ETSの2026年版資料にある仕様。受験前に最新版を確認してください。</p>
+    <p style="margin-top:8px">${tagP} 両方をもとに、このアプリで組み立てた練習。Steve自身はTOEFLの得点戦略を語っていません。</p></div>`;
+  const stage = document.getElementById('stage');
+  stage.innerHTML = `<div class="plan">${pg.id==='today' ? planTodayHtml() : pg.html}</div>`;
+  stage.scrollTop = 0;
+}
+function selectPlan(id){ planPage = id; renderPlan(); }
+function planKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+function planDone(){ const s = JSON.parse(localStorage.getItem('tsp_plan_done')||'{}'); return s.day===planKey() ? s.ids : []; }
+function planTodayHtml(){
+  const done = planDone(), tasks = PLAN_TASKS.filter(t=>t.m[planMin]);
+  return `<h3>今日使える時間</h3>
+    <div class="btns">${[30,60,90,120].map(n=>`<button class="btn ${n===planMin?'btn-gold':'btn-ghost'}" onclick="setPlanMin(${n})">${n}分</button>`).join('')}</div>
+    <h3>やること（${tasks.filter(t=>done.includes(t.id)).length} / ${tasks.length}）</h3>
+    ${tasks.map(t=>`<label class="task ${done.includes(t.id)?'done':''}">
+      <input type="checkbox" ${done.includes(t.id)?'checked':''} onchange="togglePlanTask('${t.id}')">
+      <span class="tm">${t.m[planMin]}分</span>
+      <span class="tt"><b>${t.t}</b><br><span class="td">${t.d}</span></span></label>`).join('')}
+    <div class="btns"><button class="btn btn-blue" onclick="startBlindRepeat()">復唱を始める</button><button class="btn btn-blue" onclick="setMode('interview')">インタビューを始める</button></div>
+    <h3>続けるコツ</h3>
+    <ul><li>聞くことを、朝食や通勤など毎日の行動に付ける。${tagS}</li>
+      <li>点数でなく、やったかどうかを記録する。${tagS}</li>
+      <li>時間がない日は30分に減らし、ゼロの日を作らない。${tagP}</li></ul>
+    <p style="font-size:12px;color:var(--text1);margin-top:10px">時間配分はこのアプリの設計です。チェックは日付が変わると消えます。</p>`;
+}
+function setPlanMin(n){ planMin = n; localStorage.setItem('tsp_plan_min', n); renderPlan(); }
+function togglePlanTask(id){
+  const ids = planDone();
+  localStorage.setItem('tsp_plan_done', JSON.stringify({ day:planKey(), ids: ids.includes(id) ? ids.filter(x=>x!==id) : [...ids,id] }));
+  renderPlan();
+}
+function startBlindRepeat(){ setRepeatBlind(true); setMode('repeat'); }
+function setRepeatBlind(on){ repeatBlind = on; localStorage.setItem('tsp_repeat_blind', on?'1':'0'); }
+function toggleRepeatBlind(){ if(recording) return; setRepeatBlind(!repeatBlind); renderRepeat(); }
 
 // ---- Listen & Repeat ----
 function renderRepeat(){
@@ -586,7 +757,7 @@ function renderRepeat(){
       <div class="c-sub">${l.desc}</div>
     </div>`).join(''));
   document.getElementById('right-label').textContent = 'このレベルの全文';
-  document.getElementById('model-answer').innerHTML =
+  document.getElementById('model-answer').innerHTML = repeatBlind ? '<div class="vempty">本番モードでは英文を隠しています。</div>' :
     `<div style="font-size:11px;color:var(--text2);margin-bottom:8px">クリックで読み上げ</div>` +
     curLevel.sentences.map((s,i)=>`<div class="card" style="margin-bottom:6px" onclick="speak(${JSON.stringify(s).replace(/"/g,'&quot;')})"><div style="font-size:12px;line-height:1.5">${i+1}. ${esc(s)}</div></div>`).join('');
   renderRepeatStage();
@@ -598,13 +769,14 @@ function renderRepeatStage(){
   document.getElementById('stage').innerHTML = `
     <div class="repeat-target">
       <div class="q-meta" style="justify-content:center">${curLevel.name} — ${curRepeatIdx+1} / ${total}</div>
-      <div class="rt-sentence" id="rt-sentence">${esc(sent)}</div>
+      <div class="rt-sentence" id="rt-sentence">${repeatBlind ? '<span style="color:var(--text1);font-size:16px">音声だけを聞いて復唱します。英文は採点後に表示されます。</span>' : esc(sent)}</div>
       <div class="rt-controls">
         <button class="btn btn-blue" onclick="speak(curLevel.sentences[curRepeatIdx])">🔊 聞く</button>
         <button class="btn btn-blue" onclick="speak(curLevel.sentences[curRepeatIdx],0.7)">🐢 ゆっくり</button>
         <button class="btn btn-rec" id="rep-rec" onclick="toggleRepeatRec()">🎤 復唱する</button>
       </div>
       <div class="statusline" id="rep-status"></div>
+      <button class="pmini" style="margin-top:8px" onclick="toggleRepeatBlind()">${repeatBlind ? '英文を表示する' : '本番モード（英文を隠す）'}</button>
     </div>
     <div class="transcript-box">
       <div class="tb-label"><span>あなたの発話</span><span id="rep-acc"></span></div>
@@ -621,7 +793,7 @@ function toggleRepeatRec(){
   const status = document.getElementById('rep-status');
   if(recording){ stopRec(); return; }
   btn.classList.add('recording'); btn.textContent = '■ 停止';
-  status.classList.add('rec'); status.textContent = '🔴 録音中… 文を声に出して読んでください';
+  status.classList.add('rec'); status.textContent = repeatBlind ? '🔴 録音中… 聞いた文をそのまま言ってください' : '🔴 録音中… 文を声に出して読んでください';
   startRec('en-US',
     (live)=>{ document.getElementById('rep-trans').textContent = live; },
     (final, sec)=>{
@@ -687,7 +859,7 @@ function renderInterviewStage(){
     ${guideHtml(curQ)}
     <div style="max-width:720px;margin:0 auto 14px;text-align:center">
       <button class="btn btn-rec" id="iv-rec" onclick="toggleInterviewRec()">🎤 答えを録音する</button>
-      <span style="color:var(--text2);font-size:12px;margin-left:10px">目安：3〜5文・45〜60秒（立場 → 理由/例 → まとめ）</span>
+      <span style="color:var(--text2);font-size:12px;margin-left:10px">目安：3〜5文・約45秒（立場 → 理由/例 → まとめ）</span>
       <div class="statusline" id="iv-status"></div>
     </div>
     <div class="transcript-box">
