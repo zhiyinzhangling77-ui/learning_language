@@ -4,9 +4,10 @@
 
 ## 確認レベル
 
-- **[検索抜粋]**: 検索結果の抜粋・要約で確認。本文は未読。
-- **[未確認]**: 確認できていない。推測で補完しない。
-- 第1回は動画・字幕・記事本文を1件も開けていない。以下はすべて [検索抜粋] 以下の確度。引用は本文と照合するまで転載しない。
+- **[本文確認]**: 公開ページや文字起こしの本文で確認。
+- **[概要確認]**: 題名・公開日・概要欄・目次だけ確認。動画の中身は未確認。
+- **[検索抜粋]**: 検索結果の抜粋だけで確認。本文は未読。
+- YouTubeの字幕は自動アクセス確認に止められ、第1回では取得できなかった。
 
 ## 運用ガードレール
 
@@ -23,76 +24,79 @@
 
 ## 第1回の差分（5件）
 
-### 1. NotebookLM で音声素材を自分向けに加工する
-- **情報源**: [NYNL 2026: From Cassette Tapes to AI](https://actualfluency.com/nynl-summit/nynl-2026-from-cassette-tapes-to-ai-with-steve-kaufmann)（公開日未確認）／[NotebookLM 動画の共有スレッド](https://forum.lingq.com/t/how-im-using-notebooklm-to-power-up-my-language-learning-steve-kaufmann/1506874)（公開日未確認）
-- **既知との差分（新しい視点）**: 文章を生成させるだけでなく、既存の音声（複数言語が混ざったものも含む）を加工する用途。
-- **核心の主張**: AIで音声素材を処理・調整すると、インプットの効率が上がる。
-- **具体的な実践法**: リスニング／聞きたい素材をNotebookLMに入れ、学習言語の教材に作り替える。詳しい手順は未確認。
-- **引用フレーズ**: 未確認（登壇ページの要約文のみで、本人の発言は取れていない）
-- **反論・留保・注意点**: 生成物には事実誤りや不自然な表現がありうる。原音声も併用し、事実は別途確認する。
-- **タグ**: #AI #インプット #リスニング
+### 1. 中国語では、漢字カードと間隔反復を自分で使っていた
+- **情報源**: [How I Learned Chinese](https://www.lingq.com/en/learn-english-online/courses/135380/how-i-learned-chinese-5899237/)／[Learning Japanese, Chinese and Korean Compared](https://www.lingq.com/en/learn-english-online/courses/135380/learning-japanese-chinese-and-korean-c-917070/)（文字起こし、公開日未確認）[本文確認]
+- **既知との差分（新しい視点）**: 「SRS非依存」の重要な例外。頻出1000字は、カードと自己流の間隔反復で意図的に覚えた。
+- **核心の主張**: 声調は単語ごとに覚えるのが難しいので、句の中で身につける。文法用語は追わず、文型で慣れる。漢字が入れば語彙は増やしやすい。
+- **具体的な実践法**:
+  - 漢字: 1字を7〜10回書く → 数列右に意味か発音を書く → 次の字へ → 最初の字に戻ったら書き直す。これを毎日。1000字以降は、読んで出会った字を5〜10回書く。
+  - 声調: 相声（掛け合い漫才）のように抑揚が誇張された音声を大量に聞く。
+  - 順序: 最初の2〜3か月は音と単語に慣れ、その後に漢字と読解へ進んだ。
+- **引用フレーズ（原文＋訳）**: > "you have to get the tones inside a phrase of some kind."（声調は、何らかの句の中で身につけなければならない）
+  > "I had sort of a self-styled space repetition system that I use."（自己流の間隔反復のようなものを使っていた）
+- **反論・留保・注意点**: 政府派遣の全日制（午前3時間の授業＋自習）で、1年弱で筆記試験があった。条件が違うので期間は真似できない。本人も今は手書きできないと話しており、手書きが不要なら書く量は減らせる。漢字を知る日本語話者は、字で意味が分かって音が抜けやすいため、音声を先にし、単音節の聞き分けと録音確認を足すのがよい（本ノートの見解）。
+- **タグ**: #中国語 #語彙 #発音
 
-### 2. LingQ 7.0：読む・聞く・AI解説を一画面に
-- **情報源**: 動画 "LingQ 7.0: Language Learning Just Got Easier"（[公式アーカイブ](https://www.thelinguist.com/asksteve/)に2026-12-24付で掲載との抜粋。動画URL未確認）／[LingQ公式の解説](https://www.lingq.com/blog/lingq-7/)
-- **既知との差分（新しい視点）**: 音声に文が追従する Scroll モード、字幕をタップできる Theater モード、レッスン内のAIチューター Lynx。
-- **核心の主張**: 公式ブログは「5年で最大の更新」と説明。動画内の本人の主張は未確認。
-- **具体的な実践法**: 読解＋聴解／音声と文を同期して通し、分からない文だけ解説を呼ぶ。
-- **引用フレーズ**: 未確認
-- **反論・留保・注意点**: 自社製品の宣伝を兼ねる。同期表示は文字に頼りやすいので、文字なしで聞く回も入れる。
-- **タグ**: #ツール #AI #インプット
-
-### 3. 中国語：声調は句で、漢字は少し遅らせて毎日
-- **情報源**: [Tips to Help You Learn Mandarin](https://medium.com/the-linguist-on-language/tips-to-help-you-learn-mandarin-e2c049dbcdde)／[My Top 6 Tips](https://medium.com/@lingosteve/how-to-learn-chinese-my-top-6-tips-the-linguist-779d375d2b8c)（いずれも公開日未確認。引用がどちらの記事のものかも未確認）
-- **既知との差分（新しい視点）**: 漢字については意図的な反復練習を勧めており、「暗記しない」という一般原則の例外になっている。
-- **核心の主張**: 声調は1字ずつでなく語句のまとまりで覚える。漢字は最初の約1か月は置き、始めたら毎日続ける。
-- **具体的な実践法**: 声調＝句単位で聞く（本人は相声を活用）／漢字＝頻出1000字を書いて反復、1日30分〜1時間。
-- **引用フレーズ（検索抜粋・本文未照合）**: > "It is best to try to learn the tones not so much as individual characteristics of each single character, but rather as part of groups of characters or phrases."（声調は1字ごとの特徴としてより、字のまとまりや句の一部として覚えるのがよい）
-- **反論・留保・注意点**: 本人の学習は1960年代の全日制に近い環境で、時間条件が違う。漢字を読める日本語話者は「1か月待つ」必要が薄く、逆に字を見て分かった気になり音が抜けやすい。句で聞く練習に、単音節の聞き分けと録音の確認を足すのが安全（この調整は本ノートの見解）。
-- **タグ**: #中国語 #発音 #語彙
-
-### 4. 話し始めは「準備ができたとき」、ただし先延ばしにしすぎない
-- **情報源**: [When Should We Start Speaking A Language?](https://medium.com/@lingosteve/when-should-we-start-speaking-a-language-86e5169687d8)／[My Language Learning "Credo"](https://blog.thelinguist.com/my-language-learning-credo/)（公開日未確認）
-- **既知との差分（新しい視点）**: 発話不要論ではない。上手に話すには大量に話す必要がある、とも認めている。
-- **核心の主張**: まず聞く・読むで言語を蓄える。話す時期は個人の必要と意欲で決める。母語話者並みの発音は目標にしない。
-- **具体的な実践法**: スピーキング／インプットを貯めてから実際の会話へ。英語で返されたら、学習言語で話してくれる別の相手を探す。
-- **引用フレーズ**: 未確認
-- **反論・留保・注意点**: 発音指導には中程度の効果が報告されている（Lee, Jang & Plonsky 2015、86研究、d=0.80。[Saito & Plonsky 2019](https://discovery-pp.ucl.ac.uk/10068780/1/LL2019.pdf) 関連の検索抜粋で確認）。ただし全体的な訛りの評価では効果がはっきりしない。会話試験など期限がある場合は、早くから短い発話練習を並行する。
+### 2. うまく話すには、結局たくさん話すしかない
+- **情報源**: [Speaking in a Foreign Language 1](https://www.lingq.com/en/learn-english-online/courses/135381/speaking-in-a-foreign-language-1-347961/)（文字起こし、公開日未確認）[本文確認]／動画 [Want to Speak Better in a New Language? Do This](https://www.youtube.com/watch?v=xQH1YWmDe3Q)（2026-12-17）[概要確認]
+- **既知との差分（新しい視点）**: インプット重視でも、発話量は不要とは言っていない。本人が得意な言語は、最も多く話した言語だという。
+- **核心の主張**: 話し始めは遅らせてよいが、上達には大量の発話が要る。母語話者並みの発音より、言葉を的確に使えることが大事。
+- **具体的な実践法**: スピーキング／渡航など目的のある機会の前にオンライン会話を増やす。英語で返されたら別の相手を探す。全部聞き取れなくても、分かった部分に反応する。
+- **引用フレーズ（原文＋訳）**: > "there is a secret to speaking well and it's very simple -- you have to speak a lot."（うまく話す秘訣はとても単純だ。たくさん話すことだ）
+- **反論・留保・注意点**: 現地滞在の機会がない人は、待つと発話量がゼロのままになりうる。発音指導には中程度の効果（Lee, Jang & Plonsky 2015、86研究、d=0.80）が報告されている [検索抜粋]。短い録音や添削を早めに並行する方が安全。
 - **タグ**: #スピーキング #発音 #英語 #中国語
 
-### 5. 短い同じ素材を何十回も聞く
-- **情報源**: [Steve Kaufmann's 5 Secrets to English Fluency](https://starfishenglish.com/en/blog/2026/01/18/steve-kaufmann-five-secrets-fluency-en/)（URL上の日付は2026-01-18。第三者による要約）／[The Importance of Repetition](https://blog.thelinguist.com/the-importance-of-repetition-in-language-learning/)（公開日未確認）
-- **既知との差分（新しい視点）**: 「多様な文脈で出会う」Snowfall Effect に対し、初期は同じ素材を集中して繰り返す。流暢さの最大の壁は語彙や発音でなく不安だ、とも紹介されている。
-- **核心の主張**: 同じ短い素材を繰り返し聞くことが、話す準備になる。
-- **具体的な実践法**: リスニング／散歩や家事の間に同じ話を数回聞き、その後テキストで読む。
+### 3. 読む力の低下と「集中して大量に読む」
+- **情報源**: 動画 [Are We Losing Our Ability to Read (and Learn Languages)?](https://www.youtube.com/watch?v=ybx83A4qHKc)（2026-12-10）[概要確認]
+- **既知との差分（新しい視点）**: 量だけでなく「集中」を語学の鍵として扱う。
+- **核心の主張**: 概要欄によると、読む力は世界的に、よく読む人の間でも落ちている。目次には「解読と大量の読書」「インドの字幕の事例」「LingQでの集中の3段階」がある。詳しい中身は未確認。
+- **具体的な実践法**: 3段階の内容は未確認のため記載しない。
 - **引用フレーズ**: 未確認
-- **反論・留保・注意点**: 付随的学習のメタ分析では、直後テストで覚えた対象語は9〜18%、遅延テストで6〜17%にとどまる（[Cambridge掲載論文](https://www.cambridge.org/core/product/E38E3468FD2090B1FA3051051DE8E70C)を含む検索結果の抜粋。論文との対応は未照合）。急ぐ語彙は意図的な復習を併用する方が無難。
-- **タグ**: #リスニング #インプット #語彙 #英語
+- **反論・留保・注意点**: 読む力の低下を示す根拠は未確認。読書だけの語彙習得は効率が高くなく、付随的学習のメタ分析では対象語の習得は直後9〜18%、遅延6〜17% [検索抜粋]。急ぐ語彙は意図的な復習を併用する。
+- **タグ**: #リーディング #インプット #語彙
+
+### 4. LingQ 7.0：止まらずに読む・聞く
+- **情報源**: 動画 [LingQ 7.0: Language Learning Just Got Easier](https://www.youtube.com/watch?v=JBgUxNVzaKI)（2026-12-24）[概要確認]／[LingQ公式ブログ](https://www.lingq.com/blog/lingq-7/)（2026-11-30）[本文確認]
+- **既知との差分（新しい視点）**: 単語だけでなく、よく使う句を自動で強調する Blue Phrases（Webと Android）。音声に文が追従する Scroll モード。読み飛ばした未知語を自動で「既知」にしない選択。
+- **核心の主張**: 調べる手間を減らし、読む・聞く流れを切らない（公式ブログ）。
+- **具体的な実践法**: 読解＋聴解／Scroll モードで通し、分からない文だけAIチューター Lynx に説明させる。
+- **引用フレーズ**: 本人の発言は未確認
+- **反論・留保・注意点**: 息子でCEOの Mark との自社製品紹介で、宣伝を兼ねる。同期表示は文字に頼りやすいので、文字なしで聞く回も入れる。
+- **タグ**: #ツール #AI #インプット
+
+### 5. AI：NotebookLM と「AIは置き換えではなく変化」
+- **情報源**: プレイリスト [LEARN LANGUAGES WITH AI](https://www.youtube.com/playlist?list=PLiFB-yYuG2hj1dtH1kdGV58PHm-DKcI73)（収録題名のみ確認）／[NYNL 2026 登壇ページ](https://actualfluency.com/nynl-summit/nynl-2026-from-cassette-tapes-to-ai-with-steve-kaufmann)（公開日未確認）[検索抜粋]
+- **既知との差分（新しい視点）**: 教材の生成に加え、複数言語が混ざった音声などを NotebookLM で加工する用途。
+- **核心の主張**: 動画の題名に "AI won't REPLACE language learning, but it WILL CHANGE it"、"AI won't replace critical thinking (unless you let it)" がある。論拠は未確認。
+- **具体的な実践法**: リスニング／聞きたい素材を NotebookLM に入れ、学習言語の教材に作り替える。詳しい手順は未確認。
+- **引用フレーズ**: 本人の発言は未確認（上は動画の題名）
+- **反論・留保・注意点**: 生成物には事実誤りや不自然な表現がありうる。母語話者の原音声も併用する。
+- **タグ**: #AI #インプット #リスニング
 
 ## 訂正メモ
 
 - [How to learn languages with ChatGPT](https://forum.lingq.com/t/how-to-learn-languages-with-chatgpt-steve-kaufmann/661660)（2024-09-05）はユーザー zoran の投稿。A2レベルのニュース生成プロンプトとカピバラの誤情報の話は、別の参加者の発言であり、Steve 本人の手法として扱わない。
 
-## 調査済みリスト
+## 調査済みリスト（チェック済）
 
-| 項目 | 状態 |
-|---|---|
-| NotebookLM 活用 | 一部済（本文・動画は未読） |
-| LingQ 7.0 | 一部済（動画は未視聴） |
-| 中国語の声調・漢字 | 一部済（本文未照合） |
-| 話し始めの時期 | 一部済（本文未照合） |
-| 反復リスニング／英語 | 一部済（第三者要約が中心） |
-| 文法より大量接触 | スキップ（既知と8割以上重複） |
+- [x] 中国語の漢字・声調（文字起こし2本）
+- [x] 話し始めと発話量（文字起こし1本）
+- [x] LingQ 7.0 の機能（公式ブログ）
+- [x] 主要プレイリスト4本の収録題名（LEARN LANGUAGES WITH AI 以外は題名の確認のみ）
+- スキップ: 文法より大量接触（既知と8割以上重複）
 
 ## 残りの未調査領域
 
-- [ ] 主要プレイリスト3本（How to actually learn a language / COMPREHENSIBLE INPUT / LEARN LANGUAGES WITH AI）の動画一覧と字幕
-- [ ] 公式アーカイブ asksteve の全項目
-- [ ] 上記5件の引用・公開日の本文照合
+- [ ] 2026年12月の動画3本（LingQ 7.0 / Speak Better / Reading）の発言内容
+- [ ] NotebookLM 動画の具体的な手順
+- [ ] 短い同じ素材の反復リスニング、英語学習者向けの助言
+- [ ] How to actually learn a language / COMPREHENSIBLE INPUT / FROM SCRATCH の各動画の中身
+- [ ] メタ分析2件の本文照合
 
 ## 次に自動検索すべき候補
 
-1. "I learned Chinese in 1968. Here's how I would do it now"（[スレッド](https://forum.lingq.com/t/i-learned-chinese-in-1968-heres-how-i-would-do-it-now-steve-kaufmann/2621384)）
+1. "I learned Chinese in 1968. Here's how I would do it now"（1と比べ、今ならどう変えるか）
 2. "How I'm using NotebookLM to power up my language learning"
-3. "ChatGPT: Should Language Teachers Be Worried?"
-4. "Grammar drills won't make you fluent. Here's what will"
-5. "Dr. Stephen Krashen, a conversation about..."（LingQ掲載の対談文字起こし）
+3. "Why I DON'T use spaced repetition to learn vocabulary"（1の実体験との食い違い）
+4. "How to Develop Good Pronunciation in Any Language"
+5. "Should you learn low-frequency words? My approach as a polyglot"
