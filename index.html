@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TOEFL Speaking トレーナー</title>
+<meta name="claude:search" content="TOEFL iBTの学習アプリ。時間別の今日のメニュー、4技能の攻略プラン、英文を隠せる復唱練習、インタビュー練習、フレーズ集、単語帳がある。録音か文字入力で答えると自動で採点する。暗い背景に金色のアクセント。">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -220,6 +221,36 @@ button { font-family: inherit; }
 .empty-stage { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text2); gap:8px; text-align:center; }
 .empty-stage .big { font-family:'Syne',sans-serif; font-size:18px; color:var(--text1); font-weight:600; }
 .hide { display:none !important; }
+.typed { display:flex; gap:8px; margin-top:12px; }
+.typed input { flex:1; min-width:0; background:var(--bg3); border:1px solid var(--line2); border-radius:8px; color:var(--text0); font:inherit; font-size:16px; padding:9px 12px; }
+
+/* phone / narrow pane: one scrolling column */
+@media (max-width:900px) {
+  body { height:auto; overflow:auto; }
+  .app { display:block; height:auto; }
+  .topbar { flex-wrap:wrap; gap:8px 12px; padding:10px 14px; position:sticky; top:0; z-index:50; }
+  .logo { flex:1; }
+  .tabs { order:9; flex:0 0 100%; justify-content:flex-start; overflow-x:auto; }
+  .tab { flex:none; padding:10px 13px; white-space:nowrap; }
+  .body { display:block; overflow:visible; }
+  .body > .panel { display:block; overflow:visible; border:none; }
+  .left .scrolly, #wpm-sec { display:none; }
+  .left .psec { padding:12px 14px; }
+  #left-list { display:flex; gap:8px; overflow-x:auto; }
+  #left-list .card { flex:none; max-width:200px; margin:0; }
+  .chead { padding:14px; }
+  .stage { overflow:visible; padding:16px 14px; }
+  .btn { min-height:44px; }
+  .pmini { min-height:36px; }
+  .repeat-target { padding:18px 14px; }
+  .repeat-target .rt-sentence { font-size:19px; }
+  .repeat-target .rt-controls { flex-wrap:wrap; }
+  .metrics { grid-template-columns:repeat(2,1fr); }
+  .custom-wrap input, .custom-wrap textarea, .transcript-box textarea { font-size:16px; }
+  .plan table { font-size:12.5px; }
+  .plan th, .plan td { padding:8px 5px; }
+  .right { border-top:1px solid var(--line) !important; }
+}
 .progress-mini { font-size:11px; color:var(--text1); }
 .wpm-mini { background:var(--bg2); border:1px solid var(--line); border-radius:var(--r); padding:11px 13px; }
 .wpm-mini .n { font-family:'Syne',sans-serif; font-size:26px; font-weight:700; color:var(--blue); }
@@ -297,6 +328,12 @@ button { font-family: inherit; }
 </div>
 
 <script>
+// localStorage can be missing or blocked (private mode, embedded page): fall back to memory
+const store = (()=>{ try{ const s=window.localStorage; s.setItem('tsp_t','1'); s.removeItem('tsp_t'); return s; }
+  catch(_){ const m={}; return { getItem:k=>k in m?m[k]:null, setItem:(k,v)=>{ m[k]=String(v); } }; } })();
+// inside a hosted frame the external AI API is blocked, so the API-key option is hidden there
+const EMBEDDED = window.self !== window.top;
+
 // ════════════════ DATA ════════════════
 const TOPICS = [
   { id:'restaurants', icon:'🍽️', title:'レストラン・カフェ', sub:'Restaurants & Cafés',
@@ -608,10 +645,10 @@ const PHRASE_DETECT = [
 // ════════════════ STATE ════════════════
 let mode = 'repeat';
 let planPage = 'today';
-let planMin = +(localStorage.getItem('tsp_plan_min') || 60);
-let repeatBlind = localStorage.getItem('tsp_repeat_blind') === '1'; // hide the sentence, as in the real test
-let apiKey = localStorage.getItem('tsp_key') || '';
-let vocab = JSON.parse(localStorage.getItem('tsp_vocab') || '[]');
+let planMin = +(store.getItem('tsp_plan_min') || 60);
+let repeatBlind = store.getItem('tsp_repeat_blind') === '1'; // hide the sentence, as in the real test
+let apiKey = EMBEDDED ? '' : (store.getItem('tsp_key') || '');
+let vocab = JSON.parse(store.getItem('tsp_vocab') || '[]');
 let curLevel = REPEAT_LEVELS[0];
 let curRepeatIdx = 0;
 let curTopic = TOPICS[0];
@@ -642,7 +679,12 @@ function startRec(lang, onLive, onDone){
     sttText = finalT;
     if(onLive) onLive((sttText + ' ' + interim).trim());
   };
-  rec.onerror = (e)=>{ if(e.error==='no-speech'||e.error==='aborted') return; toast('音声エラー: '+e.error); };
+  rec.onerror = (e)=>{ if(e.error==='no-speech'||e.error==='aborted') return;
+    if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){
+      if(recording) stopRec();
+      toast('マイクを使えません。文字入力で練習できます'); return;
+    }
+    toast('音声エラー: '+e.error); };
   rec.onend = ()=>{ if(recording){ try{ rec.start(); }catch(_){}} };
   try{ rec.start(); }catch(_){}
 }
@@ -719,7 +761,7 @@ function renderPlan(){
 }
 function selectPlan(id){ planPage = id; renderPlan(); }
 function planKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
-function planDone(){ const s = JSON.parse(localStorage.getItem('tsp_plan_done')||'{}'); return s.day===planKey() ? s.ids : []; }
+function planDone(){ const s = JSON.parse(store.getItem('tsp_plan_done')||'{}'); return s.day===planKey() ? s.ids : []; }
 function planTodayHtml(){
   const done = planDone(), tasks = PLAN_TASKS.filter(t=>t.m[planMin]);
   return `<h3>今日使える時間</h3>
@@ -736,14 +778,14 @@ function planTodayHtml(){
       <li>時間がない日は30分に減らし、ゼロの日を作らない。${tagP}</li></ul>
     <p style="font-size:12px;color:var(--text1);margin-top:10px">時間配分はこのアプリの設計です。チェックは日付が変わると消えます。</p>`;
 }
-function setPlanMin(n){ planMin = n; localStorage.setItem('tsp_plan_min', n); renderPlan(); }
+function setPlanMin(n){ planMin = n; store.setItem('tsp_plan_min', n); renderPlan(); }
 function togglePlanTask(id){
   const ids = planDone();
-  localStorage.setItem('tsp_plan_done', JSON.stringify({ day:planKey(), ids: ids.includes(id) ? ids.filter(x=>x!==id) : [...ids,id] }));
+  store.setItem('tsp_plan_done', JSON.stringify({ day:planKey(), ids: ids.includes(id) ? ids.filter(x=>x!==id) : [...ids,id] }));
   renderPlan();
 }
 function startBlindRepeat(){ setRepeatBlind(true); setMode('repeat'); }
-function setRepeatBlind(on){ repeatBlind = on; localStorage.setItem('tsp_repeat_blind', on?'1':'0'); }
+function setRepeatBlind(on){ repeatBlind = on; store.setItem('tsp_repeat_blind', on?'1':'0'); }
 function toggleRepeatBlind(){ if(recording) return; setRepeatBlind(!repeatBlind); renderRepeat(); }
 
 // ---- Listen & Repeat ----
@@ -781,12 +823,15 @@ function renderRepeatStage(){
     <div class="transcript-box">
       <div class="tb-label"><span>あなたの発話</span><span id="rep-acc"></span></div>
       <div class="tb-text" id="rep-trans"></div>
+      <div class="typed"><input id="rep-typed" placeholder="マイクがない時は、聞いた文をここに入力" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter'&&!event.isComposing) gradeTyped()">
+        <button class="pmini" onclick="gradeTyped()">採点</button></div>
     </div>
     <div style="max-width:720px;margin:0 auto;display:flex;justify-content:space-between">
       <button class="btn btn-ghost" onclick="repeatNav(-1)" ${curRepeatIdx===0?'disabled':''}>← 前の文</button>
       <button class="btn btn-ghost" onclick="repeatNav(1)" ${curRepeatIdx===total-1?'disabled':''}>次の文 →</button>
     </div>`;
 }
+function gradeTyped(){ const v = document.getElementById('rep-typed').value.trim(); if(v && !recording) gradeRepeat(v, 0); }
 function repeatNav(d){ curRepeatIdx = Math.max(0, Math.min(curLevel.sentences.length-1, curRepeatIdx+d)); renderRepeatStage(); }
 function toggleRepeatRec(){
   const btn = document.getElementById('rep-rec');
@@ -950,7 +995,7 @@ function analyzeAnswer(){
         <div class="model-box markable" id="${modelId}">${esc(qa.a)}</div>
         <button class="btn btn-ghost" style="margin-top:10px" onclick="bulkSaveVocab(${aq(qa.a)})">＋ このモデルから語彙を一括保存</button>
       </div>`:''}
-      ${apiKey?`<button class="btn btn-blue" onclick="aiReview()">✨ ClaudeでさらにAI添削</button><div id="ai-review"></div>`:`<div class="note">💡 さらに細かい文法・発音の添削が欲しい場合は、右上の⚙からAPIキー（任意）を設定すると Claude添削が解放されます。</div>`}
+      ${apiKey?`<button class="btn btn-blue" onclick="aiReview()">✨ ClaudeでさらにAI添削</button><div id="ai-review"></div>`:EMBEDDED?'':`<div class="note">💡 さらに細かい文法・発音の添削が欲しい場合は、右上の⚙からAPIキー（任意）を設定すると Claude添削が解放されます。</div>`}
     </div>
   </div>`;
   document.getElementById('iv-feedback').innerHTML = html;
@@ -987,7 +1032,7 @@ function renderCustom(){
   document.getElementById('chead-title').textContent = '自由テーマ（YouTube等）';
   document.getElementById('chead-sub').textContent = '見つけた話題を入力すると、TOEFL形式の質問を作って練習できます。';
   document.getElementById('left-label').textContent = '最近のテーマ';
-  const recents = JSON.parse(localStorage.getItem('tsp_recent_themes')||'[]');
+  const recents = JSON.parse(store.getItem('tsp_recent_themes')||'[]');
   renderLeftList(recents.length
     ? recents.map(t=>`<div class="card" onclick="loadCustomTheme(${aq(t)})"><div class="c-title">🎬 ${esc(t.slice(0,28))}</div></div>`).join('')
     : '<div class="vempty">まだありません。<br>右で話題を入力してください。</div>');
@@ -1011,9 +1056,9 @@ function renderCustom(){
 }
 function loadCustomTheme(topic){ setMode('custom'); setTimeout(()=>{ const i=document.getElementById('ct-topic'); if(i) i.value=topic; }, 30); }
 function saveRecentTheme(topic){
-  let r = JSON.parse(localStorage.getItem('tsp_recent_themes')||'[]');
+  let r = JSON.parse(store.getItem('tsp_recent_themes')||'[]');
   r = [topic, ...r.filter(x=>x!==topic)].slice(0,8);
-  localStorage.setItem('tsp_recent_themes', JSON.stringify(r));
+  store.setItem('tsp_recent_themes', JSON.stringify(r));
 }
 function templateQuestions(topic){
   const T = topic.trim();
@@ -1166,7 +1211,7 @@ function bulkSaveVocab(text){
   else toast('新しく追加できる語がありませんでした');
 }
 function removeVocab(id){ vocab = vocab.filter(v=>v.id!==id); saveVocab(); renderVocab(); }
-function saveVocab(){ localStorage.setItem('tsp_vocab', JSON.stringify(vocab)); }
+function saveVocab(){ store.setItem('tsp_vocab', JSON.stringify(vocab)); }
 function renderVocab(){
   document.getElementById('vcount').textContent = vocab.length;
   document.getElementById('top-vocab').textContent = vocab.length;
@@ -1192,7 +1237,7 @@ function aq(s){ return JSON.stringify(s).replace(/"/g,'&quot;'); }
 function toast(msg){ const e=document.createElement('div'); e.className='toast'; e.textContent=msg; document.body.appendChild(e); setTimeout(()=>e.remove(),2300); }
 function openSettings(){ document.getElementById('key-input').value = apiKey; document.getElementById('settings-modal').classList.add('show'); }
 function closeSettings(){ document.getElementById('settings-modal').classList.remove('show'); }
-function saveKey(){ apiKey = document.getElementById('key-input').value.trim(); localStorage.setItem('tsp_key', apiKey); closeSettings(); toast(apiKey?'AI添削が有効になりました':'キーを削除しました'); if(mode==='interview') renderInterviewStage(); }
+function saveKey(){ apiKey = document.getElementById('key-input').value.trim(); store.setItem('tsp_key', apiKey); closeSettings(); toast(apiKey?'AI添削が有効になりました':'キーを削除しました'); if(mode==='interview') renderInterviewStage(); }
 
 // init
 if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged = ()=>{}; }
@@ -1201,6 +1246,7 @@ document.addEventListener('click', e=>{
   const c = e.target.closest('.gstep .gp code');
   if(c) speak(c.textContent.replace(/\.\.\.|~/g,' ').replace(/\s+/g,' ').trim());
 });
+if(EMBEDDED) document.querySelector('.gear').classList.add('hide');
 renderVocab();
 renderPhraseListPanel();
 setMode('repeat');
