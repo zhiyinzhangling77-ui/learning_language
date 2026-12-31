@@ -131,7 +131,7 @@ background-image:linear-gradient(90deg,transparent 40px,var(--redbg) 40px,var(--
 #dropAll div{border:3px dashed var(--gold);border-radius:20px;padding:40px 30px;color:var(--gold);font-size:20px;font-weight:700;background:rgba(0,0,0,.5)}
 .photoPrev{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}.photoPrev img{height:56px;border-radius:6px;border:1px solid var(--line)}
 .result{margin-top:18px;display:grid;gap:14px}
-.acc{display:inline-block;font-size:12px;color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin:2px 0}.acc.lo{color:var(--red)}
+.acc{display:inline-block;font-size:12px;color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:0 9px;margin:2px 0}.acc.lo{color:var(--red)}.acc.mid,.kpq .tri{color:var(--gold)}
 .qtr{font-size:17px;line-height:1.7;color:var(--ink)}.qtr:empty{display:none}.gapja{background:var(--goldbg);color:var(--gold);border-radius:4px;padding:0 3px;font-weight:700}.qgap{font-size:13px;margin-top:4px}.qgap b{color:var(--gold);font-size:12px}
 #mQuiz:has(#mqRun:not([hidden])) #mqLib{display:none}.libc{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.libc b{color:var(--gold);margin-left:4px}#pLib .meterb,#mqLib .meterb{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}#pLib .meterb i,#mqLib .meterb i{display:block;height:100%;background:var(--ok)}
 #pQuiz .kpq{scroll-margin-top:130px}
@@ -1200,7 +1200,7 @@ function wireKeyPhrases(root,list,modelText,onDone){
   list=(list||[]).filter(p=>p&&p.en);if(!root||!list.length)return;
   root.querySelectorAll('mark.kp').forEach(m=>m.addEventListener('click',()=>{const it=root.querySelector(`.kpi[data-kpi="${m.dataset.kp}"]`);if(it){it.scrollIntoView({behavior:'smooth',block:'center'});it.classList.add('flash');setTimeout(()=>it.classList.remove('flash'),1500)}}));
   const box=root.querySelector('.kpq'),btn=root.querySelector('[data-kq=start]');if(!box||!btn)return;
-  let order=[],i=0,ok=0,miss=[],mode='apply';
+  let order=[],i=0,ok=0,tri=0,miss=[],mode='apply';
   if(!modelText){const mt=root.querySelector('.model');modelText=mt?mt.textContent.replace(/(\S)\d+(?=\s|$|[.,!?])/g,'$1'):''}
   const sents=String(modelText||'').split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
   if(!list.some(p=>p.inText)){const b2=root.querySelector('[data-kq=start-text]');if(b2)b2.hidden=true}
@@ -1212,7 +1212,7 @@ function wireKeyPhrases(root,list,modelText,onDone){
     return {ja:p.ja,use:p.use,before:'',after:'',ans:String(p.en).replace(/\s*~\s*/g,' ').trim()}};
   let trWait=false;
   function show(){
-    if(i>=order.length){if(onDone)try{onDone(ok,order.length,mode)}catch(_){}box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b>${miss.length?' ・ 間違えた表現は今日の復習に残しました':''}</div><div class="bar" style="margin-top:8px">${miss.length?'<button type="button" class="sm gold" data-kq="retry">間違えた表現だけもう一度</button>':''}<button type="button" class="sm" data-kq="book">表現帳で見る</button></div>`;return}
+    if(i>=order.length){if(onDone)try{onDone(ok,order.length,mode)}catch(_){}box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b>${tri?` ・ △ ${tri}問`:''}${miss.length>tri?' ・ 間違えた表現は今日の復習に残しました':''}</div><div class="bar" style="margin-top:8px">${miss.length?'<button type="button" class="sm gold" data-kq="retry">△と間違えた表現をもう一度</button>':''}<button type="button" class="sm" data-kq="book">表現帳で見る</button></div>`;return}
     const p=order[i],q=qOf(p),hint=q.ans.split(/\s+/).map(w=>w[0]+'_'.repeat(Math.max(0,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ');
     box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ・ ${mode==='text'?'訳の色がついた部分を英語で':'日本語を見て、空欄の表現を英語で'}</div><div class="qj">${clozeJa({...q,busy:trWait})}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
       <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:8px"><button type="button" class="sm gold" data-kq="check">答え合わせ</button><button type="button" class="sm" data-kq="skip">わからない</button></div><div class="res"></div>`;
@@ -1221,17 +1221,17 @@ function wireKeyPhrases(root,list,modelText,onDone){
   function grade(p,good,q,v){return clozeResult(p,good,q,v)}
   box.addEventListener('click',e=>{const b=e.target.closest('[data-kq]');if(!b)return;const a=b.dataset.kq;
     if(a==='book'){showTab('phrases');return}
-    if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;show();return}
+    if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;tri=0;show();return}
     if(a==='next'){i++;show();return}
     if(a==='check'||a==='skip'){const p=order[i],q=qOf(p),v=box.querySelector('input').value;
       const good=a==='check'&&clozeOK(q,v);
-      if(good)ok++;else miss.push(p);const gr=grade(p,good,q,a==='check'?v:'');
+      if(good)ok++;else{miss.push(p);if(a==='check'&&clozeSlip(v,q.ans))tri++}const gr=grade(p,good,q,a==='check'?v:'');
       showCloze(box.querySelector('.res'),q,a==='check'?v:'',good,gr);box.querySelector('input').readOnly=true;
       if(tts)tts.speak(q.en||p.apply||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="sm gold" data-kq="next">次へ</button>';box.querySelector('[data-kq=next]').focus({preventScroll:true})}
   });
   root._kpGo=m=>go(m);
-  const go=m=>{mode=m;order=(m==='text'?list.filter(p=>p.inText):list.slice());if(m==='text'){const pos=p=>{const t=String(modelText||'').toLowerCase().indexOf(String(p.inText).toLowerCase());return t<0?1e9:t};order.sort((a,b)=>pos(a)-pos(b))}order=clozeOrder(order);i=0;ok=0;miss=[];box.hidden=false;
+  const go=m=>{mode=m;order=(m==='text'?list.filter(p=>p.inText):list.slice());if(m==='text'){const pos=p=>{const t=String(modelText||'').toLowerCase().indexOf(String(p.inText).toLowerCase());return t<0?1e9:t};order.sort((a,b)=>pos(a)-pos(b))}order=clozeOrder(order);i=0;ok=0;tri=0;miss=[];box.hidden=false;
     if(m==='text'){const qs=order.map(qOf).filter(q=>q.en&&q.gap&&!q.tr);trWait=qs.length>0;
       if(trWait)ensureTrans(qs).catch(()=>{}).then(()=>{trWait=false;const el=box.querySelector('.qj');if(el&&el.querySelector('.qtr')&&order[i])el.innerHTML=clozeJa(qOf(order[i]))})}
     show();box.scrollIntoView({behavior:'smooth',block:'center'})};
@@ -1694,10 +1694,10 @@ $('mqBack').addEventListener('click',renderMQ);
 function quizRun(box,items,onDone,onBack){
   /* 次に出すときのために、足りない訳を作っておく。いま訳がない問題は届きしだい表示 */
   const need=items.filter(q=>q.need);if(need.length)ensureTrans(need.map(q=>q.need)).then(()=>{for(const q of need)if(!q.tr)q.tr=trOf(q.need.en,q.need.gap);const el=box.querySelector('.qj');if(el&&el.querySelector('.qtr')&&order[i])el.innerHTML=clozeJa(order[i])}).catch(()=>{});
-  let order=items.slice(),i=0,ok=0,miss=[];
+  let order=items.slice(),i=0,ok=0,tri=0,miss=[];
   const norm=x=>String(x||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
   function show(){
-    if(i>=order.length){onDone&&onDone(ok,order.length);box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b></div><div class="bar" style="margin-top:10px">${miss.length?'<button type="button" class="gold" data-q="retry">間違えた問題をもう一度</button>':''}<button type="button" data-q="back">終わる</button></div>`;return}
+    if(i>=order.length){onDone&&onDone(ok,order.length);box.innerHTML=`<div class="qj"><b>${ok}/${order.length}問 正解</b>${tri?` ・ △ ${tri}問`:''}</div><div class="bar" style="margin-top:10px">${miss.length?'<button type="button" class="gold" data-q="retry">△と間違えた問題をもう一度</button>':''}<button type="button" data-q="back">終わる</button></div>`;return}
     const q=order[i],hint=q.ans.split(/\s+/).map(w=>w[0]+'_'.repeat(Math.max(0,w.replace(/[^A-Za-z']/g,'').length-1))).join(' ');
     box.innerHTML=`<div class="mute" style="font-size:12px">${i+1}/${order.length} ${accHTML(phOf(q.p))}</div><div class="qj">${clozeJa(q)}</div><div class="qe">${esc(q.before)}<b style="color:var(--gold)">[ ${esc(hint)} ]</b>${esc(q.after)}</div>
       <input type="text" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="答え"><div class="bar" style="margin-top:10px"><button type="button" class="gold" data-q="check">答え合わせ</button><button type="button" data-q="skip">わからない</button></div><div class="res"></div>`;
@@ -1705,10 +1705,10 @@ function quizRun(box,items,onDone,onBack){
   }
   box.onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const a=b.dataset.q;
     if(a==='back'){(onBack||renderMQ)();return}
-    if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;show();return}
+    if(a==='retry'){order=miss.slice();miss=[];i=0;ok=0;tri=0;show();return}
     if(a==='next'){i++;show();return}
     if(a==='check'||a==='skip'){const q=order[i],v=box.querySelector('input').value;const good=a==='check'&&clozeOK(q,v);
-      if(good)ok++;else miss.push(q);const gr=clozeResult(q.p,good,q,a==='check'?v:'');
+      if(good)ok++;else{miss.push(q);if(a==='check'&&clozeSlip(v,q.ans))tri++}const gr=clozeResult(q.p,good,q,a==='check'?v:'');
       showCloze(box.querySelector('.res'),q,a==='check'?v:'',good,gr);box.querySelector('input').readOnly=true;
       if(tts)tts.speak(q.say||q.ans,{language:'en'}).catch(()=>{});
       b.parentNode.innerHTML='<button type="button" class="gold" data-q="next">次へ</button>';}
@@ -2533,13 +2533,13 @@ const GAPS=[0,1,3,7,14,30];
 const pStatus=p=>p.box>=4?'mastered':p.box>=1?'learning':'new';
 const ST={new:'New',learning:'練習中',mastered:'定着'};
 /* 出題順は正答率ではなく「最近正解できているか」で決める。
-   p.ans = 直近10回の結果('1'正解 '0'不正解、右が新しい) p.okd = 最後に正解した日 p.errs = 間違えた解答(直近10件) */
-const isWeak=p=>/0$/.test(String(p&&p.ans||''));
+   p.ans = 直近10回の結果('1'正解 '0'不正解 '2'△うっかりミス、右が新しい) p.okd = 最後に正解した日 p.errs = 間違えた解答(直近10件) */
+const isWeak=p=>/0$/.test(ansOf(p));
 /* 大きいほど先: 直近が不正解(連続ミスが多い順) > 直前に間違えて1回だけ正解 > 未出題 > 正解が続いている */
-function needOf(p){const a=String(p&&p.ans||'');if(!a)return 2;const z=a.match(/0*$/)[0].length;return z?4+z/10:/01$/.test(a)?3:1}
+function needOf(p){const a=ansOf(p);if(!a)return 2;const z=a.match(/0*$/)[0].length;return z?4+z/10:/2$/.test(a)?3.5:/[02]1$/.test(a)?3:1}
 const byNeed=(a,b)=>needOf(b)-needOf(a)||String(a&&a.okd||'').localeCompare(String(b&&b.okd||''))||String(a&&a.due||'').localeCompare(String(b&&b.due||''));
 const daysAgo=d=>{const n=Math.round((new Date(dkey()+'T00:00')-new Date(d+'T00:00'))/864e5);return n<=0?'今日':n===1?'昨日':n+'日前'};
-const accHTML=p=>{const a=String(p&&p.ans||'');if(!a)return '';return `<span class="acc${isWeak(p)?' lo':''}">${[...a.slice(-5)].map(c=>c==='1'?'○':'×').join('')} ${p.okd?'最後の正解: '+daysAgo(p.okd):a.includes('1')?(isWeak(p)?'前回は不正解':'前回は正解'):'まだ正解なし'}</span>`};
+const accHTML=p=>{const a=ansOf(p);if(!a)return '';return `<span class="acc${isWeak(p)?' lo':/2$/.test(a)?' mid':''}">${[...a.slice(-5)].map(c=>c==='1'?'○':c==='2'?'△':'×').join('')} ${p.okd?'最後の正解: '+daysAgo(p.okd):a.includes('1')?(isWeak(p)?'前回は不正解':/2$/.test(a)?'前回は△':'前回は正解'):'まだ正解なし'}</span>`};
 /* 間違え方の記録。list は古い順 */
 function errHTML(list,ttl,open){
   if(!list||!list.length)return '';
@@ -2548,13 +2548,19 @@ function errHTML(list,ttl,open){
 const mergeCloze=(a,b)=>{const o={},e=[...(a.errs||[]),...(b.errs||[])].sort((x,y)=>x.t-y.t).slice(-10),k=[a.okd,b.okd].filter(Boolean).sort().pop();if(e.length)o.errs=e;if(k)o.okd=k;return o};
 const errKey=e=>e.v?clozeDiff(e.v,e.a).notes.map(x=>x.join(':').toLowerCase()):[];
 function phOf(p){if(!p)return null;return phrases[p.id]||phrases[p._id]||Object.values(phrases).find(o=>o.en===p.en||o.orig===p.en)||null}
+/* △ = 表現は出てきたが、スペル・区切り・語尾の s だけ違う(2か所まで) */
+const sg=w=>w.toLowerCase().replace(/'s$|s'$/,'').replace(/ies$/,'y').replace(/(s|x|z|ch|sh|o)es$/,'$1').replace(/([^s])s$/,'$1'),sOnly=(a,b)=>a!==b&&Math.min(a.length,b.length)>2&&!(FUNCW[a.toLowerCase()]&&FUNCW[b.toLowerCase()])&&sg(a)===sg(b);
+function clozeSlip(v,ans){if(!cNorm(v)||!ans)return false;const d=clozeDiff(v,ans);return !d.order&&d.notes.length>0&&d.notes.length<=2&&d.notes.every(([k,t])=>k==='スペル'||k==='スペース'||sOnly(...(t+' → ').split(' → ')))}
+/* 前に×で記録した分も、最後の間違いがうっかりミスなら△として読む */
+function ansOf(p){const a=String(p&&p.ans||'');if(!/0$/.test(a))return a;const e=(p.errs||[]).slice(-1)[0];return e&&clozeSlip(e.v,e.a)?a.slice(0,-1)+'2':a}
 function clozeResult(p,good,q,v){
-  const ph=phOf(p)||(p&&p.lib?libAdd(p):null);if(!ph)return null;const n={...ph,ans:(String(ph.ans||'')+(good?'1':'0')).slice(-10)},due=ph.due<=dkey();
+  const ph=phOf(p)||(p&&p.lib?libAdd(p):null);if(!ph)return null;const slip=!good&&!!q&&clozeSlip(v,q.ans),n={...ph,ans:(ansOf(ph)+(good?'1':slip?'2':'0')).slice(-10)},due=ph.due<=dkey();
   if(good)n.okd=dkey();
   else if(q&&q.ans)n.errs=[...(ph.errs||[]),{t:Date.now(),d:dkey(),v:cNorm(v)?String(v).trim().slice(0,200):'',a:String(q.ans).slice(0,200)}].slice(-10);
-  if(!good){n.box=0;n.due=dkey()}
+  if(slip){if(due)n.due=addDays(dkey(),1)}
+  else if(!good){n.box=0;n.due=dkey()}
   else if(due||!ph.box){n.box=Math.min((ph.box||0)+1,GAPS.length-1);n.due=addDays(dkey(),GAPS[n.box])}
-  phrases[n.id]=n;store.put('phrases',n);if(good){bump('reviews');saveDay()}return n}
+  phrases[n.id]=n;store.put('phrases',n);if(good||slip){bump('reviews');saveDay()}return n}
 const clozeOrder=l=>l.slice().sort((a,b)=>byNeed(phOf(a),phOf(b)));
 const dueList=()=>Object.values(phrases).filter(p=>p.due<=dkey()).sort(byNeed);
 const errPh=()=>Object.values(phrases).filter(p=>(p.errs||[]).length).sort((a,b)=>b.errs[b.errs.length-1].t-a.errs[a.errs.length-1].t);
@@ -3069,7 +3075,9 @@ function showCloze(el,q,v,good,gr){
   if(good){el.innerHTML=`<b class="okc">✓ 正解!</b>${acc}${full}`;clozeAsk(el,q,v,null,true);return}
   if(!cNorm(v)){el.innerHTML=`<b class="ngc">答え:</b> <b class="en">${esc(q.ans)}</b>${acc}${full}`;clozeAsk(el,q,'',null,false);return}
   const d=clozeDiff(v,q.ans);
-  el.innerHTML=`<b class="ngc">${d.spell?'おしい! スペルだけ違います':d.order?'おしい! 語は全部合っています。順番だけ違います':'ここが違います'}</b>${acc}
+  const slip=clozeSlip(v,q.ans),sm=d.notes.some(([k])=>k!=='スペル'&&k!=='スペース'),sp=d.notes.some(([k])=>k==='スペル'),
+  mark=slip?`△ おしい! ${sm?sp?'スペルと語尾の s':'語尾の s':d.notes[0][0]==='スペース'?'語の区切り':'スペル'}だけ違います`:'';
+  el.innerHTML=`<b class="${slip?'tri':'ngc'}">${mark||(d.spell?'スペルの違いが多くあります':d.order?'おしい! 語は全部合っています。順番だけ違います':'ここが違います')}</b>${acc}
     <div class="cdf"><span>あなた</span><div class="en">${d.me}</div><span>正しく</span><div class="en">${d.ok}</div></div>
     <ul class="cnote">${d.notes.map(([k,t])=>`<li><b>${esc(k)}</b> <span class="en">${esc(t)}</span></li>`).join('')}</ul>${d.spell?'':'<div class="cwhy mute">理由を確認しています…</div>'}${full}`;
   clozeAsk(el,q,v,d,false);
@@ -3089,7 +3097,7 @@ let libMore={},libBusy=false,libMsg='';
 store.list('patterns').then(r=>{libMore=r;renderLib()}).catch(()=>{});
 const libAll=()=>[...LIBBASE,...Object.values(libMore).map(p=>{const k=trKey(p.ctx,p.inText);if(!trans[k])trans[k]={ja:p.tr};return {...p,lib:1}})];
 const libDone=p=>{const o=phOf(p);return !!(o&&o.ans)};
-const libGood=p=>{const o=phOf(p);return !!(o&&o.ans&&!isWeak(o))};
+const libGood=p=>{const o=phOf(p);return /1$/.test(ansOf(o))};
 /* 初めて答えた構文は表現帳に入れ、以後は復習に回す */
 function libAdd(p){const rec={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),en:p.en,ja:p.ja,use:p.use,ctx:p.ctx,inText:p.inText,cat:p.cat,gen:true,source:'汎用構文',box:0,due:dkey(),added:stamp()};phrases[rec.id]=rec;return rec}
 function libHTML(){

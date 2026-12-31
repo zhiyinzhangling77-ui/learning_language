@@ -10,7 +10,7 @@
 - Claude artifact: slug `f9c9b7ac-f8f8-4fa2-8e4a-05a9c517920a`,
   URL https://claude.ai/artifact/Xr1Bda7hLJdaGt7w4R5cRo, read mode `owner` (no shared_live).
 - Publish: `publish_files` with `{as:"index.html", path:"/home/user/learning_language/toefl-coach.html"}`
-  and `base_version` = live version (get it with `get_artifact` first; last known `1798268743-7401`).
+  and `base_version` = live version (get it with `get_artifact` first; last known `1798683997-eef9`).
 - Capabilities declared: `{sample:{images:true}, dictation:{}, tts:{}, db:{}, user:{}, ui:{claims:"all"}}`.
   A new capability must be declared with `declare_capabilities` BEFORE publishing code that uses it.
 - Model for Claude calls: `const MODEL='claude-opus-5-5'` (user asked for Opus 5.5). `askJSON(prompt,opt)` wraps `sample.json`.
@@ -44,6 +44,7 @@
 - Phone (`pointer:coarse` + small screen, `body.mq`; narrow PC windows keep the full app): only `#mQuiz` (today's reviews, random 20, per-task sets) via `quizRun`; the full app is hidden on phones by the user's request.
 - Cloze Japanese: every question shows the whole-sentence translation with the blank's part in 【】 (`clozeJa`, `trHTML`). `trans` map keyed by `trKey(sentence, blank)`; 18 built-in ones are hand-written, others come from `ensureTrans` (one batched Claude call) and are saved in the `trans` list. If the original sentence has no translation yet, `mqItem` uses the `apply` sentence (has `apply_ja`). Test: `trans.js`.
 - Cloze grading: `clozeOK` (exact words; contractions expanded, no typo tolerance) and `showCloze` → `clozeDiff` (local: spelling per character, word form, missing/extra/wrong word, order) + a short Claude reason for non-spelling mistakes. Order-only mistakes: `clozeOrd` (which word moves where). `clozeAsk` = pinpoint AI Q&A under every answer (chips from the notes + free text). Test: `mark.js`.
+- Cloze △ (user's request): `clozeSlip` = only spelling, spacing or a missing/extra s (`sOnly`), at most 2 places. Stored as '2' in `ans`; not weak, `box` kept, due tomorrow, still written to `errs`, `needOf` 3.5. Articles, prepositions, -ing/-ed stay ×. Always read history through `ansOf` (old × whose last error was only a slip counts as △).
 - General patterns: `LIBBASE` (72 built in, 6 per category) + `patterns` list (AI-made, `libGrow`). Panels `#pLib` (PC notebook) and `#mqLib` (phone); study list then `quizRun`. A pattern enters the notebook when first answered (`libAdd`), so the review covers it.
 - Review order is by recency, NOT accuracy (user's explicit choice): `needOf`/`byNeed` = last answer wrong (longer miss streak first) > just recovered > untested > correct streak. `isWeak` = last answer wrong, stays in 最近正解していない表現 until answered correctly. Data per phrase: `ans` (last 10, '1'/'0'), `okd` (last correct day), `errs` (last 10 wrong answers `{t,d,v,a,why}`, `v:''` = わからない), all written by `clozeResult(p,good,q,v)`; `errHTML` shows them after answering, on notebook cards and in the phone's 間違いの記録. A correct answer before the due date does not raise `box`. PC: `#pQuiz` (`startCloze`). Test: `weak.js`.
 - Notebook phrases keep `ctx/inText/core/apply/apply_ja` so phone quizzes need no AI.
