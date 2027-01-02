@@ -745,6 +745,8 @@ function playClick(when){
   o.connect(g).connect(playBus || ctx.destination);
   o.start(when); o.stop(when+0.05);
 }
+// 録音の音程のずれ。半音の選び直しで隣の音に読み替えたときは、ずれの向きも変わる
+function tuneOf(tab){ const t = tab.tune||0, s = tab.semi||0; return t>0.25 && s===1 ? t-1 : t<-0.25 && s===-1 ? t+1 : t; }
 function soloBuffer(ctx){
   const b = ctx.createBuffer(1, trans.solo.length, TR_SR), d = b.getChannelData(0); let top = 1;
   for(const v of trans.solo) top = Math.max(top, Math.abs(v));
@@ -786,7 +788,7 @@ function togglePlay(){
         // 次の音まで伸ばす（コードから作ったタブ譜は小節の終わりまで）
         let e = k+1; const lim = tab.source==='audio' ? total : (idx+1)*N;
         while(e<lim && !flat(e)) e++;
-        playNote(440*Math.pow(2,(TAB_TUNING[tab.strings][n.s][1]+n.f-69)/12), at, Math.max(0.05,(when(e)-at)*0.95));
+        playNote(440*Math.pow(2,(TAB_TUNING[tab.strings][n.s][1]+n.f-(tab.down||0)+(orig ? tuneOf(tab) : 0)-69)/12), at, Math.max(0.05,(when(e)-at)*0.95));
       }
       setTimeout(()=>{ if(playBus===bus){ highlightChord(idx); highlightStep(idx,t); } }, Math.max(0,(at-ctx.currentTime)*1000));
     });
@@ -982,7 +984,7 @@ function renderTab(){
   }).join('')}</div>`;
   el.innerHTML = `
     <div class="tab-opts">
-      ${audio ? transOptions(tab, opt) : `<div><label class="lbl" for="tab-style">弾き方</label><select class="input" id="tab-style" onchange="regenTab({style:this.value})">${Object.entries(TAB_STYLES).map(([v,l])=>opt(v,l,v===tab.style)).join('')}</select></div>`}
+      ${audio ? transOptions(tab, opt)+pitchOptions(tab, opt) : `<div><label class="lbl" for="tab-style">弾き方</label><select class="input" id="tab-style" onchange="regenTab({style:this.value})">${Object.entries(TAB_STYLES).map(([v,l])=>opt(v,l,v===tab.style)).join('')}</select></div>`}
       <div><label class="lbl" for="tab-strings">弦</label><select class="input" id="tab-strings" onchange="regenTab({strings:+this.value})">${opt(4,'4弦',tab.strings===4)}${opt(5,'5弦',tab.strings===5)}</select></div>
       ${audio ? '' : '<button class="btn btn-ghost btn-mini" onclick="regenTab({})">作り直す</button>'}
       <button class="btn btn-ghost btn-mini" onclick="copyTab()">コピー</button>
@@ -1084,7 +1086,7 @@ function tabKey(e){
 function tabText(){
   const tab = currentTab(), chords = currentChords(), tuning = TAB_TUNING[tab.strings];
   const steps = tab.bars[0].length, W = steps*3, per = steps>8 ? 1 : 2, audio = tab.source==='audio';
-  const lines = [`${current.data.title || current.label}${(transposeKey||current.data.key) ? '  (Key: '+(transposeKey||current.data.key)+')' : ''}${audio ? '  (BPM '+Math.round(tab.bpm)+')' : ''}`, ''];
+  const lines = [`${current.data.title || current.label}${(transposeKey||current.data.key) ? '  (Key: '+(transposeKey||current.data.key)+')' : ''}${audio ? '  (BPM '+Math.round(tab.bpm)+(tab.down ? '・'+['','半音下げ','全音下げ'][tab.down]+'チューニング' : '')+')' : ''}`, ''];
   for(let i=0; i<tab.bars.length; i+=per){
     const idx = (per===2 ? [i, i+1] : [i]).filter(b=>b<tab.bars.length);
     lines.push('   ' + idx.map(b=>String(audio ? b+1 : chords[b]).padEnd(W+2)).join('').trimEnd());
@@ -1666,7 +1668,7 @@ async function transcribeFile(file, title, {perBar, bpm, parts=null}, say, b){
   say('解析中 0%');
   const a = await runAnalyze(x, bass, p=>say(`解析中 ${Math.round(p*100)}%`));
   if(warn) toast(warn);
-  const t = { id:uid(), a, file, parts, solo, buffer:null, opts:{ bpm, sens:'mid', sub:0, perBar, shift:0, nudge:0 } };
+  const t = { id:uid(), a, file, parts, solo, buffer:null, opts:{ bpm, sens:'mid', sub:0, perBar, shift:0, nudge:0, semi:0, down:null } };
   const tab = buildAudioTab(t);
   if(!tab) throw new Error('ベースの音を見つけられませんでした');
   transMap.set(t.id, t);
@@ -1678,7 +1680,7 @@ function fingerAudio(bars, strings){
   return fingerBars(bars.map(b=>b.map(m=>{ if(typeof m!=='number') return m; while(m<lo) m+=12; while(m>hi) m-=12; return m; })), strings, 'audio');
 }
 function buildAudioTab(t, strings){
-  const o = t.opts, notes = trNotes(t.a, TR_SENS[o.sens]);
+  const asked = !!strings, o = t.opts, notes = trNotes(t.a, TR_SENS[o.sens]);
   if(!notes.length) return null;
   const bt = trBeats(t.a, o.bpm);
   if(!o.sub) o.sub = trGrid(notes, bt.beats);
@@ -1688,9 +1690,30 @@ function buildAudioTab(t, strings){
     const len = f=>notes.filter(f).reduce((s,x)=>s+x.off-x.on,0);
     strings = len(x=>x.m<28) > 0.05*len(()=>true) ? 5 : 4;
   }
-  const bars = fingerAudio(q.bars, strings);
+  // 一番低い音がちょうど E♭ なら、5弦ではなく4弦の半音下げとみなす
+  if(o.down==null){ const len = f=>notes.filter(f).reduce((s,x)=>s+x.off-x.on,0), all = len(()=>true); o.down = !asked && len(x=>x.m===27)>0.02*all && len(x=>x.m<27)<0.01*all ? 1 : 0; if(o.down) strings = 4; }
+  const bars = fingerAudio(q.bars.map(b=>b.map(m=>typeof m==='number' ? m+o.semi+o.down : m)), strings);
   for(const [b,t] of q.weak) if(bars[b]?.[t]?.s!=null) bars[b][t].w = 1;
-  return { source:'audio', strings, edited:false, sub:o.sub, perBar:o.perBar, bpm:bt.bpm, times:q.times, bars };
+  return { source:'audio', strings, edited:false, sub:o.sub, perBar:o.perBar, bpm:bt.bpm, times:q.times, down:o.down, semi:o.semi, tune:t.a.tune, bars };
+}
+// 手直しを残したまま、曲全体の音の高さ（semi）やチューニング（down: 何半音下げか）を変える
+function shiftTab({semi=0, down}){
+  const tab = currentTab(), tune = TAB_TUNING[tab.strings], was = tab.down||0, now = down ?? was, d = semi+now-was;
+  const all = tab.bars.flat().filter(n=>typeof n?.f==='number').map(n=>tune[n.s][1]+n.f+d);
+  if(Math.min(...all)<tune[0][1]){ toast(tab.strings===4 ? '4弦の一番低い音より下になります。先に「弦」を5弦にしてください' : '5弦の一番低い音より下になります'); renderTab(); return; }
+  if(Math.max(...all)>TR_HI){ toast('高すぎてタブ譜に書けません'); renderTab(); return; }
+  const weak = tab.bars.map(b=>b.map(n=>n?.w)), mute = tab.bars.map(b=>b.map(n=>n?.f==='x' ? n : null));
+  tab.bars = fingerAudio(tab.bars.map(b=>b.map(n=> !n ? null : typeof n.f==='number' ? tune[n.s][1]+n.f+d : 'r')), tab.strings);
+  tab.bars.forEach((b,i)=>b.forEach((n,t)=>{ if(mute[i][t]) b[t] = mute[i][t]; else if(weak[i][t] && n?.s!=null) n.w = 1; }));
+  tab.down = now; tab.semi = (tab.semi||0)+semi; lastFix = null;
+  if(hasAudio()) Object.assign(trans.opts, { down:tab.down, semi:tab.semi });
+  persist(); renderTab();
+}
+function pitchOptions(tab, opt){
+  const b = (l,n)=>`<button class="btn btn-ghost btn-mini" onclick="shiftTab({semi:${n}})">${l}</button>`, s = tab.semi||0;
+  return `<div><span class="lbl">全体の高さ${s ? `（${s>0?'+':''}${s}半音）` : ''}</span>${b('半音↓',-1)} ${b('半音↑',1)} ${b('1オクターブ↓',-12)} ${b('1オクターブ↑',12)}</div>
+    <div><label class="lbl" for="tab-down">チューニング</label><select class="input" id="tab-down" onchange="shiftTab({down:+this.value})">${['標準','半音下げ','全音下げ'].map((l,i)=>opt(i,l,(tab.down||0)===i)).join('')}</select></div>
+    ${Math.abs(tab.tune||0)>0.3 && !s ? '<div class="hint" style="flex-basis:100%; margin:0; color:#ff9a62;">この録音は音程が基準から大きくずれています。全体が半音ずれていたら「全体の高さ」で直してください。</div>' : ''}`;
 }
 function retrans(change){
   const tab = currentTab(); if(!hasAudio()) return;
