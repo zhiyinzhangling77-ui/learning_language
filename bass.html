@@ -187,6 +187,13 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 .tbar { scroll-margin:200px 0 120px; }
 .fret-pad .kp { min-width:36px; min-height:34px; }
 
+/* batch */
+.batch-list { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:5px; }
+.batch-row { display:flex; gap:12px; justify-content:space-between; background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; }
+.batch-row span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.batch-row em { font-style:normal; font-size:12px; color:var(--text1); flex-shrink:0; max-width:60%; }
+.batch-row.ok { cursor:pointer; } .batch-row.ok:hover { border-color:var(--gold); } .batch-row.ok em { color:var(--green); } .batch-row.ng em { color:var(--red); }
+
 /* modal */
 .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
 .modal-bg.show { display:flex; }
@@ -282,25 +289,25 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 
       <div id="mode-audio" style="display:none;">
         <label class="lbl" for="in-yt">YouTube のリンク</label>
-        <input class="input" id="in-yt" type="url" placeholder="https://youtu.be/…" />
+        <textarea class="input" id="in-yt" rows="2" style="min-height:56px; font-size:13px;" placeholder="https://youtu.be/…"></textarea>
         <div class="actions" style="margin-top:10px;">
           <button class="btn btn-gold" id="btn-auto" onclick="autoYouTube()">▶ 自動で採譜</button>
           <button class="btn btn-ghost" id="btn-yt-open" onclick="openYouTube()">① YouTube を開く</button>
           <button class="btn btn-gold" id="btn-cap" onclick="toggleCapture()">② 再生中の音から採譜</button>
         </div>
         <div id="yt-box" style="max-width:480px; margin-top:12px;"></div>
-        <div class="hint" id="hint-auto">押すとブラウザが共有の確認を出すので「許可」を押してください（タブの音声はオンのまま）。あとは再生から採譜まで自動です。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
+        <div class="hint" id="hint-auto">押すとブラウザが共有の確認を出すので「許可」を押してください（タブの音声はオンのまま）。あとは再生から採譜まで自動です。リンクを改行して並べると、許可1回で全曲を順番に採譜します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
         <div class="hint" id="hint-manual">①で開いた動画を曲の頭で止め、②を押して YouTube のタブを選び、「タブの音声も共有」をオンにします。そのあと動画を再生すると、曲が終わって6秒たつと自動で採譜します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
-        <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（10分まで）— 画面共有なし・数秒で完了</label>
-        <input class="input" id="in-audio" type="file" onchange="if(this.files.length) startTranscribe()" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
-        <div class="hint">ファイルを選ぶか、この画面にドラッグ＆ドロップすると、すぐに採譜が始まります。</div>
+        <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（何曲でも・1曲10分まで）— 画面共有なし</label>
+        <input class="input" id="in-audio" type="file" multiple onchange="if(this.files.length) startTranscribe()" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
+        <div class="hint">ファイルを選ぶか、この画面にドラッグ＆ドロップすると、すぐに採譜が始まります。まとめて何曲でも入れられます。</div>
         <div class="row">
           <div><label class="lbl" for="tr-kind">元の音源</label>
             <select class="input" id="tr-kind"><option value="mix">普通の曲（他の楽器も入っている）</option><option value="solo">ベースの音だけの音源</option></select></div>
           <div><label class="lbl" for="tr-beats">拍子</label>
             <select class="input" id="tr-beats"><option value="4">4/4</option><option value="3">3/4</option></select></div>
           <div><label class="lbl" for="tr-bpm">BPM（任意）</label>
-            <input class="input" id="tr-bpm" type="number" min="40" max="240" placeholder="自動推定" /></div>
+            <input class="input" id="tr-bpm" type="number" min="40" max="240" placeholder="自動推定" title="1曲だけ採譜するときに使います" /></div>
         </div>
         <div class="hint">曲の中からベースだけを聴き取り、ベースのタブ譜にします。他の楽器は採譜しません。音源はこのブラウザ内だけで処理し、どこにも送信しません。API キーも不要です。<br>普通の曲では、他の楽器の音につられて聴き間違えることがあります。原曲と聴き比べて直してください。</div>
       </div>
@@ -313,6 +320,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
       </div>
     </div>
 
+    <div id="batch"></div>
     <div id="result" class="result"></div>
   </main>
 </div>
@@ -353,7 +361,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function toast(m){ const e=document.createElement('div'); e.className='toast'; e.textContent=m; document.body.appendChild(e); setTimeout(()=>e.remove(),2400); }
 function persist(){
-  try { localStorage.setItem('bass_history', JSON.stringify(history.slice(0,80))); }
+  try { localStorage.setItem('bass_history', JSON.stringify(history.slice(0,500))); }
   catch(e){ toast('ブラウザの保存容量がいっぱいです。古い履歴を削除してください'); }
 }
 
@@ -737,6 +745,7 @@ function togglePlay(){
   if(playing){ stopPlay(); return; }
   const first = currentTab(); if(!first) return;
   const ctx = ensureCtx(); if(ctx.state==='suspended') ctx.resume();
+  if(hasAudio() && playSrc!=='tab' && !trans.buffer){ loadBuffer().then(ok=>{ if(ok && !playing) togglePlay(); }); return; }
   const src = hasAudio() ? playSrc : 'tab', orig = src!=='tab';   // orig: 原曲の時間に合わせて進む
   const start = tabSel ? tabSel.b : 0;                            // マスを選んでいればその小節から
   const sub = first.sub||2, perBar = first.perBar||4;
@@ -1043,10 +1052,11 @@ async function copyTab(){
   try { await navigator.clipboard.writeText(tabText()); toast('タブ譜をコピーしました'); }
   catch(e){ toast('コピーできませんでした。.txt 保存を使ってください'); }
 }
-function downloadTab(){
+function downloadTab(){ saveText(tabText(), 'bass-tab.txt'); }
+function saveText(text, name){
   const a = document.createElement('a');
-  const url = URL.createObjectURL(new Blob([tabText()], {type:'text/plain;charset=utf-8'}));
-  a.href = url; a.download = 'bass-tab.txt'; a.click();
+  const url = URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'}));
+  a.href = url; a.download = name; a.click();
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 function highlightStep(b, t){
@@ -1278,26 +1288,40 @@ function runAnalyze(x, kind, onProgress){
   });
 }
 let capture = null;     // 録音中の状態 { stop }
+let batch = null;       // まとめて採譜の状態 { items:[{title,state,pct,id,err}], running, cancel }
+const transMap = new Map();   // 曲ごとの音源と解析結果（ページを閉じるまで）
+function selectTrans(id){
+  if(trans && trans.id!==id) trans.buffer = null;   // 展開した音声は大きいので、表示中の1曲だけ持つ
+  trans = transMap.get(id) || null;
+}
+async function loadBuffer(){
+  const t = trans; if(t.loading) return false;
+  t.loading = true;
+  try { t.buffer = await ensureCtx().decodeAudioData(await t.file.arrayBuffer()); }
+  catch(e){ toast('元の音源を読み込めませんでした'); return false; }
+  finally { t.loading = false; }
+  if(trans!==t){ t.buffer = null; return false; }
+  return true;
+}
 function youTubeId(s){
   let u; try { u = new URL(s.trim()); } catch(e){ return null; }
   const host = u.hostname.replace(/^(www|m|music)\./,'');
   const id = host==='youtu.be' ? u.pathname.slice(1) : host==='youtube.com' ? (u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)||[])[1]) : null;
   return /^[\w-]{11}$/.test(id||'') ? id : null;
 }
+function youTubeIds(){
+  const words = document.getElementById('in-yt').value.split(/\s+/).filter(Boolean), ids = words.map(youTubeId);
+  const bad = words.filter((_,i)=>!ids[i]);
+  if(!words.length || bad.length){ toast(bad.length ? 'YouTube の動画リンクではありません: '+bad[0].slice(0,60) : 'YouTube のリンクを貼ってください'); return null; }
+  return [...new Set(ids)];
+}
 function openYouTube(){
-  const id = youTubeId(document.getElementById('in-yt').value);
-  if(!id){ toast('YouTube のリンクを貼ってください'); return; }
-  window.open('https://www.youtube.com/watch?v='+id, '_blank', 'noopener');
+  const ids = youTubeIds(); if(!ids) return;
+  window.open('https://www.youtube.com/watch?v='+ids[0], '_blank', 'noopener');
 }
 // 埋め込みプレーヤーは http(s) で開いたときだけ動く（file:// では YouTube が再生を拒否する）
 const CAN_EMBED = /^https?:$/.test(location.protocol);
 let ytPlayer = null;
-function autoYouTube(){
-  if(capture){ capture.stop(); return; }
-  const id = youTubeId(document.getElementById('in-yt').value);
-  if(!id){ toast('YouTube のリンクを貼ってください'); return; }
-  return toggleCapture(id);
-}
 function loadYT(){
   if(window.YT?.Player) return Promise.resolve();
   return new Promise((ok,ng)=>{
@@ -1327,87 +1351,152 @@ function closeEmbedded(){
   if(ytPlayer){ ytPlayer.destroy?.(); ytPlayer = null; }
   document.getElementById('yt-box').innerHTML = '';
 }
-// 共有されたタブの音を、止めるまで聴き取って採譜する。音は保存も送信もしない
-async function toggleCapture(auto){
-  if(capture){ capture.stop(); return; }
-  if(!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder){ toast('このブラウザでは使えません。パソコンの Chrome か Edge で開いてください'); return; }
-  const btn = document.getElementById(auto ? 'btn-auto' : 'btn-cap'), label = btn.innerHTML;
-  stopPlay(); btn.disabled = true;
-  let stream = null, timer = null, blob = null, title = '';
-  try {
-    stream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }, ...(auto ? { preferCurrentTab:true, selfBrowserSurface:'include' } : {}) });
-    const audio = stream.getAudioTracks();
-    if(!audio.length) throw new Error('音声が共有されていません。「タブの音声も共有」をオンにしてください');
-    const rec = new MediaRecorder(new MediaStream(audio), { audioBitsPerSecond:192000 }), parts = [], t0 = Date.now();
-    rec.ondataavailable = e=>{ if(e.data.size) parts.push(e.data); };
-    const done = new Promise((ok,ng)=>{ rec.onstop = ok; rec.onerror = ()=>ng(new Error('録音に失敗しました')); });
-    const stop = ()=>{ if(rec.state!=='inactive') rec.stop(); };
-    capture = { stop };
-    stream.getTracks().forEach(t=>t.addEventListener('ended', stop));
-    rec.start(1000); btn.disabled = false;
+// ブラウザの共有確認を1回出し、タブの音を受け取る
+async function shareAudio(here){
+  if(!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder) throw new Error('このブラウザでは使えません。パソコンの Chrome か Edge で開いてください');
+  let stream;
+  try { stream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }, ...(here ? { preferCurrentTab:true, selfBrowserSurface:'include' } : {}) }); }
+  catch(e){ throw new Error(e.name==='NotAllowedError' ? 'タブの共有がキャンセルされました' : e.message); }
+  if(!stream.getAudioTracks().length){ stream.getTracks().forEach(t=>t.stop()); throw new Error('音声が共有されていません。「タブの音声も共有」をオンにしてください'); }
+  return stream;
+}
+// 1曲ぶんの音を聴き取る。start は録音開始後に呼ばれる（埋め込み再生用）。音は保存も送信もしない
+async function recordSong(stream, onTime, start){
+  const audio = new MediaStream(stream.getAudioTracks());
+  const rec = new MediaRecorder(audio, { audioBitsPerSecond:192000 }), parts = [], t0 = Date.now();
+  rec.ondataavailable = e=>{ if(e.data.size) parts.push(e.data); };
+  const done = new Promise((ok,ng)=>{ rec.onstop = ()=>ok(''); rec.onerror = ()=>ng(new Error('録音に失敗しました')); });
+  const stop = ()=>{ if(rec.state!=='inactive') rec.stop(); };
+  const tracks = stream.getTracks(); tracks.forEach(t=>t.addEventListener('ended', stop));
+  const ctx = ensureCtx(); if(ctx.state==='suspended') ctx.resume();
+  const meter = ctx.createAnalyser(), wave = new Float32Array(meter.fftSize), mic = ctx.createMediaStreamSource(audio);
+  mic.connect(meter);
+  let heard = 0, timer = null, title = '';
+  capture = { stop };
+  const tick = ()=>{
     // 音が鳴ったあと6秒静かなら、曲が終わったとみなして止める
-    const meter = ensureCtx().createAnalyser(), wave = new Float32Array(meter.fftSize), mic = audioCtx.createMediaStreamSource(new MediaStream(audio));
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    mic.connect(meter); let heard = 0;
-    const tick = ()=>{
-      meter.getFloatTimeDomainData(wave);
-      if(wave.some(v=>Math.abs(v)>0.003)) heard = Date.now();
-      else if(heard && Date.now()-heard>6000) stop();
-      const s = Math.floor((Date.now()-t0)/1000);
-      btn.textContent = `■ 停止して採譜（${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}）`;
-      if(s>=595) stop();
-    };
-    tick(); timer = setInterval(tick, 500);
-    if(auto) title = await Promise.race([playEmbedded(auto, stop), done.then(()=>'')]);
-    await done; mic.disconnect();
-    blob = new Blob(parts, { type:rec.mimeType });
-  } catch(e){ toast(e.name==='NotAllowedError' ? 'タブの共有がキャンセルされました' : e.message); }
+    meter.getFloatTimeDomainData(wave);
+    if(wave.some(v=>Math.abs(v)>0.003)) heard = Date.now();
+    else if(heard && Date.now()-heard>6000) stop();
+    const s = Math.floor((Date.now()-t0)/1000);
+    onTime(`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);
+    if(s>=595) stop();
+  };
+  try {
+    rec.start(1000); tick(); timer = setInterval(tick, 500);
+    if(start) title = await Promise.race([start(stop), done]);
+    await done;
+  } finally {
+    clearInterval(timer); stop(); mic.disconnect(); capture = null; closeEmbedded();
+    tracks.forEach(t=>t.removeEventListener('ended', stop));
+  }
+  return { file:new Blob(parts, { type:rec.mimeType }), title };
+}
+async function autoYouTube(){
+  if(capture){ capture.stop(); return; }
+  if(batch?.running){ toast('採譜が終わるまでお待ちください'); return; }
+  const ids = youTubeIds(); if(!ids) return;
+  await captureBatch('btn-auto', ids.map(id=>({ title:'YouTube '+id, play:stop=>playEmbedded(id, stop) })), true);
+}
+async function toggleCapture(){
+  if(capture){ capture.stop(); return; }
+  if(batch?.running){ toast('採譜が終わるまでお待ちください'); return; }
+  const id = youTubeId(document.getElementById('in-yt').value.trim().split(/\s+/)[0]);
+  await captureBatch('btn-cap', [{ title: id ? 'YouTube '+id : '再生音から採譜' }], false);
+}
+async function captureBatch(btnId, songs, here){
+  const btn = document.getElementById(btnId), label = btn.innerHTML;
+  stopPlay(); btn.disabled = true;
+  let stream;
+  try {
+    stream = await shareAudio(here);
+    await runBatch(songs.map(s=>({ title:s.title, get:async say=>{
+      if(!stream.active || stream.getAudioTracks()[0].readyState==='ended') throw new Error('タブの共有が終了しました');
+      btn.disabled = false;
+      try { return await recordSong(stream, t=>{ btn.textContent = `■ この曲を止めて採譜（${t}）`; say('聴き取り中 '+t); }, s.play); }
+      finally { btn.disabled = true; btn.innerHTML = label; }
+    }})), 1);
+  } catch(e){ toast(e.message); }
   finally {
-    clearInterval(timer); if(capture) capture.stop(); capture = null; closeEmbedded();
     if(stream) stream.getTracks().forEach(t=>t.stop());
     btn.disabled = false; btn.innerHTML = label;
   }
-  if(blob){
-    const id = youTubeId(document.getElementById('in-yt').value);
-    await transcribeBlob(blob, title || (id ? 'YouTube '+id : '再生音から採譜'), btn);
-  }
 }
 function startTranscribe(){
-  const file = document.getElementById('in-audio').files[0];
-  if(!file){ toast('音源ファイルを選んでください'); return; }
-  return transcribeBlob(file, file.name.replace(/\.[^.]+$/,''), document.getElementById('btn-trans'));
+  const files = [...document.getElementById('in-audio').files];
+  if(!files.length){ toast('音源ファイルを選んでください'); return; }
+  if(batch?.running){ toast('採譜が終わるまでお待ちください'); return; }
+  stopPlay();
+  const jobs = Math.max(1, Math.min(3, (navigator.hardwareConcurrency||2)-1));
+  return runBatch(files.map(f=>({ title:f.name.replace(/\.[^.]+$/,''), get:async ()=>({ file:f }) })), jobs);
 }
-async function transcribeBlob(file, title, btn){
+// 曲を順に（jobs 曲ずつ並行して）採譜する。1曲失敗しても残りは続ける
+async function runBatch(songs, jobs){
+  const bpm = parseFloat(document.getElementById('tr-bpm').value) || 0;
+  if(bpm && (bpm<40 || bpm>240)){ toast('BPM は 40〜240 で入力してください'); return; }
+  const opts = { kind:document.getElementById('tr-kind').value, perBar:+document.getElementById('tr-beats').value, bpm:songs.length===1 ? bpm : 0 };
+  const b = batch = { running:true, cancel:false, items:songs.map(s=>({ title:s.title, state:'待機中' })) };
+  const btn = document.getElementById('btn-trans'); btn.disabled = true;
+  let next = 0, shown = false;
+  const work = async ()=>{
+    while(next<songs.length && !b.cancel){
+      const it = b.items[next], song = songs[next++];
+      const say = t=>{ it.state = t; renderBatch(); };
+      try {
+        say('読み込み中');
+        const got = await song.get(say);
+        if(got.title) it.title = got.title;
+        const h = await transcribeFile(got.file, it.title, opts, say);
+        it.id = h.id; history.unshift(h); persist(); say('完了');
+        if(!shown && !playing){ shown = true; loadFromHistory(h.id); } else renderHistory();
+      } catch(e){ it.err = e.message; say('失敗'); if(songs.length===1) toast(e.message); }
+    }
+  };
+  renderBatch();
+  await Promise.all(Array.from({length:Math.min(jobs, songs.length)}, work));
+  b.items.forEach(x=>{ if(x.state==='待機中') x.state = '中止'; });
+  b.running = false; btn.disabled = false; renderBatch();
+  if(songs.length>1) toast(`${b.items.filter(x=>x.id).length}/${songs.length} 曲の採譜が終わりました`);
+}
+function cancelBatch(){ if(batch){ batch.cancel = true; if(capture) capture.stop(); renderBatch(); } }
+function renderBatch(){
+  const el = document.getElementById('batch'), b = batch;
+  if(!b || b.items.length<2){ el.innerHTML = b?.running ? `<div class="loading"><span class="spinner"></span> ${esc(b.items[0].state)}</div>` : ''; return; }
+  const ok = b.items.filter(x=>x.id).length;
+  el.innerHTML = `<div class="card" style="margin-bottom:24px;">
+    <div class="card-h">${b.running ? '<span class="spinner"></span>' : '✅'} まとめて採譜　${ok}/${b.items.length} 曲完了</div>
+    <div class="batch-list">${b.items.map(x=>`<div class="batch-row${x.id?' ok':x.err?' ng':''}" ${x.id?`onclick="loadFromHistory('${x.id}')"`:''}><span>${esc(x.title)}</span><em>${esc(x.err || x.state)}</em></div>`).join('')}</div>
+    <div class="actions">
+      ${b.running ? `<button class="btn btn-ghost btn-mini" onclick="cancelBatch()" ${b.cancel?'disabled':''}>${b.cancel?'中止しています…':'残りを中止'}</button>` : ''}
+      ${!b.running && ok ? '<button class="btn btn-gold btn-mini" onclick="downloadBatch()">全曲のタブ譜を .txt 保存</button>' : ''}
+    </div>
+    <div class="hint">完了した曲を押すとタブ譜を表示します。</div>
+  </div>`;
+}
+function downloadBatch(){
+  const keep = [current, transposeKey]; transposeKey = null;
+  let text = '';
+  try { text = batch.items.map(x=>history.find(h=>h.id===x.id)).filter(Boolean).map(h=>{ current = h; return tabText(); }).join('\n\n'+'='.repeat(52)+'\n\n'); }
+  finally { [current, transposeKey] = keep; }
+  saveText(text, 'bass-tabs.txt');
+}
+// 1曲を採譜して履歴の1件を作る
+async function transcribeFile(file, title, {kind, perBar, bpm}, say){
   const silent = '音が入っていません。再生されているか確認してください';
-  const bpmIn = parseFloat(document.getElementById('tr-bpm').value);
-  if(bpmIn && (bpmIn<40 || bpmIn>240)){ toast('BPM は 40〜240 で入力してください'); return; }
-  const kind = document.getElementById('tr-kind').value, perBar = +document.getElementById('tr-beats').value;
-  const label = btn.innerHTML;
-  const say = t=>{ btn.innerHTML = `<span class="spinner"></span> ${t}`; };
-  stopPlay(); btn.disabled = true; say('読み込み中…');
-  try {
-    const bytes = await file.arrayBuffer();
-    let low;
-    try { low = await new OfflineAudioContext(1, 1, TR_SR).decodeAudioData(bytes.slice(0)); }
-    catch(e){ throw new Error(file instanceof File ? 'この音源ファイルは読み込めませんでした' : silent); }
-    if(low.duration>600) throw new Error('10分以内の音源にしてください');
-    const x = new Float32Array(low.length);
-    for(let c=0;c<low.numberOfChannels;c++){ const d=low.getChannelData(c); for(let i=0;i<x.length;i++) x[i]+=d[i]/low.numberOfChannels; }
-    if(x.every(v=>Math.abs(v)<1e-4)) throw new Error(silent);   // x は解析に渡すと空になるので先に調べる
-    say('解析中… 0%');
-    const a = await runAnalyze(x, kind, p=>say(`解析中… ${Math.round(p*100)}%`));
-    const buffer = await ensureCtx().decodeAudioData(bytes);
-    const t = { id:uid(), a, buffer, opts:{ bpm:bpmIn||0, sens:'mid', sub:4, perBar, shift:0, nudge:0 } };
-    const tab = buildAudioTab(t);
-    if(!tab) throw new Error('ベースの音を見つけられませんでした');
-    trans = t;
-    current = { id:t.id, label:title, mode:'audio', savedAt:Date.now(), data:{ title, chords:[] }, tabs:{ orig:tab } };
-    transposeKey = null; tabSel = null; activeId = current.id; currentBpm = Math.round(tab.bpm);
-    history.unshift(current); persist();
-    renderHistory(); renderResult();
-    document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
-  } catch(e){ toast(e.message); }
-  finally { btn.disabled = false; btn.innerHTML = label; }
+  let low;
+  try { low = await new OfflineAudioContext(1, 1, TR_SR).decodeAudioData(await file.arrayBuffer()); }
+  catch(e){ throw new Error(file instanceof File ? 'この音源ファイルは読み込めませんでした' : silent); }
+  if(low.duration>600) throw new Error('10分以内の音源にしてください');
+  const x = new Float32Array(low.length);
+  for(let c=0;c<low.numberOfChannels;c++){ const d=low.getChannelData(c); for(let i=0;i<x.length;i++) x[i]+=d[i]/low.numberOfChannels; }
+  if(x.every(v=>Math.abs(v)<1e-4)) throw new Error(silent);   // x は解析に渡すと空になるので先に調べる
+  say('解析中 0%');
+  const a = await runAnalyze(x, kind, p=>say(`解析中 ${Math.round(p*100)}%`));
+  const t = { id:uid(), a, file, buffer:null, opts:{ bpm, sens:'mid', sub:4, perBar, shift:0, nudge:0 } };
+  const tab = buildAudioTab(t);
+  if(!tab) throw new Error('ベースの音を見つけられませんでした');
+  transMap.set(t.id, t);
+  return { id:t.id, label:title, mode:'audio', savedAt:Date.now(), data:{ title, chords:[] }, tabs:{ orig:tab } };
 }
 function fingerAudio(bars, strings){
   const lo = TAB_TUNING[strings][0][1], hi = TR_HI;
@@ -1453,14 +1542,14 @@ function newAnalysis(){
 }
 function loadFromHistory(id){
   const h = history.find(x=>x.id===id); if(!h) return;
-  current = h; activeId = id; if(h.mode==='audio') currentBpm = Math.round(h.tabs.orig.bpm); transposeKey = null; tabSel = null; stopPlay();
+  current = h; activeId = id; selectTrans(id); if(h.mode==='audio') currentBpm = Math.round(h.tabs.orig.bpm); transposeKey = null; tabSel = null; stopPlay();
   renderHistory(); renderResult();
   document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function deleteFromHistory(id, ev){
   ev.stopPropagation();
   if(!confirm('この履歴を削除しますか？')) return;
-  history = history.filter(x=>x.id!==id); persist();
+  history = history.filter(x=>x.id!==id); transMap.delete(id); persist();
   if(activeId===id){ stopPlay(); current=null; activeId=null; document.getElementById('result').innerHTML=''; }
   renderHistory();
 }
@@ -1636,7 +1725,7 @@ document.addEventListener('dragover', e=>{ if(e.dataTransfer?.types.includes('Fi
 document.addEventListener('drop', e=>{
   const files = e.dataTransfer?.files; if(!files?.length) return;
   e.preventDefault();
-  if(capture || document.getElementById('btn-trans').disabled){ toast('採譜が終わるまでお待ちください'); return; }
+  if(capture || batch?.running){ toast('採譜が終わるまでお待ちください'); return; }
   setMode('audio'); document.getElementById('in-audio').files = files; startTranscribe();
 });
 for(const [id,on] of [['btn-auto',CAN_EMBED],['hint-auto',CAN_EMBED],['btn-yt-open',!CAN_EMBED],['btn-cap',!CAN_EMBED],['hint-manual',!CAN_EMBED]])
