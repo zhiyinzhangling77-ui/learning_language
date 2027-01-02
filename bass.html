@@ -298,7 +298,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
         </div>
         <div id="yt-status" role="status" style="display:none; margin-top:12px; padding:12px 14px; border:1px solid var(--gold); border-radius:8px; font-size:14px;"></div>
         <div id="yt-box" style="max-width:480px; margin-top:12px;"></div>
-        <div class="hint" id="hint-auto">リンクを貼ると自動で始まります。ブラウザの確認が出たら「許可」を1回押してください。あとは別のタブで作業していても、録音から採譜まで裏で進みます（このタブは閉じないでください）。リンクを改行して並べると全曲を順番に採譜します。録音には曲の長さだけ時間がかかります。</div>
+        <div class="hint" id="hint-auto">リンクを貼ると自動で始まります。ブラウザの確認が出たら「許可」を1回押してください。あとは別のタブで作業していても、録音から採譜まで裏で進みます（このタブは閉じないでください）。リンクを改行して並べると全曲を順番に採譜します。広告は採譜に入れません。録音には曲の長さだけ時間がかかります。</div>
         <div class="hint" id="hint-manual">ダウンロードしたファイルからは YouTube を再生できないため、「自動で採譜」を押すと、リンクを入れた状態で Web 版に切り替わります。</div>
         <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（何曲でも・1曲10分まで）— 画面共有なし</label>
         <input class="input" id="in-audio" type="file" multiple onchange="if(this.files.length) startTranscribe()" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
@@ -1295,9 +1295,18 @@ function trBeats(a, bpm){
   return { bpm, beats:sm };
 }
 
+const beatPos = (beats, t)=>{ let a=0,b=beats.length-1; while(b-a>1){ const m=(a+b)>>1; if(beats[m]<=t) a=m; else b=m; } return a+(t-beats[a])/(beats[a+1]-beats[a]); };
+// 拍の間の音が 1/3・2/3 に集まるか、1/4・1/2・3/4 に集まるかで、3連（ハネた曲）か16分かを決める
+function trGrid(notes, beats){
+  const p = notes.map(x=>beatPos(beats, x.on)), on = p.map(x=>x-Math.round(x)).filter(x=>Math.abs(x)<0.12).sort((a,b)=>a-b), o = on.length ? on[on.length>>1] : 0;
+  const near = d=>Math.exp(-0.5*(d/0.045)**2); let three=0, four=0, n=0;
+  for(const y of p){ const x=((y-o)%1+1)%1; if(x<0.12 || x>0.88) continue; n++; three+=near(x-1/3)+near(x-2/3); four+=near(x-0.25)+near(x-0.5)+near(x-0.75); }
+  return n>=16 && three>1.05*four ? 3 : 4;
+}
+
 // 音符を拍に合わせて小節・マスに割り当てる。pitches: null=伸ばす / 'r'=休符 / MIDI番号
 function trQuantize(notes, beats, {sub, perBar, shift, nudge=0}){
-  const pos = t=>{ let a=0,b=beats.length-1; while(b-a>1){ const m=(a+b)>>1; if(beats[m]<=t) a=m; else b=m; } return a+(t-beats[a])/(beats[a+1]-beats[a]); };
+  const pos = t=>beatPos(beats, t);
   const ps = notes.map(x=>({...x, p:pos(x.on)*sub, q:pos(x.off)*sub}));
   // 全体の一定のずれ（音の立ち上がりの遅れなど）を補正
   const dev = ps.map(x=>x.p-Math.round(x.p)).sort((a,b)=>a-b);
@@ -1405,7 +1414,7 @@ function selectTrans(id){
 async function loadBuffer(){
   const t = trans; if(t.loading) return false;
   t.loading = true;
-  try { t.buffer = await ensureCtx().decodeAudioData(await t.file.arrayBuffer()); }
+  try { t.buffer = cutAudio(await ensureCtx().decodeAudioData(await t.file.arrayBuffer()), t.parts); }
   catch(e){ toast('元の音源を読み込めませんでした'); return false; }
   finally { t.loading = false; }
   if(trans!==t){ t.buffer = null; return false; }
@@ -1439,7 +1448,7 @@ async function playEmbedded(id, stop){
   await loadYT();
   document.getElementById('yt-box').innerHTML = '<div id="yt-player"></div>';
   return new Promise((ok,ng)=>{
-    const late = setTimeout(()=>ng(new Error('動画を再生できませんでした')), 60000);
+    const late = setTimeout(()=>ng(new Error('動画を再生できませんでした')), 240000);
     ytPlayer = new YT.Player('yt-player', { width:'100%', height:270, videoId:id, playerVars:{ playsinline:1, rel:0 }, events:{
       onReady:e=>e.target.playVideo(),
       onStateChange:e=>{
@@ -1464,6 +1473,31 @@ async function shareAudio(here){
   return stream;
 }
 // 1曲ぶんの音を聴き取る。start は録音開始後に呼ばれる（埋め込み再生用）。音は保存も送信もしない
+// 録音のうち動画本編の区間 [開始, 終了](秒) を求める。log: [録音時刻, 再生位置, 動画の長さ, 状態] の記録
+// 広告の間は再生位置が進まない（または別の動画の位置になる）ので、「録音時刻 − 再生位置」が一定の部分が本編
+function songParts(log, total){
+  const live = log.filter(x=>x[3]===1 && x[1]>0); if(!live.length) return null;
+  const D = live[live.length-1][2];
+  let s = live.filter(x=>!D || Math.abs(x[2]-D)<1.5);
+  for(let i=s.length-1;i>0;i--) if(s[i][1]<s[i-1][1]-1){ s = s.slice(i); break; }   // 位置が戻ったら、そこからが本編
+  // 再生位置は最大1秒ほど遅れて届くため、以後で一番小さい差を本当の差とみなす
+  const off = s.map(x=>x[0]-x[1]), runs = [];
+  for(let i=s.length-2;i>=0;i--) if(off[i+1]>off[i]-2) off[i] = Math.min(off[i], off[i+1]);
+  s.forEach((x,i)=>{ const g = runs[runs.length-1]; if(g && Math.abs(g.off-off[i])<0.15) g.to = x[1]; else runs.push({ off:off[i], from:x[1], to:x[1] }); });
+  const long = runs.filter(g=>g.to-g.from>=3), keep = long.length ? long : runs.filter(g=>g.to-g.from>=0.5);   // 短い区間は遅れのばらつき
+  if(!keep.length) return null;
+  keep.forEach((g,i)=>{ if(i) g.from = Math.min(g.from, Math.max(keep[i-1].to, g.from-3)); else if(g.from<3) g.from = 0; });
+  const end = keep[keep.length-1]; end.to = D ? Math.min(D, end.to+3) : end.to+3;
+  return keep.map(g=>[Math.max(0, g.off+g.from), Math.min(total, g.off+g.to)]).filter(g=>g[1]-g[0]>0.05);
+}
+function cutAudio(buf, parts){
+  if(!parts) return buf;
+  const sr = buf.sampleRate, p = parts.map(([a,b])=>[Math.round(a*sr), Math.min(buf.length, Math.round(b*sr))]).filter(([a,b])=>b>a);
+  if(!p.length) return buf;
+  const out = new AudioBuffer({ length:p.reduce((n,[a,b])=>n+b-a,0), numberOfChannels:buf.numberOfChannels, sampleRate:sr });
+  for(let c=0;c<buf.numberOfChannels;c++){ let at=0; for(const [a,b] of p){ out.copyToChannel(buf.getChannelData(c).subarray(a,b), c, at); at += b-a; } }
+  return out;
+}
 async function recordSong(stream, onTime, start){
   const audio = new MediaStream(stream.getAudioTracks());
   const rec = new MediaRecorder(audio, { audioBitsPerSecond:192000 }), parts = [], t0 = Date.now();
@@ -1474,26 +1508,34 @@ async function recordSong(stream, onTime, start){
   const ctx = ensureCtx(); if(ctx.state==='suspended') ctx.resume();
   const meter = ctx.createAnalyser(), wave = new Float32Array(meter.fftSize), mic = ctx.createMediaStreamSource(audio);
   mic.connect(meter);
-  let heard = 0, timer = null, title = '';
+  let heard = 0, timer = null, title = '', moved = 0; const log = [];
+  let p0 = performance.now();
   capture = { stop };
   const tick = ()=>{
     // 音が鳴ったあと6秒静かなら、曲が終わったとみなして止める
     meter.getFloatTimeDomainData(wave);
     if(wave.some(v=>Math.abs(v)>0.003)) heard = Date.now();
-    else if(heard && Date.now()-heard>6000) stop();
+    else if(!start && heard && Date.now()-heard>6000) stop();
     const s = Math.floor((Date.now()-t0)/1000);
+    if(start){
+      const p = ytPlayer?.getCurrentTime ? [(performance.now()-p0)/1000, ytPlayer.getCurrentTime()||0, ytPlayer.getDuration()||0, ytPlayer.getPlayerState()] : null;
+      if(p){ if(p[1]>(log[log.length-1]?.[1]||0)) moved = Date.now(); log.push(p); }
+      if(p && p[1]>=595 || s>=1200) stop();
+      if(Date.now()-moved>3000){ onTime('', true); return; }   // 広告・読み込み中
+      onTime(`${Math.floor(p[1]/60)}:${String(Math.floor(p[1]%60)).padStart(2,'0')}`); return;
+    }
     onTime(`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);
     if(s>=595) stop();
   };
   try {
-    rec.start(1000); tick(); timer = setInterval(tick, 500);
+    rec.start(1000); p0 = performance.now(); tick(); timer = setInterval(tick, 250);
     if(start) title = await Promise.race([start(stop), done]);
     await done;
   } finally {
     clearInterval(timer); stop(); mic.disconnect(); capture = null; closeEmbedded();
     tracks.forEach(t=>t.removeEventListener('ended', stop));
   }
-  return { file:new Blob(parts, { type:rec.mimeType }), title };
+  return { file:new Blob(parts, { type:rec.mimeType }), title, parts:start ? songParts(log, Infinity) : null };
 }
 function ytStatus(text){ const el = document.getElementById('yt-status'); el.textContent = text || ''; el.style.display = text ? '' : 'none'; }
 // リンクを貼ったらすぐ始める
@@ -1530,7 +1572,7 @@ async function captureBatch(btnId, songs, here){
     await runBatch(songs.map(s=>({ title:s.title, get:async say=>{
       if(!stream.active || stream.getAudioTracks()[0].readyState==='ended') throw new Error('タブの共有が終了しました');
       btn.disabled = false;
-      try { return await recordSong(stream, t=>{ btn.textContent = `■ この曲を止めて採譜（${t}）`; say('聴き取り中 '+t); }, s.play); }
+      try { return await recordSong(stream, (t,ad)=>{ btn.textContent = ad ? '■ 止める（広告・読み込み中）' : `■ この曲を止めて採譜（${t}）`; say(ad ? '広告・読み込み中（採譜には入れません）' : '聴き取り中 '+t); }, s.play); }
       finally { btn.disabled = true; btn.innerHTML = label; if(here) ytStatus('録音が終わった曲を採譜しています。このタブは閉じないでください。'); }
     }})), 1);
     fail = batch.items.filter(x=>x.err).map(x=>`${x.title}: ${x.err}`).join(' ／ ');
@@ -1565,7 +1607,7 @@ async function runBatch(songs, jobs){
         say('読み込み中');
         const got = await song.get(say);
         if(got.title) it.title = got.title;
-        const h = await transcribeFile(got.file, it.title, opts, say, b);
+        const h = await transcribeFile(got.file, it.title, {...opts, parts:got.parts}, say, b);
         it.id = h.id; history.unshift(h); persist(); say('完了');
         if(!shown && !playing){ shown = true; loadFromHistory(h.id); } else renderHistory();
       } catch(e){ it.err = e.message; say('失敗'); if(songs.length===1) toast(e.message); }
@@ -1600,7 +1642,7 @@ function downloadBatch(){
   saveText(text, 'bass-tabs.txt');
 }
 // 1曲を採譜して履歴の1件を作る
-async function transcribeFile(file, title, {perBar, bpm}, say, b){
+async function transcribeFile(file, title, {perBar, bpm, parts=null}, say, b){
   const silent = '音が入っていません。再生されているか確認してください';
   const sep = document.getElementById('tr-quality').value==='high';
   // 分離はメモリを多く使うので、1曲ずつ順番に行う
@@ -1611,7 +1653,7 @@ async function transcribeFile(file, title, {perBar, bpm}, say, b){
     if(b?.cancel) throw new Error('中止しました');
     say('読み込み中');
     let full;
-    try { full = await new OfflineAudioContext(2, 1, sep ? 44100 : TR_SR).decodeAudioData(await file.arrayBuffer()); }
+    try { full = cutAudio(await new OfflineAudioContext(2, 1, sep ? 44100 : TR_SR).decodeAudioData(await file.arrayBuffer()), parts); }
     catch(e){ throw new Error(file instanceof File ? 'この音源ファイルは読み込めませんでした' : silent); }
     if(full.duration>600) throw new Error('10分以内の音源にしてください');
     const l = full.getChannelData(0), r = full.getChannelData(full.numberOfChannels>1 ? 1 : 0), d = sep ? 2 : 1;
@@ -1624,7 +1666,7 @@ async function transcribeFile(file, title, {perBar, bpm}, say, b){
   say('解析中 0%');
   const a = await runAnalyze(x, bass, p=>say(`解析中 ${Math.round(p*100)}%`));
   if(warn) toast(warn);
-  const t = { id:uid(), a, file, solo, buffer:null, opts:{ bpm, sens:'mid', sub:4, perBar, shift:0, nudge:0 } };
+  const t = { id:uid(), a, file, parts, solo, buffer:null, opts:{ bpm, sens:'mid', sub:0, perBar, shift:0, nudge:0 } };
   const tab = buildAudioTab(t);
   if(!tab) throw new Error('ベースの音を見つけられませんでした');
   transMap.set(t.id, t);
@@ -1638,7 +1680,9 @@ function fingerAudio(bars, strings){
 function buildAudioTab(t, strings){
   const o = t.opts, notes = trNotes(t.a, TR_SENS[o.sens]);
   if(!notes.length) return null;
-  const bt = trBeats(t.a, o.bpm), q = trQuantize(notes, bt.beats, o);
+  const bt = trBeats(t.a, o.bpm);
+  if(!o.sub) o.sub = trGrid(notes, bt.beats);
+  const q = trQuantize(notes, bt.beats, o);
   o.bpm = bt.bpm;
   if(!strings){   // 4弦の最低音より下が5%以上あれば5弦とみなす
     const len = f=>notes.filter(f).reduce((s,x)=>s+x.off-x.on,0);
@@ -1656,12 +1700,35 @@ function retrans(change){
   current.tabs.orig = buildAudioTab(trans, tab.strings);
   tabSel = null; currentBpm = Math.round(trans.opts.bpm); persist(); renderResult();
 }
+// 選んだ小節より前（広告や語りなど）を捨てて作り直す
+async function cutBefore(){
+  const t = trans, tab = currentTab(), id = current.id;
+  if(!tabSel){ toast('曲が始まる小節のマスを先に選んでください'); return; }
+  const from = tab.times[tabSel.b*tab.perBar];
+  if(!(from>0)){ toast('ここより前に音はありません'); return; }
+  if(batch?.running || !confirm(`${tabSel.b+1}小節目より前を捨てて作り直しますか？${tab.edited ? '手直しした内容は消えます。' : ''}`)) return;
+  stopPlay(); toast('作り直しています…');
+  let left = from; const parts = [];
+  for(const [a,b] of t.parts || [[0,1e6]]){ const d = Math.min(left, b-a); left -= d; if(b-a>d) parts.push([a+d, b]); }
+  try {
+    const buf = cutAudio(await new OfflineAudioContext(1, 1, TR_SR).decodeAudioData(await t.file.arrayBuffer()), parts), x = new Float32Array(buf.length);
+    for(let c=0;c<buf.numberOfChannels;c++){ const d = buf.getChannelData(c); for(let i=0;i<x.length;i++) x[i] += d[i]/buf.numberOfChannels; }
+    const solo = t.solo && t.solo.slice(Math.round(from*TR_SR)), next = { ...t, parts, solo, buffer:null, opts:{ ...t.opts, bpm:0, sub:0, shift:0, nudge:0 } };
+    next.a = await runAnalyze(x, solo && Float32Array.from(solo, v=>v/32767), ()=>{});
+    const made = buildAudioTab(next, tab.strings); if(!made) throw new Error('残りの部分にベースの音がありません');
+    Object.assign(t, next); const h = history.find(x=>x.id===id); if(!h) return;
+    h.tabs.orig = made; persist();
+    if(current?.id===id){ stopPlay(); tabSel = null; lastFix = null; currentBpm = Math.round(made.bpm); renderResult(); }
+    toast('作り直しました');
+  } catch(e){ toast(e.message); }
+}
 function transOptions(tab, opt){
   if(!hasAudio()) return `<div class="hint" style="flex-basis:100%; margin:0;">BPM約${Math.round(tab.bpm)}。テンポや小節の頭の調整と原曲の再生には、もう一度音源から採譜してください。</div>`;
   const o = trans.opts, mini = (l,js,dis)=>`<button class="btn btn-ghost btn-mini" ${dis?'disabled':''} onclick="${js}">${l}</button>`;
   return `
     <div><span class="lbl">テンポ 約${Math.round(o.bpm)}</span>${mini('半分',`retrans({bpm:${o.bpm/2}})`, o.bpm<80)} ${mini('倍',`retrans({bpm:${o.bpm*2}})`, o.bpm>120)}</div>
     <div><span class="lbl">小節の頭</span>${mini('← 1拍',`retrans({shift:${o.shift-1}})`)} ${mini('← 1マス',`retrans({nudge:${o.nudge-1}})`)} ${mini('1マス →',`retrans({nudge:${o.nudge+1}})`)} ${mini('1拍 →',`retrans({shift:${o.shift+1}})`)}</div>
+    <div><span class="lbl">広告や前置き</span>${mini('選んだ小節より前を捨てる','cutBefore()')}</div>
     <div><label class="lbl" for="tr-sub">マスの細かさ</label><select class="input" id="tr-sub" onchange="retrans({sub:+this.value, nudge:0})">${opt(2,'8分',o.sub===2)}${opt(4,'16分',o.sub===4)}${opt(3,'3連・シャッフル',o.sub===3)}</select></div>
     <div><label class="lbl" for="tr-sens">音の拾い方</label><select class="input" id="tr-sens" onchange="retrans({sens:this.value})">${opt('low','控えめ',o.sens==='low')}${opt('mid','標準',o.sens==='mid')}${opt('high','多め',o.sens==='high')}</select></div>`;
 }
