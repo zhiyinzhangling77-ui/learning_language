@@ -162,6 +162,26 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 .bpm-val { font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--gold); width:54px; text-align:right; }
 .bpm-label { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em; }
 
+/* bass tab */
+.tab-opts { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:16px; }
+.tab-opts select.input { width:auto; padding:8px 10px; font-size:13px; }
+.tab-opts .lbl { margin-bottom:5px; }
+.tab-sheet { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:18px 14px; outline:none; }
+.tbar-ch { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; color:var(--gold2); margin:0 0 4px 22px; }
+.tbar.active .tbar-ch::after { content:' ♪'; }
+.trow { display:grid; grid-template-columns:18px repeat(8, 1fr); align-items:center; font-family:'JetBrains Mono',monospace; }
+.trow .sn { font-size:11px; color:var(--text2); }
+.tcell { height:28px; border:none; padding:0; cursor:pointer; font-size:13px; font-weight:700; color:var(--text0); font-family:inherit; display:flex; align-items:center; justify-content:center; background:linear-gradient(var(--text2),var(--text2)) center/100% 1px no-repeat; }
+.tcell:nth-child(2) { border-left:2px solid var(--text2); }
+.tcell:last-child { border-right:2px solid var(--text2); }
+.tcell span { background:var(--bg1); padding:0 3px; line-height:18px; border-radius:3px; }
+.tcell:hover { background-color:var(--bg3); }
+.tcell.now { background-color:var(--gold-bg); }
+.tcell.sel { box-shadow:inset 0 0 0 2px var(--gold); border-radius:4px; }
+.tcount { font-size:10px; color:var(--text2); text-align:center; padding-top:3px; }
+.fret-pad { display:flex; flex-wrap:wrap; gap:5px; margin-top:16px; }
+.fret-pad .kp { min-width:36px; min-height:34px; }
+
 /* modal */
 .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
 .modal-bg.show { display:flex; }
@@ -256,11 +276,12 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 
       <div class="actions">
         <button class="btn btn-gold" id="btn-analyze" onclick="analyze()">⚡ 解析する</button>
+        <button class="btn btn-ghost" id="btn-tab" onclick="makeTabOnly()">🎸 タブ譜だけ作る（API キー不要）</button>
         <button class="btn btn-ghost" onclick="loadSample()">サンプルを入れる</button>
       </div>
     </div>
 
-    <div id="result"></div>
+    <div id="result" class="result"></div>
   </main>
 </div>
 
@@ -357,7 +378,7 @@ function refreshGear(){
     bn.innerHTML = apiKey ? '' : `
       <div class="kbanner">
         <div class="ki">🔑</div>
-        <div class="kt"><strong>API キーが未設定です</strong><span>解析を実行するには Anthropic（Claude）の API キーが必要です。下のボタンから設定してください。キーはブラウザ内（localStorage）にだけ保存され、サーバーには送信されません。</span></div>
+        <div class="kt"><strong>API キーが未設定です</strong><span>タブ譜づくりはこのまま使えます。AI 解析を実行するには Anthropic（Claude）の API キーが必要です。下のボタンから設定してください。キーはブラウザ内（localStorage）にだけ保存され、サーバーには送信されません。</span></div>
         <button class="btn btn-gold" onclick="openSettings()">API キーを設定する</button>
       </div>`;
   }
@@ -369,6 +390,7 @@ function setMode(m){
   document.getElementById('tab-chords').classList.toggle('on', m==='chords');
   document.getElementById('tab-song').classList.toggle('on', m==='song');
   document.getElementById('mode-chords').style.display = m==='chords' ? 'block' : 'none';
+  document.getElementById('btn-tab').style.display = m==='chords' ? '' : 'none';
   document.getElementById('mode-song').style.display   = m==='song'   ? 'block' : 'none';
 }
 function loadSample(){
@@ -479,6 +501,7 @@ async function analyze(){
   let req;
   try { req = buildUserPrompt(); } catch(e){ toast(e.message); return; }
 
+  stopPlay();
   const btn = document.getElementById('btn-analyze');
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> 解析中…';
   document.getElementById('result').innerHTML = '<div class="loading"><span class="spinner"></span> Claude が進行を読み解いています…</div>';
@@ -491,7 +514,7 @@ async function analyze(){
     });
     const data = parseJson(raw);
     current = { id: uid(), label: req.label, mode, data, savedAt: Date.now() };
-    transposeKey = null;
+    transposeKey = null; tabSel = null;
     history.unshift(current); activeId = current.id; persist();
     renderHistory(); renderResult();
   } catch(e){
@@ -545,17 +568,8 @@ function transposeAll(chords, fromKey, toKey){
 }
 
 // ════════ AUDIO PLAYER ════════
-let audioCtx = null, playTimer = null, playing = false, currentBpm = 90, playIdx = 0;
+let audioCtx = null, playTimer = null, playBus = null, playing = false, currentBpm = 90, playIdx = 0;
 function ensureCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
-function rootHz(note){
-  // bass octave: E1 ≈ 41.2 Hz. Use note in octave 2 for clarity.
-  const idx = parseNote(note); if(idx<0) return 110;
-  const a4 = 440;
-  // semitones from A4: idx is from C=0..B=11; A is 9
-  // pick octave 2 (two below A3): A2 = 110 Hz
-  const semisFromA2 = idx - 9; // 0=A2
-  return 110 * Math.pow(2, semisFromA2/12);
-}
 function playNote(freq, when, dur){
   const ctx = ensureCtx();
   const o = ctx.createOscillator(); const g = ctx.createGain();
@@ -563,8 +577,11 @@ function playNote(freq, when, dur){
   g.gain.setValueAtTime(0, when);
   g.gain.linearRampToValueAtTime(0.22, when+0.01);
   g.gain.exponentialRampToValueAtTime(0.001, when+dur);
-  o.connect(g).connect(ctx.destination);
-  o.start(when); o.stop(when+dur+0.05);
+  o.connect(g).connect(playBus || ctx.destination);
+  const o2 = ctx.createOscillator(), g2 = ctx.createGain();   // 倍音（小さいスピーカーでも低音が聞こえるように）
+  o2.type = 'triangle'; o2.frequency.value = freq*2; g2.gain.value = 0.5;
+  o2.connect(g2).connect(g);
+  o.start(when); o.stop(when+dur+0.05); o2.start(when); o2.stop(when+dur+0.05);
 }
 function playClick(when){
   const ctx = ensureCtx();
@@ -572,43 +589,46 @@ function playClick(when){
   o.type='square'; o.frequency.value=1800;
   g.gain.setValueAtTime(0.06, when);
   g.gain.exponentialRampToValueAtTime(0.0001, when+0.04);
-  o.connect(g).connect(ctx.destination);
+  o.connect(g).connect(playBus || ctx.destination);
   o.start(when); o.stop(when+0.05);
 }
 function togglePlay(){
   if(playing){ stopPlay(); return; }
-  if(!current) return;
-  const chords = currentChords();
-  if(!chords.length) return;
+  if(!currentTab()) return;
   const ctx = ensureCtx(); if(ctx.state==='suspended') ctx.resume();
   playing = true; playIdx = 0;
+  const bus = playBus = ctx.createGain(); bus.connect(ctx.destination);
   document.querySelector('.play-btn')?.classList.add('stop');
   document.querySelector('.play-btn').textContent = '■';
-  const beatSec = 60 / currentBpm;
-  const barSec = beatSec * 4;
+  const beatSec = 60 / currentBpm, stepSec = beatSec / 2, barSec = beatSec * 4;
   let nextTime = ctx.currentTime + 0.1;
   function schedule(){
-    if(!playing) return;
-    const ch = chords[playIdx % chords.length];
-    const f = rootHz(ch);
-    // 4 beats per chord, click every beat, note on beat 1 (sustain through bar)
-    playNote(f, nextTime, barSec * 0.95);
-    for(let b=0;b<4;b++){ playClick(nextTime + b*beatSec); }
-    // highlight chord
-    const idxNow = playIdx % chords.length;
-    setTimeout(()=>highlightChord(idxNow), Math.max(0, (nextTime - ctx.currentTime)*1000));
+    if(playBus!==bus) return;
+    const tab = currentTab();                 // 再生中の手直しは次の小節から反映
+    const idx = playIdx % tab.bars.length, bar = tab.bars[idx];
+    bar.forEach((n,t)=>{
+      const at = nextTime + t*stepSec;
+      if(n && n.f!=='x'){
+        let len = 1; while(t+len<bar.length && !bar[t+len]) len++;   // 次の音まで伸ばす
+        const midi = TAB_TUNING[tab.strings][n.s][1] + n.f;
+        playNote(440*Math.pow(2,(midi-69)/12), at, len*stepSec*0.95);
+      }
+      setTimeout(()=>{ if(playBus===bus){ highlightChord(idx); highlightStep(idx,t); } }, Math.max(0,(at-ctx.currentTime)*1000));
+    });
+    for(let b=0;b<4;b++) playClick(nextTime + b*beatSec);
     nextTime += barSec;
     playIdx++;
-    playTimer = setTimeout(schedule, barSec*1000 - 30);
+    playTimer = setTimeout(schedule, Math.max(0,(nextTime-ctx.currentTime)*1000 - 100));
   }
   schedule();
 }
 function stopPlay(){
   playing = false;
   if(playTimer){ clearTimeout(playTimer); playTimer=null; }
+  if(playBus){ playBus.disconnect(); playBus=null; }
   const b = document.querySelector('.play-btn');
   if(b){ b.classList.remove('stop'); b.textContent='▶'; }
-  highlightChord(-1);
+  highlightChord(-1); highlightStep(-1,-1);
 }
 function highlightChord(i){
   document.querySelectorAll('.chord-cell').forEach((el,k)=>el.classList.toggle('active', k===i));
@@ -622,6 +642,251 @@ function currentChords(){
   return d.chords||[];
 }
 
+// ════════ BASS TAB ════════
+// 1コード = 1小節(4/4)、8分音符×8マス、1マス1音。
+// マスの値: null=空(前の音が伸びる) / {s:弦, f:フレット} / {s:弦, f:'x'}=ミュート
+const TAB_STEPS = 8;
+const TAB_TUNING = {   // 低い弦から
+  4: [['E',28],['A',33],['D',38],['G',43]],
+  5: [['B',23],['E',28],['A',33],['D',38],['G',43]]
+};
+const TAB_STYLES = {
+  root:'ルート弾き（8分）', fifth:'ルート＋5度', octave:'オクターブ', arp:'アルペジオ', walk:'ウォーキング（4分）'
+};
+const TAB_MAX_FRET = 24;
+const CHORD_RE = /^[A-G][#b]?(?:maj|min|dim|aug|sus|add|alt|omit|no|m|M|[0-9#b+\-()°øΔ△])*(?:\/9)?(?:\/[A-G][#b]?)?$/;
+let tabSel = null;     // {b:小節, t:マス, s:弦}
+let tabTyped = null;   // 2桁フレット入力用
+
+function normChord(c){ return String(c).normalize('NFKC').replace(/♭/g,'b').replace(/♯/g,'#').trim(); }
+function isNoChord(c){ return /^N\.?C\.?$/i.test(c); }
+function splitChords(text){
+  return normChord(text).split(/[\s,|\-–—→]+/).filter(Boolean);
+}
+function chordTones(chord){
+  const c = normChord(chord);
+  const m = c.match(/^([A-G][#b]?)(.*)$/);
+  if(!m || isNoChord(c)) return null;
+  const root = parseNote(m[1]);
+  const sl = m[2].match(/\/([A-G][#b]?)$/);
+  const bass = sl ? parseNote(sl[1]) : root;
+  const q = sl ? m[2].slice(0, sl.index) : m[2];
+  const maj7 = /maj|M7|M9|Δ|△/.test(q);
+  const dim = /dim|°/.test(q), half = /ø/.test(q);
+  const minor = dim || half || /^(m(?!aj)|-)/.test(q);
+  let third = minor ? 3 : 4;
+  if(/sus2/.test(q)) third = 2; else if(/sus/.test(q)) third = 5;
+  if(/^5/.test(q)) third = null;
+  const fifth = (dim || half || /b5|-5/.test(q)) ? 6 : /aug|#5|\+/.test(q) ? 8 : 7;
+  const ext = q.replace(/add\d+|[#b]\d+|sus\d?|(?:omit|no)\d/g,'');
+  let seventh = null;
+  if(maj7 && /7|9|11|13|Δ|△/.test(q)) seventh = 11;
+  else if(dim && /7/.test(ext)) seventh = 9;
+  else if(half || /7|9|11|13/.test(ext.replace(/6\/?9/,'6'))) seventh = 10;
+  else if(/6/.test(ext)) seventh = 9;
+  // ベース音より上の最も近い高さで積む。分数コードでベース音と重なる構成音はルートに置き換える
+  const pc = iv => { if(iv===null) return null; const p=(root+iv)%12; return p===bass ? root : p; };
+  return { bass, third:pc(third), fifth:pc(fifth), seventh:pc(seventh) };
+}
+function barPitches(chords, i, style, low){
+  const out = Array(TAB_STEPS).fill(null);
+  const ct = chordTones(chords[i]);
+  if(!ct) return out;
+  const place = pc => low + ((pc - low) % 12 + 12) % 12;
+  const R = place(ct.bass);
+  const up = pc => pc===null ? R+12 : R + (((pc - R) % 12 + 12) % 12 || 12);
+  const T = up(ct.third), F = up(ct.fifth), O = R+12;
+  const S = ct.seventh===null ? null : up(ct.seventh);
+  if(style==='root')   return out.fill(R);
+  if(style==='octave') return out.map((_,k)=> k%2 ? O : R);
+  if(style==='fifth')  return [R,null,null,R,F,null,F,null];
+  if(style==='arp')    return S===null ? [R,T,F,O,F,T,R,F] : [R,T,F,S,O,S,F,T];
+  // walk: R-3-5-(次のルートへ半音でアプローチ)
+  const nx = chordTones(chords[(i+1) % chords.length]);
+  let last = S===null ? O : S;
+  if(nx && nx.bass!==ct.bass){
+    const N = place(nx.bass);
+    const cand = [N-1, N+1].filter(p=>p>=low && p!==F);
+    last = cand.sort((a,b)=>Math.abs(a-F)-Math.abs(b-F))[0];
+  }
+  return [R,null,T,null,F,null,last,null];
+}
+// 小節ごとに左手ポジションを決め、移動が少なくなる並びを選ぶ
+function fingerBars(pitchBars, strings, style){
+  const tuning = TAB_TUNING[strings];
+  const fit = (bar, p, span)=>{
+    let cost = 0; const cells = [];
+    for(const n of bar){
+      if(n===null){ cells.push(null); continue; }
+      let best = null;
+      tuning.forEach(([,open], s)=>{
+        const f = n - open;
+        if(f!==0 && (f<p || f>p+span)) return;
+        const c = f===0 ? (style==='octave' ? 1 : 0.15) : (f-p>3 ? 0.5 : 0);
+        if(!best || c<best.c) best = {c, s, f};
+      });
+      if(!best) return null;
+      cost += best.c; cells.push({s:best.s, f:best.f});
+    }
+    return {cost, cells};
+  };
+  let states = null;
+  for(const bar of pitchBars){
+    const next = [];
+    // 基本は5フレット内。収まらない小節だけ幅を広げる
+    for(let span=4; !next.length && span<=TAB_MAX_FRET; span++) for(let p=1; p<=12; p++){
+      const r = fit(bar, p, span); if(!r) continue;
+      let prev = null, pc = 0;
+      if(states) for(const st of states){ const c = st.cost + Math.abs(st.p-p)*0.5; if(!prev || c<pc){ prev=st; pc=c; } }
+      next.push({p, cost:pc + r.cost + p*0.15, path:[...(prev?prev.path:[]), r.cells]});
+    }
+    states = next;
+  }
+  return states.sort((a,b)=>a.cost-b.cost)[0].path;
+}
+function generateTab(chords, style, strings){
+  const low = TAB_TUNING[strings][0][1];
+  const bars = fingerBars(chords.map((_,i)=>barPitches(chords, i, style, low)), strings, style);
+  return { style, strings, edited:false, bars };
+}
+// キーごとに別のタブ譜を持つ（手直しは転調しても消えない）
+function currentTab(){
+  if(!current) return null;
+  const chords = currentChords();
+  if(!chords.length) return null;
+  const k = transposeKey || 'orig';
+  current.tabs = current.tabs || {};
+  if(!current.tabs[k]){
+    const base = current.tabs.orig || {style:'root', strings:4};
+    current.tabs[k] = generateTab(chords, base.style, base.strings);
+  }
+  return current.tabs[k];
+}
+function regenTab(change){
+  const tab = currentTab(); if(!tab) return;
+  if(tab.edited && !confirm('手直しした内容は消えます。作り直しますか？')){ renderTab(); return; }
+  current.tabs[transposeKey || 'orig'] = generateTab(currentChords(), change.style || tab.style, change.strings || tab.strings);
+  tabSel = null; persist(); renderTab();
+}
+function makeTabOnly(){
+  const chords = splitChords(document.getElementById('in-chords').value);
+  if(!chords.length){ toast('コードを入力してください'); return; }
+  const bad = chords.filter(c=>!isNoChord(c) && !CHORD_RE.test(c));
+  if(bad.length){ toast('読み取れないコード: ' + bad.join(', ')); return; }
+  stopPlay();
+  const key = document.getElementById('in-key').value;
+  current = { id:uid(), label:chords.join(' '), mode:'tab', savedAt:Date.now(),
+              data:{ title:chords.join(' '), key, chords } };
+  transposeKey = null; tabSel = null; activeId = current.id;
+  currentTab();
+  history.unshift(current); persist();
+  renderHistory(); renderResult();
+  document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function renderTab(){
+  const el = document.getElementById('tab-body');
+  const tab = currentTab();
+  if(!el || !tab) return;
+  const chords = currentChords(), tuning = TAB_TUNING[tab.strings];
+  const opt = (v,l,on)=>`<option value="${v}" ${on?'selected':''}>${l}</option>`;
+  const hadFocus = document.activeElement && document.activeElement.id==='tab-sheet';
+  const row = (bar,b,s)=>`<div class="trow"><span class="sn">${tuning[s][0]}</span>${bar.map((n,t)=>{
+    const sel = tabSel && tabSel.b===b && tabSel.t===t && tabSel.s===s;
+    return `<div class="tcell${sel?' sel':''}" data-b="${b}" data-t="${t}" data-s="${s}">${n && n.s===s ? `<span>${esc(n.f)}</span>` : ''}</div>`;
+  }).join('')}</div>`;
+  el.innerHTML = `
+    <div class="tab-opts">
+      <div><label class="lbl" for="tab-style">弾き方</label><select class="input" id="tab-style" onchange="regenTab({style:this.value})">${Object.entries(TAB_STYLES).map(([v,l])=>opt(v,l,v===tab.style)).join('')}</select></div>
+      <div><label class="lbl" for="tab-strings">弦</label><select class="input" id="tab-strings" onchange="regenTab({strings:+this.value})">${opt(4,'4弦',tab.strings===4)}${opt(5,'5弦',tab.strings===5)}</select></div>
+      <button class="btn btn-ghost btn-mini" onclick="regenTab({})">作り直す</button>
+      <button class="btn btn-ghost btn-mini" onclick="copyTab()">コピー</button>
+      <button class="btn btn-ghost btn-mini" onclick="downloadTab()">.txt 保存</button>
+    </div>
+    <div class="tab-sheet" id="tab-sheet" tabindex="0" aria-label="ベースタブ譜">
+      ${tab.bars.map((bar,b)=>`<div class="tbar" data-bar="${b}">
+        <div class="tbar-ch">${esc(chords[b])}</div>
+        ${tuning.map((_,i)=>row(bar,b,tuning.length-1-i)).join('')}
+        <div class="trow"><span></span>${['1','+','2','+','3','+','4','+'].map(c=>`<span class="tcount">${c}</span>`).join('')}</div>
+      </div>`).join('')}
+    </div>
+    <div class="fret-pad">
+      ${Array.from({length:16},(_,f)=>`<button class="kp" onclick="setFret(${f})">${f}</button>`).join('')}
+      <button class="kp" onclick="setFret('x')">x</button>
+      <button class="kp" onclick="setFret(null)">消す</button>
+    </div>
+    <div class="hint">マスを選んでフレット番号を押すと直せます（<code>x</code>＝ミュート）。PCなら矢印キーで移動、数字・<code>x</code>・<code>Delete</code> で入力。1コード＝1小節、1マス＝8分音符です。</div>`;
+  const sheet = document.getElementById('tab-sheet');
+  sheet.addEventListener('click', e=>{
+    const c = e.target.closest('.tcell'); if(!c) return;
+    tabTyped = null; selectCell({b:+c.dataset.b, t:+c.dataset.t, s:+c.dataset.s});
+  });
+  sheet.addEventListener('keydown', tabKey);
+  if(hadFocus) sheet.focus({preventScroll:true});
+}
+function selectCell(p){
+  tabSel = p;
+  document.querySelectorAll('.tcell').forEach(el=>el.classList.toggle('sel', +el.dataset.b===p.b && +el.dataset.t===p.t && +el.dataset.s===p.s));
+}
+function setFret(f){
+  const tab = currentTab(); if(!tab) return;
+  if(!tabSel){ toast('先にタブ譜のマスを選んでください'); return; }
+  const bar = tab.bars[tabSel.b];
+  bar[tabSel.t] = f===null ? null : {s:tabSel.s, f};
+  tab.edited = true; persist(); renderTab();
+}
+function tabKey(e){
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  const tab = currentTab();
+  const k = e.key;
+  if(k.startsWith('Arrow')){
+    e.preventDefault(); tabTyped = null;
+    const p = tabSel ? {...tabSel} : {b:0, t:0, s:tab.strings-1};
+    if(tabSel){
+      let pos = p.b*TAB_STEPS + p.t + (k==='ArrowRight' ? 1 : k==='ArrowLeft' ? -1 : 0);
+      pos = Math.max(0, Math.min(tab.bars.length*TAB_STEPS-1, pos));
+      p.b = Math.floor(pos/TAB_STEPS); p.t = pos%TAB_STEPS;
+      p.s = Math.max(0, Math.min(tab.strings-1, p.s + (k==='ArrowUp' ? 1 : k==='ArrowDown' ? -1 : 0)));
+    }
+    selectCell(p); return;
+  }
+  if(!tabSel) return;
+  if(/^[0-9]$/.test(k)){
+    e.preventDefault();
+    const now = Date.now();
+    let f = +k;
+    if(tabTyped && now-tabTyped.at<900 && tabTyped.f*10+f<=TAB_MAX_FRET && tabTyped.f>0) f += tabTyped.f*10;
+    setFret(f); tabTyped = {f, at:now};
+  } else if(k==='x' || k==='X'){ e.preventDefault(); tabTyped=null; setFret('x'); }
+  else if(k==='Delete' || k==='Backspace'){ e.preventDefault(); tabTyped=null; setFret(null); }
+}
+function tabText(){
+  const tab = currentTab(), chords = currentChords(), tuning = TAB_TUNING[tab.strings];
+  const W = TAB_STEPS*3, lines = [`${current.data.title || current.label}${(transposeKey||current.data.key) ? '  (Key: '+(transposeKey||current.data.key)+')' : ''}`, ''];
+  for(let i=0; i<tab.bars.length; i+=2){
+    const idx = [i, i+1].filter(b=>b<tab.bars.length);
+    lines.push('   ' + idx.map(b=>String(chords[b]).padEnd(W+2)).join('').trimEnd());
+    for(let s=tuning.length-1; s>=0; s--){
+      lines.push(tuning[s][0] + '|' + idx.map(b=>'-' + tab.bars[b].map(n=>(n && n.s===s ? String(n.f) : '').padEnd(3,'-')).join('') + '|').join(''));
+    }
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+async function copyTab(){
+  try { await navigator.clipboard.writeText(tabText()); toast('タブ譜をコピーしました'); }
+  catch(e){ toast('コピーできませんでした。.txt 保存を使ってください'); }
+}
+function downloadTab(){
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([tabText()], {type:'text/plain;charset=utf-8'}));
+  a.href = url; a.download = 'bass-tab.txt'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function highlightStep(b, t){
+  document.querySelectorAll('.tbar').forEach(el=>el.classList.toggle('active', +el.dataset.bar===b));
+  document.querySelectorAll('.tcell').forEach(el=>el.classList.toggle('now', +el.dataset.b===b && +el.dataset.t===t));
+}
+
 // ════════ RENDER ════════
 function newAnalysis(){
   current=null; activeId=null; transposeKey=null; stopPlay();
@@ -633,7 +898,7 @@ function newAnalysis(){
 }
 function loadFromHistory(id){
   const h = history.find(x=>x.id===id); if(!h) return;
-  current = h; activeId = id; transposeKey = null; stopPlay();
+  current = h; activeId = id; transposeKey = null; tabSel = null; stopPlay();
   renderHistory(); renderResult();
   document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -641,7 +906,7 @@ function deleteFromHistory(id, ev){
   ev.stopPropagation();
   if(!confirm('この履歴を削除しますか？')) return;
   history = history.filter(x=>x.id!==id); persist();
-  if(activeId===id){ current=null; activeId=null; document.getElementById('result').innerHTML=''; }
+  if(activeId===id){ stopPlay(); current=null; activeId=null; document.getElementById('result').innerHTML=''; }
   renderHistory();
 }
 function renderHistory(){
@@ -652,7 +917,7 @@ function renderHistory(){
     <div class="hcard ${h.id===activeId?'active':''}" onclick="loadFromHistory('${h.id}')">
       <button class="hdel" onclick="deleteFromHistory('${h.id}', event)" title="削除">×</button>
       <div class="ht">${esc(h.data.title || h.label)}</div>
-      <div class="hr">${esc((h.data.roman||[]).join(' - '))}</div>
+      <div class="hr">${h.mode==='tab' ? 'タブ譜' : esc((h.data.roman||[]).join(' - '))}</div>
       <div class="hk">${esc(h.data.key||'')} ${h.data.section ? '・ '+esc(h.data.section) : ''}</div>
     </div>
   `).join('');
@@ -680,6 +945,7 @@ function renderResult(){
   const songs = d.similar_songs || [];
   const bh = d.bass_hints || {};
   const conf = d.confidence;
+  const tabOnly = current.mode==='tab';   // AI 解析なし：コードとタブ譜だけ
 
   const allKeys = ['C major','G major','D major','A major','E major','B major','F# major','F major','Bb major','Eb major','Ab major','Db major','A minor','E minor','B minor','F# minor','C# minor','D minor','G minor','C minor','F minor','Bb minor'];
 
@@ -689,18 +955,18 @@ function renderResult(){
     <div class="card">
       <div class="card-h">🎼 ${esc(d.title || current.label)} ${d.section?`<span class="tag gold" style="margin-left:6px;">${esc(d.section)}</span>`:''}</div>
       <div class="key-row">
-        <div class="key-badge">${esc(displayKey)}${transposeKey?'<span class="key-mode"> （'+esc(d.key)+' から転調）</span>':''}</div>
+        <div class="key-badge">${esc(displayKey||'')}${transposeKey?'<span class="key-mode"> （'+esc(d.key)+' から転調）</span>':''}</div>
         <div class="key-reason">${esc(d.key_reasoning||'')}</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-h">🎹 ローマ数字解析</div>
+      <div class="card-h">🎹 ${tabOnly ? 'コード進行' : 'ローマ数字解析'}</div>
       <div class="prog-wrap">
         <div class="prog-grid">
           ${displayChords.map((ch,i)=>`
             <div class="chord-cell">
-              <div class="roman">${esc(roman[i]||'?')}</div>
+              ${tabOnly ? '' : `<div class="roman">${esc(roman[i]||'?')}</div>`}
               <div class="actual">${esc(ch)}</div>
               ${fn[i]?`<div class="note">${esc(fn[i])}</div>`:''}
             </div>
@@ -713,6 +979,11 @@ function renderResult(){
     </div>
 
     <div class="card">
+      <div class="card-h">🎸 タブ譜</div>
+      <div id="tab-body"></div>
+    </div>
+
+    <div class="card">
       <div class="card-h">🎧 ループ再生（ベース練習用）</div>
       <div class="player">
         <button class="play-btn" onclick="togglePlay()">▶</button>
@@ -722,7 +993,7 @@ function renderResult(){
           <span class="bpm-val" id="bpm-val">${currentBpm}</span>
         </div>
       </div>
-      <div class="hint" style="margin-top:10px;">各小節 4 拍。ルート音（triangle wave）＋クリック。上のコードカードが拍に合わせて光ります。コードチェンジを耳で覚えるための簡易メトロノーム。</div>
+      <div class="hint" style="margin-top:10px;">上のタブ譜をクリックに合わせて繰り返し再生します。再生中に直した音は次の小節から反映されます。</div>
     </div>
 
     ${pats.length ? `
@@ -738,12 +1009,14 @@ function renderResult(){
       </div>
     </div>` : ''}
 
+    ${!tabOnly ? `
     <div class="card">
       <div class="card-h">💭 なぜ気持ちいいか</div>
       <div class="body-text">${esc(d.why_it_sounds_good||'').replace(/\n/g,'<br>')}</div>
       ${d.practice_focus?`<div class="hint" style="margin-top:14px; border-top:1px solid var(--line); padding-top:12px;"><strong style="color:var(--gold)">この進行で身につくこと：</strong> ${esc(d.practice_focus)}</div>`:''}
-    </div>
+    </div>` : ''}
 
+    ${!tabOnly ? `
     <div class="card">
       <div class="card-h">🎸 ベース奏者のヒント</div>
       <div class="bass-grid">
@@ -752,7 +1025,7 @@ function renderResult(){
         ${bh.groove_tip ? `<div class="bh-block"><div class="bh-label">グルーヴのコツ</div><div class="bh-text">${esc(bh.groove_tip)}</div></div>`:''}
         ${bh.common_mistake ? `<div class="bh-block" style="border-left:3px solid var(--red);"><div class="bh-label" style="color:var(--red);">よくあるミス</div><div class="bh-text">${esc(bh.common_mistake)}</div></div>`:''}
       </div>
-    </div>
+    </div>` : ''}
 
     ${songs.length ? `
     <div class="card">
@@ -768,6 +1041,7 @@ function renderResult(){
       </div>
     </div>`:''}
 
+    ${d.key ? `
     <div class="card">
       <div class="card-h">🔁 別のキーで見る</div>
       <div class="trans-bar">
@@ -780,14 +1054,16 @@ function renderResult(){
         ${displayChords.map((c,i)=>`<span style="display:inline-block; min-width:60px;">${esc(c)}<span style="color:var(--text2); font-size:11px; margin-left:4px;">${esc(roman[i]||'')}</span></span>`).join('')}
       </div>
       <div class="hint" style="margin-top:10px;">同じ進行を別のキーで弾く練習に。指板の異なるポジションで同じ機能を捉えられるようになる。</div>
-    </div>
+    </div>` : ''}
   `;
   document.getElementById('result').innerHTML = html;
+  renderTab();
 }
 
 function setTranspose(k){
   if(!current) return;
   transposeKey = (k===current.data.key) ? null : k;
+  tabSel = null;
   stopPlay();
   renderResult();
 }
@@ -800,7 +1076,6 @@ function setBpm(v){
 // ════════ INIT ════════
 refreshGear();
 renderHistory();
-if(!apiKey){ setTimeout(()=>{ if(!apiKey) openSettings(); }, 400); }
 
 // Enter to analyze in song mode
 document.getElementById('in-song').addEventListener('keydown', e=>{
