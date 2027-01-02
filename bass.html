@@ -291,8 +291,9 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
         <div id="yt-box" style="max-width:480px; margin-top:12px;"></div>
         <div class="hint" id="hint-auto">押すとブラウザが共有の確認を出すので「許可」を押してください（タブの音声はオンのまま）。あとは再生から採譜まで自動です。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
         <div class="hint" id="hint-manual">①で開いた動画を曲の頭で止め、②を押して YouTube のタブを選び、「タブの音声も共有」をオンにします。そのあと動画を再生すると、曲が終わって6秒たつと自動で採譜します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
-        <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（10分まで）</label>
-        <input class="input" id="in-audio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
+        <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（10分まで）— 画面共有なし・数秒で完了</label>
+        <input class="input" id="in-audio" type="file" onchange="if(this.files.length) startTranscribe()" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
+        <div class="hint">ファイルを選ぶか、この画面にドラッグ＆ドロップすると、すぐに採譜が始まります。</div>
         <div class="row">
           <div><label class="lbl" for="tr-kind">元の音源</label>
             <select class="input" id="tr-kind"><option value="mix">普通の曲（他の楽器も入っている）</option><option value="solo">ベースの音だけの音源</option></select></div>
@@ -305,7 +306,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
       </div>
 
       <div class="actions">
-        <button class="btn btn-gold" id="btn-trans" onclick="startTranscribe()" style="display:none;">🎧 ファイルから採譜</button>
+        <button class="btn btn-gold" id="btn-trans" onclick="startTranscribe()" style="display:none;">🎧 ファイルをもう一度採譜</button>
         <button class="btn btn-gold" id="btn-analyze" onclick="analyze()">⚡ 解析する</button>
         <button class="btn btn-ghost" id="btn-tab" onclick="makeTabOnly()">🎸 タブ譜だけ作る</button>
         <button class="btn btn-ghost" id="btn-sample" onclick="loadSample()">サンプルを入れる</button>
@@ -1630,6 +1631,14 @@ function setBpm(v){
 }
 
 // ════════ INIT ════════
+// 音源ファイルは画面のどこに落としても採譜を始める
+document.addEventListener('dragover', e=>{ if(e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e=>{
+  const files = e.dataTransfer?.files; if(!files?.length) return;
+  e.preventDefault();
+  if(capture || document.getElementById('btn-trans').disabled){ toast('採譜が終わるまでお待ちください'); return; }
+  setMode('audio'); document.getElementById('in-audio').files = files; startTranscribe();
+});
 for(const [id,on] of [['btn-auto',CAN_EMBED],['hint-auto',CAN_EMBED],['btn-yt-open',!CAN_EMBED],['btn-cap',!CAN_EMBED],['hint-manual',!CAN_EMBED]])
   document.getElementById(id).style.display = on ? '' : 'none';
 setMode(mode);
