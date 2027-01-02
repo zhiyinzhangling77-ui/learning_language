@@ -166,10 +166,10 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 .tab-opts { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:16px; }
 .tab-opts select.input { width:auto; padding:8px 10px; font-size:13px; }
 .tab-opts .lbl { margin-bottom:5px; }
-.tab-sheet { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:18px 14px; outline:none; }
+.tab-sheet { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, var(--bw,270px)), 1fr)); gap:18px 14px; outline:none; }
 .tbar-ch { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; color:var(--gold2); margin:0 0 4px 22px; }
 .tbar.active .tbar-ch::after { content:' ♪'; }
-.trow { display:grid; grid-template-columns:18px repeat(8, 1fr); align-items:center; font-family:'JetBrains Mono',monospace; }
+.trow { display:grid; grid-template-columns:18px repeat(var(--n,8), 1fr); align-items:center; font-family:'JetBrains Mono',monospace; }
 .trow .sn { font-size:11px; color:var(--text2); }
 .tcell { height:28px; border:none; padding:0; cursor:pointer; font-size:13px; font-weight:700; color:var(--text0); font-family:inherit; display:flex; align-items:center; justify-content:center; background:linear-gradient(var(--text2),var(--text2)) center/100% 1px no-repeat; }
 .tcell:nth-child(2) { border-left:2px solid var(--text2); }
@@ -180,6 +180,11 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 .tcell.sel { box-shadow:inset 0 0 0 2px var(--gold); border-radius:4px; }
 .tcount { font-size:10px; color:var(--text2); text-align:center; padding-top:3px; }
 .fret-pad { display:flex; flex-wrap:wrap; gap:5px; margin-top:16px; }
+.tab-sheet.long ~ .fret-pad { position:sticky; bottom:0; background:var(--bg1); padding:10px 0; z-index:10; }
+.card.stick { position:sticky; top:62px; z-index:20; padding:14px 24px; box-shadow:0 8px 20px rgba(0,0,0,0.45); }
+.card.stick .card-h { display:none; }
+@media (max-width:640px){ .card.stick { padding:10px 14px; } .card.stick .hint { display:none; } .card:has(#tab-body) { padding:18px 12px; } }
+.tbar { scroll-margin:200px 0 120px; }
 .fret-pad .kp { min-width:36px; min-height:34px; }
 
 /* modal */
@@ -236,6 +241,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
       <div class="tabs">
         <div class="tab on" id="tab-chords" onclick="setMode('chords')">🎹 コードを貼る</div>
         <div class="tab" id="tab-song" onclick="setMode('song')">🎵 曲名で推定</div>
+        <div class="tab" id="tab-audio" onclick="setMode('audio')">🎧 音源から採譜</div>
       </div>
 
       <div id="mode-chords">
@@ -274,10 +280,25 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
         <div class="hint">AI が記憶している範囲で進行を推定します。マイナー曲や新しい曲は外す可能性あり。コードが分かっているなら左タブが確実。</div>
       </div>
 
+      <div id="mode-audio" style="display:none;">
+        <label class="lbl" for="in-audio">音源ファイル（10分まで）</label>
+        <input class="input" id="in-audio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
+        <div class="row">
+          <div><label class="lbl" for="tr-kind">音源の種類</label>
+            <select class="input" id="tr-kind"><option value="mix">バンド全体</option><option value="solo">ベースだけ</option></select></div>
+          <div><label class="lbl" for="tr-beats">拍子</label>
+            <select class="input" id="tr-beats"><option value="4">4/4</option><option value="3">3/4</option></select></div>
+          <div><label class="lbl" for="tr-bpm">BPM（任意）</label>
+            <input class="input" id="tr-bpm" type="number" min="40" max="240" placeholder="自動推定" /></div>
+        </div>
+        <div class="hint">ベースの音の高さとタイミングを検出してタブ譜にします。音源はこのブラウザ内だけで処理し、どこにも送信しません。API キーも不要です。<br>ベースだけの音源が一番正確です。バンド全体の音源では聴き間違いが出るので、原曲と聴き比べて直してください。</div>
+      </div>
+
       <div class="actions">
+        <button class="btn btn-gold" id="btn-trans" onclick="startTranscribe()" style="display:none;">🎧 採譜する</button>
         <button class="btn btn-gold" id="btn-analyze" onclick="analyze()">⚡ 解析する</button>
         <button class="btn btn-ghost" id="btn-tab" onclick="makeTabOnly()">🎸 タブ譜だけ作る（API キー不要）</button>
-        <button class="btn btn-ghost" onclick="loadSample()">サンプルを入れる</button>
+        <button class="btn btn-ghost" id="btn-sample" onclick="loadSample()">サンプルを入れる</button>
       </div>
     </div>
 
@@ -320,7 +341,10 @@ let transposeKey = null;  // 現在の転調先 (e.g. "G major")
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function toast(m){ const e=document.createElement('div'); e.className='toast'; e.textContent=m; document.body.appendChild(e); setTimeout(()=>e.remove(),2400); }
-function persist(){ localStorage.setItem('bass_history', JSON.stringify(history.slice(0,80))); }
+function persist(){
+  try { localStorage.setItem('bass_history', JSON.stringify(history.slice(0,80))); }
+  catch(e){ toast('ブラウザの保存容量がいっぱいです。古い履歴を削除してください'); }
+}
 
 // ════════ CLAUDE ════════
 async function callClaude({system, messages, max_tokens=2200}){
@@ -387,11 +411,13 @@ function refreshGear(){
 // ════════ MODE ════════
 function setMode(m){
   mode = m;
-  document.getElementById('tab-chords').classList.toggle('on', m==='chords');
-  document.getElementById('tab-song').classList.toggle('on', m==='song');
-  document.getElementById('mode-chords').style.display = m==='chords' ? 'block' : 'none';
-  document.getElementById('btn-tab').style.display = m==='chords' ? '' : 'none';
-  document.getElementById('mode-song').style.display   = m==='song'   ? 'block' : 'none';
+  for(const k of ['chords','song','audio']){
+    document.getElementById('tab-'+k).classList.toggle('on', m===k);
+    document.getElementById('mode-'+k).style.display = m===k ? 'block' : 'none';
+  }
+  const show = (id,on)=>{ document.getElementById(id).style.display = on ? '' : 'none'; };
+  show('btn-analyze', m!=='audio'); show('btn-sample', m!=='audio');
+  show('btn-tab', m==='chords'); show('btn-trans', m==='audio');
 }
 function loadSample(){
   if(mode==='chords'){
@@ -568,7 +594,7 @@ function transposeAll(chords, fromKey, toKey){
 }
 
 // ════════ AUDIO PLAYER ════════
-let audioCtx = null, playTimer = null, playBus = null, playing = false, currentBpm = 90, playIdx = 0;
+let audioCtx = null, playNode = null, playTimer = null, playBus = null, playing = false, currentBpm = 90, playIdx = 0;
 function ensureCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
 function playNote(freq, when, dur){
   const ctx = ensureCtx();
@@ -594,31 +620,44 @@ function playClick(when){
 }
 function togglePlay(){
   if(playing){ stopPlay(); return; }
-  if(!currentTab()) return;
+  const first = currentTab(); if(!first) return;
   const ctx = ensureCtx(); if(ctx.state==='suspended') ctx.resume();
-  playing = true; playIdx = 0;
+  const src = hasAudio() ? playSrc : 'tab', orig = src!=='tab';   // orig: 原曲の時間に合わせて進む
+  const start = tabSel ? tabSel.b : 0;                            // マスを選んでいればその小節から
+  const sub = first.sub||2, perBar = first.perBar||4;
+  playing = true; playIdx = start;
   const bus = playBus = ctx.createGain(); bus.connect(ctx.destination);
   document.querySelector('.play-btn')?.classList.add('stop');
   document.querySelector('.play-btn').textContent = '■';
-  const beatSec = 60 / currentBpm, stepSec = beatSec / 2, barSec = beatSec * 4;
-  let nextTime = ctx.currentTime + 0.1;
+  const beatSec = 60 / currentBpm, begin = ctx.currentTime + 0.1;
+  const origAt = (tab,k)=>{ const b=Math.min(Math.floor(k/sub), tab.times.length-2), t=tab.times; return t[b]+(k/sub-b)*(t[b+1]-t[b]); };
+  const t0 = orig ? origAt(first, start*perBar*sub) : 0;
+  if(orig){
+    const n = playNode = ctx.createBufferSource(); n.buffer = trans.buffer; n.connect(bus);
+    n.start(begin + Math.max(0,-t0), Math.max(0,t0));
+  }
   function schedule(){
     if(playBus!==bus) return;
     const tab = currentTab();                 // 再生中の手直しは次の小節から反映
-    const idx = playIdx % tab.bars.length, bar = tab.bars[idx];
+    if(orig && playIdx>=tab.bars.length){ stopPlay(); return; }
+    const idx = playIdx % tab.bars.length, bar = tab.bars[idx], N = bar.length;
+    const flat = k=>tab.bars[Math.floor(k/N)][k%N], total = tab.bars.length*N;
+    const when = k=> orig ? begin + origAt(tab, k) - t0                       // k: 曲頭からのマス番号
+                          : begin + ((playIdx-start)*N + k-idx*N) * beatSec/sub;
     bar.forEach((n,t)=>{
-      const at = nextTime + t*stepSec;
-      if(n && n.f!=='x'){
-        let len = 1; while(t+len<bar.length && !bar[t+len]) len++;   // 次の音まで伸ばす
-        const midi = TAB_TUNING[tab.strings][n.s][1] + n.f;
-        playNote(440*Math.pow(2,(midi-69)/12), at, len*stepSec*0.95);
+      const k = idx*N+t, at = when(k);
+      if(n && typeof n.f==='number' && src!=='audio'){
+        // 次の音まで伸ばす（コードから作ったタブ譜は小節の終わりまで）
+        let e = k+1; const lim = tab.source==='audio' ? total : (idx+1)*N;
+        while(e<lim && !flat(e)) e++;
+        playNote(440*Math.pow(2,(TAB_TUNING[tab.strings][n.s][1]+n.f-69)/12), at, Math.max(0.05,(when(e)-at)*0.95));
       }
       setTimeout(()=>{ if(playBus===bus){ highlightChord(idx); highlightStep(idx,t); } }, Math.max(0,(at-ctx.currentTime)*1000));
     });
-    for(let b=0;b<4;b++) playClick(nextTime + b*beatSec);
-    nextTime += barSec;
+    if(!orig) for(let b=0;b<perBar;b++) playClick(when(idx*N+b*sub));
+    const next = when((idx+1)*N);
     playIdx++;
-    playTimer = setTimeout(schedule, Math.max(0,(nextTime-ctx.currentTime)*1000 - 100));
+    playTimer = setTimeout(schedule, Math.max(0,(next-ctx.currentTime)*1000 - 100));
   }
   schedule();
 }
@@ -626,6 +665,7 @@ function stopPlay(){
   playing = false;
   if(playTimer){ clearTimeout(playTimer); playTimer=null; }
   if(playBus){ playBus.disconnect(); playBus=null; }
+  if(playNode){ playNode.stop(); playNode=null; }
   const b = document.querySelector('.play-btn');
   if(b){ b.classList.remove('stop'); b.textContent='▶'; }
   highlightChord(-1); highlightStep(-1,-1);
@@ -644,7 +684,8 @@ function currentChords(){
 
 // ════════ BASS TAB ════════
 // 1コード = 1小節(4/4)、8分音符×8マス、1マス1音。
-// マスの値: null=空(前の音が伸びる) / {s:弦, f:フレット} / {s:弦, f:'x'}=ミュート
+// マスの値: null=空(前の音が伸びる) / {s:弦, f:フレット} / {s:弦, f:'x'}=ミュート / {f:'r'}=休符
+// 音源から採譜したタブ譜(source:'audio')は、1拍のマス数 sub と拍子 perBar を持つ
 const TAB_STEPS = 8;
 const TAB_TUNING = {   // 低い弦から
   4: [['E',28],['A',33],['D',38],['G',43]],
@@ -718,6 +759,7 @@ function fingerBars(pitchBars, strings, style){
     let cost = 0; const cells = [];
     for(const n of bar){
       if(n===null){ cells.push(null); continue; }
+      if(n==='r'){ cells.push({f:'r'}); continue; }
       let best = null;
       tuning.forEach(([,open], s)=>{
         const f = n - open;
@@ -752,6 +794,7 @@ function generateTab(chords, style, strings){
 // キーごとに別のタブ譜を持つ（手直しは転調しても消えない）
 function currentTab(){
   if(!current) return null;
+  if(current.mode==='audio') return current.tabs.orig;
   const chords = currentChords();
   if(!chords.length) return null;
   const k = transposeKey || 'orig';
@@ -764,6 +807,12 @@ function currentTab(){
 }
 function regenTab(change){
   const tab = currentTab(); if(!tab) return;
+  if(tab.source==='audio'){   // 弦の変更: 手直しも含めて音の高さを保ったまま運指だけ付け直す
+    const tune = TAB_TUNING[tab.strings];
+    const bars = tab.bars.map(b=>b.map(n=> !n ? null : typeof n.f==='number' ? tune[n.s][1]+n.f : 'r'));
+    tab.bars = fingerAudio(bars, change.strings); tab.strings = change.strings;
+    tabSel = null; persist(); renderTab(); return;
+  }
   if(tab.edited && !confirm('手直しした内容は消えます。作り直しますか？')){ renderTab(); return; }
   current.tabs[transposeKey || 'orig'] = generateTab(currentChords(), change.style || tab.style, change.strings || tab.strings);
   tabSel = null; persist(); renderTab();
@@ -788,6 +837,8 @@ function renderTab(){
   const tab = currentTab();
   if(!el || !tab) return;
   const chords = currentChords(), tuning = TAB_TUNING[tab.strings];
+  const audio = tab.source==='audio', sub = tab.sub||2, steps = tab.bars[0].length;
+  const label = b=> audio ? b+1 : chords[b];
   const opt = (v,l,on)=>`<option value="${v}" ${on?'selected':''}>${l}</option>`;
   const hadFocus = document.activeElement && document.activeElement.id==='tab-sheet';
   const row = (bar,b,s)=>`<div class="trow"><span class="sn">${tuning[s][0]}</span>${bar.map((n,t)=>{
@@ -796,25 +847,26 @@ function renderTab(){
   }).join('')}</div>`;
   el.innerHTML = `
     <div class="tab-opts">
-      <div><label class="lbl" for="tab-style">弾き方</label><select class="input" id="tab-style" onchange="regenTab({style:this.value})">${Object.entries(TAB_STYLES).map(([v,l])=>opt(v,l,v===tab.style)).join('')}</select></div>
+      ${audio ? transOptions(tab, opt) : `<div><label class="lbl" for="tab-style">弾き方</label><select class="input" id="tab-style" onchange="regenTab({style:this.value})">${Object.entries(TAB_STYLES).map(([v,l])=>opt(v,l,v===tab.style)).join('')}</select></div>`}
       <div><label class="lbl" for="tab-strings">弦</label><select class="input" id="tab-strings" onchange="regenTab({strings:+this.value})">${opt(4,'4弦',tab.strings===4)}${opt(5,'5弦',tab.strings===5)}</select></div>
-      <button class="btn btn-ghost btn-mini" onclick="regenTab({})">作り直す</button>
+      ${audio ? '' : '<button class="btn btn-ghost btn-mini" onclick="regenTab({})">作り直す</button>'}
       <button class="btn btn-ghost btn-mini" onclick="copyTab()">コピー</button>
       <button class="btn btn-ghost btn-mini" onclick="downloadTab()">.txt 保存</button>
     </div>
-    <div class="tab-sheet" id="tab-sheet" tabindex="0" aria-label="ベースタブ譜">
+    <div class="tab-sheet${audio?' long':''}" id="tab-sheet" style="--n:${steps}; --bw:${steps>8?400:270}px" tabindex="0" aria-label="ベースタブ譜">
       ${tab.bars.map((bar,b)=>`<div class="tbar" data-bar="${b}">
-        <div class="tbar-ch">${esc(chords[b])}</div>
+        <div class="tbar-ch">${esc(label(b))}</div>
         ${tuning.map((_,i)=>row(bar,b,tuning.length-1-i)).join('')}
-        <div class="trow"><span></span>${['1','+','2','+','3','+','4','+'].map(c=>`<span class="tcount">${c}</span>`).join('')}</div>
+        <div class="trow"><span></span>${bar.map((n,t)=>`<span class="tcount">${n && n.f==='r' ? '休' : t%sub===0 ? t/sub+1 : sub%2===0 && t%sub===sub/2 ? '+' : ''}</span>`).join('')}</div>
       </div>`).join('')}
     </div>
     <div class="fret-pad">
       ${Array.from({length:16},(_,f)=>`<button class="kp" onclick="setFret(${f})">${f}</button>`).join('')}
       <button class="kp" onclick="setFret('x')">x</button>
+      <button class="kp" onclick="setFret('r')">休符</button>
       <button class="kp" onclick="setFret(null)">消す</button>
     </div>
-    <div class="hint">マスを選んでフレット番号を押すと直せます（<code>x</code>＝ミュート）。PCなら矢印キーで移動、数字・<code>x</code>・<code>Delete</code> で入力。1コード＝1小節、1マス＝8分音符です。</div>`;
+    <div class="hint">マスを選んでフレット番号を押すと直せます（<code>x</code>＝ミュート）。PCなら矢印キーで移動、数字・<code>x</code>・<code>Delete</code> で入力。${audio ? '「消す」と前の音が伸び、「休符」で止まります。' : '1コード＝1小節、1マス＝8分音符です。'}</div>`;
   const sheet = document.getElementById('tab-sheet');
   sheet.addEventListener('click', e=>{
     const c = e.target.closest('.tcell'); if(!c) return;
@@ -825,13 +877,14 @@ function renderTab(){
 }
 function selectCell(p){
   tabSel = p;
-  document.querySelectorAll('.tcell').forEach(el=>el.classList.toggle('sel', +el.dataset.b===p.b && +el.dataset.t===p.t && +el.dataset.s===p.s));
+  document.querySelectorAll('.tcell.sel').forEach(el=>el.classList.remove('sel'));
+  document.querySelector(`.tcell[data-b="${p.b}"][data-t="${p.t}"][data-s="${p.s}"]`)?.classList.add('sel');
 }
 function setFret(f){
   const tab = currentTab(); if(!tab) return;
   if(!tabSel){ toast('先にタブ譜のマスを選んでください'); return; }
   const bar = tab.bars[tabSel.b];
-  bar[tabSel.t] = f===null ? null : {s:tabSel.s, f};
+  bar[tabSel.t] = f===null ? null : f==='r' ? {f} : {s:tabSel.s, f};
   tab.edited = true; persist(); renderTab();
 }
 function tabKey(e){
@@ -842,9 +895,10 @@ function tabKey(e){
     e.preventDefault(); tabTyped = null;
     const p = tabSel ? {...tabSel} : {b:0, t:0, s:tab.strings-1};
     if(tabSel){
-      let pos = p.b*TAB_STEPS + p.t + (k==='ArrowRight' ? 1 : k==='ArrowLeft' ? -1 : 0);
-      pos = Math.max(0, Math.min(tab.bars.length*TAB_STEPS-1, pos));
-      p.b = Math.floor(pos/TAB_STEPS); p.t = pos%TAB_STEPS;
+      const N = tab.bars[0].length;
+      let pos = p.b*N + p.t + (k==='ArrowRight' ? 1 : k==='ArrowLeft' ? -1 : 0);
+      pos = Math.max(0, Math.min(tab.bars.length*N-1, pos));
+      p.b = Math.floor(pos/N); p.t = pos%N;
       p.s = Math.max(0, Math.min(tab.strings-1, p.s + (k==='ArrowUp' ? 1 : k==='ArrowDown' ? -1 : 0)));
     }
     selectCell(p); return;
@@ -861,10 +915,11 @@ function tabKey(e){
 }
 function tabText(){
   const tab = currentTab(), chords = currentChords(), tuning = TAB_TUNING[tab.strings];
-  const W = TAB_STEPS*3, lines = [`${current.data.title || current.label}${(transposeKey||current.data.key) ? '  (Key: '+(transposeKey||current.data.key)+')' : ''}`, ''];
-  for(let i=0; i<tab.bars.length; i+=2){
-    const idx = [i, i+1].filter(b=>b<tab.bars.length);
-    lines.push('   ' + idx.map(b=>String(chords[b]).padEnd(W+2)).join('').trimEnd());
+  const steps = tab.bars[0].length, W = steps*3, per = steps>8 ? 1 : 2, audio = tab.source==='audio';
+  const lines = [`${current.data.title || current.label}${(transposeKey||current.data.key) ? '  (Key: '+(transposeKey||current.data.key)+')' : ''}${audio ? '  (BPM '+Math.round(tab.bpm)+')' : ''}`, ''];
+  for(let i=0; i<tab.bars.length; i+=per){
+    const idx = (per===2 ? [i, i+1] : [i]).filter(b=>b<tab.bars.length);
+    lines.push('   ' + idx.map(b=>String(audio ? b+1 : chords[b]).padEnd(W+2)).join('').trimEnd());
     for(let s=tuning.length-1; s>=0; s--){
       lines.push(tuning[s][0] + '|' + idx.map(b=>'-' + tab.bars[b].map(n=>(n && n.s===s ? String(n.f) : '').padEnd(3,'-')).join('') + '|').join(''));
     }
@@ -883,8 +938,297 @@ function downloadTab(){
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 function highlightStep(b, t){
-  document.querySelectorAll('.tbar').forEach(el=>el.classList.toggle('active', +el.dataset.bar===b));
-  document.querySelectorAll('.tcell').forEach(el=>el.classList.toggle('now', +el.dataset.b===b && +el.dataset.t===t));
+  document.querySelectorAll('.tcell.now').forEach(el=>el.classList.remove('now'));
+  document.querySelectorAll('.tbar.active').forEach(el=>{ if(+el.dataset.bar!==b) el.classList.remove('active'); });
+  const bar = document.querySelector(`.tbar[data-bar="${b}"]`); if(!bar) return;
+  if(!bar.classList.contains('active')){
+    bar.classList.add('active');
+    if(currentTab()?.source==='audio') bar.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+  bar.querySelectorAll(`.tcell[data-t="${t}"]`).forEach(el=>el.classList.add('now'));
+}
+
+// ════════ 音源から採譜 ════════
+const TR_SR = 8000, TR_HOP = 80, TR_FPS = TR_SR/TR_HOP;   // 1フレーム = 10ms
+const TR_LO = 23, TR_HI = 67;                             // B0 〜 G4（5弦開放 〜 1弦24フレット）
+
+// Worker の中で動く重い処理。外の変数を参照しないこと。
+// x: 8kHz モノラル → { path: フレームごとの音高(0=無音), env: 低域の音量(dB), flux: アタックの強さ }
+function trAnalyze(x, SR, HOP, LO, HI, uv, progress){
+  const n = Math.floor(x.length/HOP), S = HI-LO+1;
+  const biquad = (src, type, fc)=>{
+    const w=2*Math.PI*fc/SR, c=Math.cos(w), al=Math.sin(w)/Math.SQRT2, a0=1+al;
+    const k = type==='lp' ? (1-c)/2 : (1+c)/2, b0=k/a0, b1=(type==='lp'?2*k:-2*k)/a0, a1=-2*c/a0, a2=(1-al)/a0;
+    const y = new Float32Array(src.length); let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<src.length;i++){ const v=b0*(src[i]+x2)+b1*x1-a1*y1-a2*y2; x2=x1; x1=src[i]; y2=y1; y1=v; y[i]=v; }
+    return y;
+  };
+  const lp = biquad(biquad(biquad(x,'hp',28),'lp',260),'lp',260);
+
+  // 低域の音量
+  const env = new Float32Array(n), H = 200;
+  for(let i=0;i<n;i++){
+    let s=0; const c=i*HOP;
+    for(let k=-H;k<H;k++){ const v=lp[c+k]||0, w=0.5+0.5*Math.cos(Math.PI*k/H); s+=v*v*w; }
+    env[i] = 10*Math.log10(s/H+1e-10);
+  }
+
+  // アタック検出（スペクトルの増加量）
+  const N=256, re=new Float32Array(N), im=new Float32Array(N), flux=new Float32Array(n);
+  let prev=new Float32Array(N/2);
+  for(let i=0;i<n;i++){
+    for(let k=0;k<N;k++){ re[k]=(x[i*HOP+k-N/2]||0)*(0.5-0.5*Math.cos(2*Math.PI*k/N)); im[k]=0; }
+    for(let a=1,b=0;a<N;a++){ let bit=N>>1; for(;b&bit;bit>>=1) b^=bit; b^=bit; if(a<b){ const t=re[a]; re[a]=re[b]; re[b]=t; } }
+    for(let len=2;len<=N;len<<=1){
+      const ang=-2*Math.PI/len;
+      for(let k=0;k<len/2;k++){ const wr=Math.cos(ang*k), wi=Math.sin(ang*k);
+        for(let a=k;a<N;a+=len){ const b=a+len/2, tr=re[b]*wr-im[b]*wi, ti=re[b]*wi+im[b]*wr; re[b]=re[a]-tr; im[b]=im[a]-ti; re[a]+=tr; im[a]+=ti; } }
+    }
+    const cur=new Float32Array(N/2); let f=0;
+    for(let k=1;k<N/2;k++){ cur[k]=Math.log1p(100*Math.hypot(re[k],im[k])/N*4); if(i) f+=Math.max(0,cur[k]-prev[k]); }
+    flux[i]=f; prev=cur;
+  }
+
+  // 音高ごとの「周期性の悪さ」（YIN 法）
+  const W=480, TM=Math.ceil(SR/(440*Math.pow(2,(LO-69.6)/12)))+2;
+  const cmnd = new Float32Array(n*(TM+1)), d = new Float32Array(TM+1);
+  const cents = [];
+  for(let i=0;i<n;i++){
+    const c=i*HOP, o=i*(TM+1); let sum=0;
+    cmnd[o]=1;
+    const at = k=>lp[k]||0;
+    const safe = c-W/2-TM>=0 && c+W/2+TM<lp.length;
+    let best=0, bv=1e9;
+    for(let t=1;t<=TM;t++){
+      const a=c-((W+t)>>1); let s=0;
+      if(safe) for(let k=a;k<a+W;k+=2){ const v=lp[k]-lp[k+t]; s+=v*v; }
+      else for(let k=a;k<a+W;k+=2){ const v=at(k)-at(k+t); s+=v*v; }
+      sum+=s; cmnd[o+t] = sum>1e-12 ? s*t/sum : 1;
+      if(t>=18 && cmnd[o+t]<bv-0.03){ bv=cmnd[o+t]; best=t; }
+    }
+    if(bv<0.08 && best>20 && best<TM){
+      const p=cmnd[o+best-1], q=cmnd[o+best], r=cmnd[o+best+1], den=p-2*q+r;
+      const t=best+(den>0 ? Math.max(-0.5,Math.min(0.5,(p-r)/(2*den))) : 0);
+      cents.push(69+12*Math.log2(SR/t/440));
+    }
+    if(i%100===0) progress(i/n);
+  }
+  // 楽器・録音全体のチューニングずれ
+  let cs=0, sn=0; for(const m of cents){ cs+=Math.cos(2*Math.PI*m); sn+=Math.sin(2*Math.PI*m); }
+  const tune = cents.length>20 && Math.hypot(cs,sn)>0.3*cents.length ? Math.atan2(sn,cs)/(2*Math.PI) : 0;
+
+  // ビタビ法で、飛び移りの少ない音高の並びを選ぶ（状態0 = 無音）
+  const sorted=Float32Array.from(env).sort(), gate=Math.max(sorted[Math.floor(n*0.95)]-32, -75);
+  const range=[]; for(let s=0;s<S;s++){ const f=m=>SR/(440*Math.pow(2,(m+tune-69)/12)); range.push([f(LO+s+0.45), f(LO+s-0.45)]); }
+  const SW=0.9, back=new Uint8Array(n*(S+1)); let cost=new Float32Array(S+1);
+  for(let i=0;i<n;i++){
+    const o=i*(TM+1), nx=new Float32Array(S+1); let mi=0;
+    for(let s=1;s<=S;s++) if(cost[s]<cost[mi]) mi=s;
+    for(let s=0;s<=S;s++){
+      let e;
+      if(s===0) e = env[i]<gate ? 0 : uv;   // 無音とみなすコスト。大きいほど音を拾いやすい
+      else {
+        const [a,b]=range[s-1]; e=1;
+        for(let t=Math.ceil(a);t<=b && t<=TM;t++) if(cmnd[o+t]<e) e=cmnd[o+t];
+        if(Math.floor(b)<Math.ceil(a)){ const t=Math.floor(a), fr=(a+b)/2-t; e=cmnd[o+t]*(1-fr)+cmnd[o+t+1]*fr; }
+        e = Math.min(1,e) + 0.005*(S-s) + (env[i]<gate ? 1 : 0);
+      }
+      if(cost[s]<=cost[mi]+SW){ nx[s]=cost[s]+e; back[i*(S+1)+s]=s; } else { nx[s]=cost[mi]+SW+e; back[i*(S+1)+s]=mi; }
+    }
+    let m=Infinity; for(const v of nx) if(v<m) m=v;
+    for(let s=0;s<=S;s++) nx[s]-=m;
+    cost=nx;
+  }
+  const path=new Uint8Array(n); let s=0; for(let k=1;k<=S;k++) if(cost[k]<cost[s]) s=k;
+  for(let i=n-1;i>=0;i--){ path[i] = s ? LO+s-1 : 0; s=back[i*(S+1)+s]; }
+  return { path, env, flux };
+}
+
+// 音高の並び＋アタックから音符に分ける。
+// thr: 同じ高さの連打とみなす音量の跳ね上がり(dB)。fine: 音量が跳ねなくてもアタックがあれば区切る
+function trNotes(a, {thr, fine}){
+  const {path, env, flux} = a, n = path.length, hits = [];
+  const peaks = (v,min,r)=>{ const out=[]; for(let i=r;i<n-r;i++){ if(v[i]<min) continue; let top=true; for(let k=i-r;k<=i+r;k++) if(v[k]>v[i] || (v[k]===v[i] && k<i)){ top=false; break; } if(top) out.push(i); } return out; };
+  const rise = new Float32Array(n);
+  for(let i=6;i<n-3;i++){ let lo=Infinity; for(let k=i-6;k<i;k++) lo=Math.min(lo,env[k]); rise[i]=env[i+2]-lo; }
+  hits.push(...peaks(rise, thr, 7));
+  const fs = Float32Array.from(flux).sort(), strong = fs[Math.floor(n*0.9)];
+  if(fine){ for(const p of peaks(flux, strong, 7)) if(!hits.some(q=>Math.abs(q-p)<=10)) hits.push(p); hits.sort((x,y)=>x-y); }
+  const lv = i=>env[Math.max(0,Math.min(n-1,i))];
+  const raw = []; let h = 0;
+  for(let i=0;i<n;){
+    let j=i; while(j<n && path[j]===path[i]) j++;
+    if(path[i] && j-i>=4){
+      const cuts=[i];
+      while(h<hits.length && hits[h]<i+5) h++;
+      for(let k=h;k<hits.length && hits[k]<j-4;k++) if(hits[k]-cuts[cuts.length-1]>=6) cuts.push(hits[k]);
+      cuts.forEach((c,k)=>{
+        const p=raw[raw.length-1], off=cuts[k+1]||j;
+        // バスドラムなどで一瞬途切れただけの音はつなぐ
+        if(k===0 && !fine && p && p.m===path[i] && c-p.off<=15 && lv(c+6)-lv(p.off-6)<thr){ p.off=off; return; }
+        raw.push({on:c, off, m:path[i]});
+      });
+    }
+    i=j;
+  }
+  // 音高の確定は少し遅れるので、直前のアタックに開始位置を合わせる
+  return raw.map((x,k)=>{
+    let on=x.on; for(let i=Math.max(k?raw[k-1].on+5:0, x.on-12);i<=x.on+1;i++) if(flux[i]>=strong*0.7 && flux[i]>(on===x.on?0:flux[on])) on=i;
+    return {on:on/TR_FPS, off:x.off/TR_FPS, m:x.m};
+  }).map((x,k,r)=>k+1<r.length ? {...x, off:Math.max(x.on+0.03, Math.min(x.off, r[k+1].on))} : x);
+}
+
+// 拍の位置を推定（Ellis の動的計画法）。多少テンポが揺れても追従する
+function trBeats(a, bpm){
+  const n=a.flux.length, f=new Float32Array(n);
+  let mean=0; for(const v of a.flux) mean+=v/n;
+  for(let i=0;i<n;i++){ let loc=0,c=0; for(let k=Math.max(0,i-40);k<Math.min(n,i+40);k++){ loc+=a.flux[k]; c++; } f[i]=Math.max(0,a.flux[i]-loc/c); }
+  let sd=0; for(const v of f) sd+=v*v/n; sd=Math.sqrt(sd)||1;
+  const o=new Float32Array(n);
+  for(let i=0;i<n;i++) for(let k=-3;k<=3;k++) o[i]+=(f[i+k]||0)/sd*Math.exp(-k*k/2);
+  if(!bpm){
+    let om=0; for(const v of o) om+=v/n;
+    const z=o.map(v=>v-om);
+    const ac=l=>{ const t=Math.floor(l), r=l-t; let s=0; for(let i=0;i+t+1<n;i++) s+=z[i]*(z[i+t]*(1-r)+z[i+t+1]*r); return s/n; };
+    let best=-1;
+    for(let b=55;b<=200;b+=0.5){
+      const l=60*TR_FPS/b, w=Math.exp(-0.5*Math.pow(Math.log2(b/112)/0.8,2));
+      const s=w*(ac(l)+ac(2*l)+ac(4*l)+ac(8*l)+ac(l/2)+0.5*ac(l/4));   // 拍の半分・倍・小節でも繰り返すテンポを選ぶ
+      if(s>best){ best=s; bpm=b; }
+    }
+  }
+  const P=60*TR_FPS/bpm, C=new Float32Array(n), B=new Int32Array(n).fill(-1);
+  for(let i=0;i<n;i++){
+    let best=0, bi=-1;
+    for(let k=Math.round(P*0.6);k<=P*1.7;k++){ if(i-k<0) break; const l=Math.log(k/P), v=C[i-k]-600*l*l; if(v>best){ best=v; bi=i-k; } }
+    C[i]=o[i]+best; B[i]=bi;
+  }
+  let e=n-1; for(let i=Math.max(0,Math.floor(n-P*1.2));i<n;i++) if(C[i]>C[e]) e=i;
+  const beats=[]; for(let i=e;i>=0;i=B[i]) beats.push(i/TR_FPS);
+  beats.reverse();
+  // 10ms 刻みのガタつきをならす
+  const sm=beats.map((_,i)=>{ const r=Math.min(3,i,beats.length-1-i); let s=0; for(let k=-r;k<=r;k++) s+=beats[i+k]; return s/(2*r+1); });
+  const p=P/TR_FPS;
+  while(sm[0]>0) sm.unshift(sm[0]-p);
+  while(sm[sm.length-1]<n/TR_FPS+p*8) sm.push(sm[sm.length-1]+p);
+  return { bpm, beats:sm };
+}
+
+// 音符を拍に合わせて小節・マスに割り当てる。pitches: null=伸ばす / 'r'=休符 / MIDI番号
+function trQuantize(notes, beats, {sub, perBar, shift, nudge=0}){
+  const pos = t=>{ let a=0,b=beats.length-1; while(b-a>1){ const m=(a+b)>>1; if(beats[m]<=t) a=m; else b=m; } return a+(t-beats[a])/(beats[a+1]-beats[a]); };
+  const ps = notes.map(x=>({...x, p:pos(x.on)*sub, q:pos(x.off)*sub}));
+  // 全体の一定のずれ（音の立ち上がりの遅れなど）を補正
+  const dev = ps.map(x=>x.p-Math.round(x.p)).sort((a,b)=>a-b);
+  const off = dev.length ? Math.max(-0.3,Math.min(0.3,dev[dev.length>>1])) : 0;
+  const at = new Map();
+  for(const x of ps){
+    const s=Math.round(x.p-off), y=at.get(s);
+    if(!y || x.q-x.p>y.q-y.p) at.set(s,x);
+  }
+  const list=[...at.entries()].sort((a,b)=>a[0]-b[0]);
+  if(!list.length) return null;
+  // 小節の頭: 長い音・音の変わり目が集まる拍を選ぶ
+  const sc=new Array(perBar).fill(0);
+  list.forEach(([s,x],i)=>{ if(s%sub===0) sc[(s/sub)%perBar] += Math.min(4*sub,x.q-x.p)/sub*(i && list[i-1][1].m===x.m ? 0.5 : 1) + 0.3; });
+  const phase = ((sc.indexOf(Math.max(...sc)) + shift)%perBar+perBar)%perBar;
+  const len=perBar*sub, first=list[0][0], head=phase*sub+nudge;
+  const start = Math.floor((first-head)/len)*len + head;
+  const last = Math.max(list[list.length-1][0]+1, Math.round(list[list.length-1][1].q-off));
+  const bars=Array.from({length:Math.ceil((last-start)/len)},()=>Array(len).fill(null));
+  const put=(s,v)=>{ const k=s-start, b=bars[Math.floor(k/len)]; if(b) b[k%len]=v; };
+  list.forEach(([s,x],i)=>{
+    put(s, x.m);
+    const end=Math.max(s+1,Math.round(x.q-off)), nxt=i+1<list.length ? list[i+1][0] : Infinity;
+    if(nxt-end>=Math.ceil(sub/2)) put(end,'r');
+  });
+  // 各拍の実時間（原曲と同時再生するため）
+  const timeAt = b=>{ const k=Math.max(0,Math.min(beats.length-2,Math.floor(b))); return beats[k]+(b-k)*(beats[k+1]-beats[k]); };
+  const times=Array.from({length:bars.length*perBar+1},(_,i)=>+timeAt(start/sub+i).toFixed(3));
+  return { bars, times };
+}
+
+// ════════ 採譜の画面 ════════
+let trans = null;       // 採譜に使った音源と解析結果。大きいので保存せず、ページを閉じるまで保持
+let playSrc = 'both';   // 再生する音: both / audio / tab
+const TR_SENS = { low:{thr:7}, mid:{thr:3.5}, high:{thr:2.5, fine:true} };
+function hasAudio(){ return !!(trans && current && trans.id===current.id); }
+
+function runAnalyze(x, kind, onProgress){
+  return new Promise((ok, ng)=>{
+    const src = `const f=${trAnalyze.toString()};onmessage=e=>{const r=f(...e.data,p=>postMessage({p}));postMessage({r},[r.path.buffer,r.env.buffer,r.flux.buffer]);}`;
+    const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
+    const w = new Worker(url);
+    const end = ()=>{ w.terminate(); URL.revokeObjectURL(url); };
+    w.onmessage = e=>{ if(e.data.r){ end(); ok(e.data.r); } else onProgress(e.data.p); };
+    w.onerror = e=>{ end(); ng(new Error(e.message || '解析に失敗しました')); };
+    w.postMessage([x, TR_SR, TR_HOP, TR_LO, TR_HI, kind==='solo' ? 0.55 : 0.42], [x.buffer]);
+  });
+}
+async function startTranscribe(){
+  const file = document.getElementById('in-audio').files[0];
+  if(!file){ toast('音源ファイルを選んでください'); return; }
+  const bpmIn = parseFloat(document.getElementById('tr-bpm').value);
+  if(bpmIn && (bpmIn<40 || bpmIn>240)){ toast('BPM は 40〜240 で入力してください'); return; }
+  const kind = document.getElementById('tr-kind').value, perBar = +document.getElementById('tr-beats').value;
+  const btn = document.getElementById('btn-trans'), label = btn.innerHTML;
+  const say = t=>{ btn.innerHTML = `<span class="spinner"></span> ${t}`; };
+  stopPlay(); btn.disabled = true; say('読み込み中…');
+  try {
+    const bytes = await file.arrayBuffer();
+    let low;
+    try { low = await new OfflineAudioContext(1, 1, TR_SR).decodeAudioData(bytes.slice(0)); }
+    catch(e){ throw new Error('この音源ファイルは読み込めませんでした'); }
+    if(low.duration>600) throw new Error('10分以内の音源にしてください');
+    const x = new Float32Array(low.length);
+    for(let c=0;c<low.numberOfChannels;c++){ const d=low.getChannelData(c); for(let i=0;i<x.length;i++) x[i]+=d[i]/low.numberOfChannels; }
+    say('解析中… 0%');
+    const a = await runAnalyze(x, kind, p=>say(`解析中… ${Math.round(p*100)}%`));
+    const buffer = await ensureCtx().decodeAudioData(bytes);
+    const t = { id:uid(), a, buffer, opts:{ bpm:bpmIn||0, sens:'mid', sub:4, perBar, shift:0, nudge:0 } };
+    const tab = buildAudioTab(t);
+    if(!tab) throw new Error('ベースの音を見つけられませんでした');
+    trans = t;
+    const title = file.name.replace(/\.[^.]+$/,'');
+    current = { id:t.id, label:title, mode:'audio', savedAt:Date.now(), data:{ title, chords:[] }, tabs:{ orig:tab } };
+    transposeKey = null; tabSel = null; activeId = current.id; currentBpm = Math.round(tab.bpm);
+    history.unshift(current); persist();
+    renderHistory(); renderResult();
+    document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+  } catch(e){ toast(e.message); }
+  finally { btn.disabled = false; btn.innerHTML = label; }
+}
+function fingerAudio(bars, strings){
+  const lo = TAB_TUNING[strings][0][1], hi = TR_HI;
+  return fingerBars(bars.map(b=>b.map(m=>{ if(typeof m!=='number') return m; while(m<lo) m+=12; while(m>hi) m-=12; return m; })), strings, 'audio');
+}
+function buildAudioTab(t, strings){
+  const o = t.opts, notes = trNotes(t.a, TR_SENS[o.sens]);
+  if(!notes.length) return null;
+  const bt = trBeats(t.a, o.bpm), q = trQuantize(notes, bt.beats, o);
+  o.bpm = bt.bpm;
+  if(!strings){   // 4弦の最低音より下が5%以上あれば5弦とみなす
+    const len = f=>notes.filter(f).reduce((s,x)=>s+x.off-x.on,0);
+    strings = len(x=>x.m<28) > 0.05*len(()=>true) ? 5 : 4;
+  }
+  return { source:'audio', strings, edited:false, sub:o.sub, perBar:o.perBar, bpm:bt.bpm, times:q.times, bars:fingerAudio(q.bars, strings) };
+}
+function retrans(change){
+  const tab = currentTab(); if(!hasAudio()) return;
+  if(tab.edited && !confirm('手直しした内容は消えます。作り直しますか？')){ renderTab(); return; }
+  stopPlay();
+  Object.assign(trans.opts, change);
+  current.tabs.orig = buildAudioTab(trans, tab.strings);
+  tabSel = null; currentBpm = Math.round(trans.opts.bpm); persist(); renderResult();
+}
+function transOptions(tab, opt){
+  if(!hasAudio()) return `<div class="hint" style="flex-basis:100%; margin:0;">BPM約${Math.round(tab.bpm)}。テンポや小節の頭の調整と原曲の再生には、もう一度音源から採譜してください。</div>`;
+  const o = trans.opts, mini = (l,js,dis)=>`<button class="btn btn-ghost btn-mini" ${dis?'disabled':''} onclick="${js}">${l}</button>`;
+  return `
+    <div><span class="lbl">テンポ 約${Math.round(o.bpm)}</span>${mini('半分',`retrans({bpm:${o.bpm/2}})`, o.bpm<80)} ${mini('倍',`retrans({bpm:${o.bpm*2}})`, o.bpm>120)}</div>
+    <div><span class="lbl">小節の頭</span>${mini('← 1拍',`retrans({shift:${o.shift-1}})`)} ${mini('← 1マス',`retrans({nudge:${o.nudge-1}})`)} ${mini('1マス →',`retrans({nudge:${o.nudge+1}})`)} ${mini('1拍 →',`retrans({shift:${o.shift+1}})`)}</div>
+    <div><label class="lbl" for="tr-sub">マスの細かさ</label><select class="input" id="tr-sub" onchange="retrans({sub:+this.value, nudge:0})">${opt(2,'8分',o.sub===2)}${opt(4,'16分',o.sub===4)}${opt(3,'3連・シャッフル',o.sub===3)}</select></div>
+    <div><label class="lbl" for="tr-sens">連打の検出</label><select class="input" id="tr-sens" onchange="retrans({sens:this.value})">${opt('low','控えめ',o.sens==='low')}${opt('mid','標準',o.sens==='mid')}${opt('high','細かく',o.sens==='high')}</select></div>`;
 }
 
 // ════════ RENDER ════════
@@ -898,7 +1242,7 @@ function newAnalysis(){
 }
 function loadFromHistory(id){
   const h = history.find(x=>x.id===id); if(!h) return;
-  current = h; activeId = id; transposeKey = null; tabSel = null; stopPlay();
+  current = h; activeId = id; if(h.mode==='audio') currentBpm = Math.round(h.tabs.orig.bpm); transposeKey = null; tabSel = null; stopPlay();
   renderHistory(); renderResult();
   document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -917,7 +1261,7 @@ function renderHistory(){
     <div class="hcard ${h.id===activeId?'active':''}" onclick="loadFromHistory('${h.id}')">
       <button class="hdel" onclick="deleteFromHistory('${h.id}', event)" title="削除">×</button>
       <div class="ht">${esc(h.data.title || h.label)}</div>
-      <div class="hr">${h.mode==='tab' ? 'タブ譜' : esc((h.data.roman||[]).join(' - '))}</div>
+      <div class="hr">${h.mode==='audio' ? '音源から採譜' : h.mode==='tab' ? 'タブ譜' : esc((h.data.roman||[]).join(' - '))}</div>
       <div class="hk">${esc(h.data.key||'')} ${h.data.section ? '・ '+esc(h.data.section) : ''}</div>
     </div>
   `).join('');
@@ -945,7 +1289,7 @@ function renderResult(){
   const songs = d.similar_songs || [];
   const bh = d.bass_hints || {};
   const conf = d.confidence;
-  const tabOnly = current.mode==='tab';   // AI 解析なし：コードとタブ譜だけ
+  const audioTab = current.mode==='audio', tabOnly = current.mode==='tab' || audioTab;   // AI 解析なし：コードとタブ譜だけ
 
   const allKeys = ['C major','G major','D major','A major','E major','B major','F# major','F major','Bb major','Eb major','Ab major','Db major','A minor','E minor','B minor','F# minor','C# minor','D minor','G minor','C minor','F minor','Bb minor'];
 
@@ -954,12 +1298,13 @@ function renderResult(){
 
     <div class="card">
       <div class="card-h">🎼 ${esc(d.title || current.label)} ${d.section?`<span class="tag gold" style="margin-left:6px;">${esc(d.section)}</span>`:''}</div>
-      <div class="key-row">
+      ${audioTab ? '' : `<div class="key-row">
         <div class="key-badge">${esc(displayKey||'')}${transposeKey?'<span class="key-mode"> （'+esc(d.key)+' から転調）</span>':''}</div>
         <div class="key-reason">${esc(d.key_reasoning||'')}</div>
-      </div>
+      </div>`}
     </div>
 
+    ${!audioTab ? `
     <div class="card">
       <div class="card-h">🎹 ${tabOnly ? 'コード進行' : 'ローマ数字解析'}</div>
       <div class="prog-wrap">
@@ -976,24 +1321,25 @@ function renderResult(){
       <div class="tag-row" style="margin-top:18px;">
         ${tags.map(t=>`<span class="tag ${tagColor(t)}">${esc(t)}</span>`).join('')}
       </div>
-    </div>
+    </div>` : ''}
 
-    <div class="card">
+    <div class="card" ${audioTab?'style="order:2"':''}>
       <div class="card-h">🎸 タブ譜</div>
       <div id="tab-body"></div>
     </div>
 
-    <div class="card">
+    <div class="card${audioTab?' stick':''}" ${audioTab?'style="order:1"':''}>
       <div class="card-h">🎧 ループ再生（ベース練習用）</div>
       <div class="player">
         <button class="play-btn" onclick="togglePlay()">▶</button>
+        ${hasAudio() ? `<select class="input" aria-label="再生する音" style="width:auto; padding:8px 10px; font-size:13px;" onchange="playSrc=this.value; stopPlay();">${[['both','原曲＋タブ譜'],['audio','原曲だけ'],['tab','タブ譜だけ（BPM 変更可）']].map(([v,l])=>`<option value="${v}" ${v===playSrc?'selected':''}>${l}</option>`).join('')}</select>` : ''}
         <div class="bpm-block">
           <span class="bpm-label">BPM</span>
           <input type="range" min="40" max="200" value="${currentBpm}" oninput="setBpm(this.value)" />
           <span class="bpm-val" id="bpm-val">${currentBpm}</span>
         </div>
       </div>
-      <div class="hint" style="margin-top:10px;">上のタブ譜をクリックに合わせて繰り返し再生します。再生中に直した音は次の小節から反映されます。</div>
+      <div class="hint" style="margin-top:10px;">${audioTab ? 'マスを選ぶと、その小節から再生します。' : 'タブ譜をクリックに合わせて繰り返し再生します。'}再生中に直した音は次の小節から反映されます。</div>
     </div>
 
     ${pats.length ? `
@@ -1070,7 +1416,7 @@ function setTranspose(k){
 function setBpm(v){
   currentBpm = parseInt(v,10);
   document.getElementById('bpm-val').textContent = currentBpm;
-  if(playing){ stopPlay(); togglePlay(); }
+  if(playing && !(hasAudio() && playSrc!=='tab')){ stopPlay(); togglePlay(); }
 }
 
 // ════════ INIT ════════
