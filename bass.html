@@ -294,12 +294,11 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
         <textarea class="input" id="in-yt" rows="2" style="min-height:56px; font-size:13px;" placeholder="https://youtu.be/…"></textarea>
         <div class="actions" style="margin-top:10px;">
           <button class="btn btn-gold" id="btn-auto" onclick="autoYouTube()">▶ 自動で採譜</button>
-          <button class="btn btn-ghost" id="btn-yt-open" onclick="openYouTube()">① YouTube を開く</button>
-          <button class="btn btn-gold" id="btn-cap" onclick="toggleCapture()">② 再生中の音から採譜</button>
+          <button class="btn btn-ghost" id="btn-cap" onclick="toggleCapture()">再生中のタブから採譜</button>
         </div>
         <div id="yt-box" style="max-width:480px; margin-top:12px;"></div>
         <div class="hint" id="hint-auto">押すとブラウザが共有の確認を出すので「許可」を押してください（タブの音声はオンのまま）。あとは再生から採譜まで自動です。リンクを改行して並べると、許可1回で全曲を順番に採譜します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
-        <div class="hint" id="hint-manual">①で開いた動画を曲の頭で止め、②を押して YouTube のタブを選び、「タブの音声も共有」をオンにします。そのあと動画を再生すると、曲が終わって6秒たつと自動で採譜します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
+        <div class="hint" id="hint-manual">ダウンロードしたファイルからは YouTube を再生できないため、「自動で採譜」を押すと、リンクを入れた状態で Web 版に切り替わります。</div>
         <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（何曲でも・1曲10分まで）— 画面共有なし</label>
         <input class="input" id="in-audio" type="file" multiple onchange="if(this.files.length) startTranscribe()" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
         <div class="hint">ファイルを選ぶか、この画面にドラッグ＆ドロップすると、すぐに採譜が始まります。まとめて何曲でも入れられます。</div>
@@ -1349,8 +1348,9 @@ function runAnalyze(mix, bass, onProgress){
     w.postMessage([mix, bass, TR_HOP, TR_LO, TR_HI, trBytes('tr-wasm'), trBytes('tr-weights')], bass ? [mix.buffer, bass.buffer] : [mix.buffer]);
   });
 }
+const WEB_URL = 'https://zhiyinzhangling77-ui.github.io/learning_language/', CAN_EMBED = /^https?:$/.test(location.protocol);
 // ── ベースの分離（bass-sep/）。11秒ずつに区切り、複数の Worker で手分けする
-const SEP_BASE = /^https?:/.test(location.protocol) ? new URL('bass-sep/', location.href).href : 'https://zhiyinzhangling77-ui.github.io/learning_language/bass-sep/';
+const SEP_BASE = new URL('bass-sep/', CAN_EMBED ? location.href : WEB_URL).href;
 const SEP_LEN = 485100, SEP_FADE = 48510, SEP_STEP = SEP_LEN-SEP_FADE;
 const IS_MOBILE = /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 let sepPool = null, sepTurn = Promise.resolve();
@@ -1422,12 +1422,7 @@ function youTubeIds(){
   if(!words.length || bad.length){ toast(bad.length ? 'YouTube の動画リンクではありません: '+bad[0].slice(0,60) : 'YouTube のリンクを貼ってください'); return null; }
   return [...new Set(ids)];
 }
-function openYouTube(){
-  const ids = youTubeIds(); if(!ids) return;
-  window.open('https://www.youtube.com/watch?v='+ids[0], '_blank', 'noopener');
-}
 // 埋め込みプレーヤーは http(s) で開いたときだけ動く（file:// では YouTube が再生を拒否する）
-const CAN_EMBED = /^https?:$/.test(location.protocol);
 let ytPlayer = null;
 function loadYT(){
   if(window.YT?.Player) return Promise.resolve();
@@ -1503,6 +1498,7 @@ async function autoYouTube(){
   if(capture){ capture.stop(); return; }
   if(batch?.running){ toast('採譜が終わるまでお待ちください'); return; }
   const ids = youTubeIds(); if(!ids) return;
+  if(!CAN_EMBED){ location.href = WEB_URL+'bass.html#yt='+ids.join(','); return; }   // YouTube は開かず、Web 版で続ける
   await captureBatch('btn-auto', ids.map(id=>({ title:'YouTube '+id, play:stop=>playEmbedded(id, stop) })), true);
 }
 async function toggleCapture(){
@@ -1851,11 +1847,15 @@ document.addEventListener('drop', e=>{
   if(capture || batch?.running){ toast('採譜が終わるまでお待ちください'); return; }
   setMode('audio'); document.getElementById('in-audio').files = files; startTranscribe();
 });
-for(const [id,on] of [['btn-auto',CAN_EMBED],['hint-auto',CAN_EMBED],['btn-yt-open',!CAN_EMBED],['btn-cap',!CAN_EMBED],['hint-manual',!CAN_EMBED]])
+for(const [id,on] of [['hint-auto',CAN_EMBED],['btn-cap',!CAN_EMBED],['hint-manual',!CAN_EMBED]])
   document.getElementById(id).style.display = on ? '' : 'none';
 if(IS_MOBILE) document.getElementById('tr-quality').value = 'fast';   // 分離はメモリを1GB以上使う
 setMode(mode);
 renderHistory();
+{ // ダウンロード版から引き継いだリンク
+  const m = location.hash.match(/^#yt=([\w,-]+)$/);
+  if(m){ setMode('audio'); document.getElementById('in-yt').value = m[1].split(',').map(x=>'https://youtu.be/'+x).join('\n'); window.history.replaceState(null, '', location.pathname); }
+}
 
 // Enter to analyze in song mode
 document.getElementById('in-song').addEventListener('keydown', e=>{
