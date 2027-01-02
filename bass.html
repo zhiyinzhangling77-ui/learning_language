@@ -232,16 +232,16 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
   </aside>
 
   <main class="main">
-    <h1 class="page-h" id="page-h">コード進行を解析する</h1>
-    <p class="page-sub" id="page-sub">ベース練習中に「この進行、前にも弾いた気がする」を確信に変えるツール。コードを貼るか曲名を入れるだけで、キー・ローマ数字・進行パターン・なぜ気持ちいいか・類似曲・ベースのヒントを返す。</p>
+    <h1 class="page-h" id="page-h">ベースのタブ譜をつくる</h1>
+    <p class="page-sub" id="page-sub">音源ファイルを選ぶか、コードを貼るだけで、自動でタブ譜を作ります。</p>
 
     <div id="key-banner"></div>
 
     <div class="input-card" id="input-card">
       <div class="tabs">
+        <div class="tab" id="tab-audio" onclick="setMode('audio')">🎧 音源から採譜</div>
         <div class="tab on" id="tab-chords" onclick="setMode('chords')">🎹 コードを貼る</div>
         <div class="tab" id="tab-song" onclick="setMode('song')">🎵 曲名で推定</div>
-        <div class="tab" id="tab-audio" onclick="setMode('audio')">🎧 音源から採譜</div>
       </div>
 
       <div id="mode-chords">
@@ -297,7 +297,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
       <div class="actions">
         <button class="btn btn-gold" id="btn-trans" onclick="startTranscribe()" style="display:none;">🎧 採譜する</button>
         <button class="btn btn-gold" id="btn-analyze" onclick="analyze()">⚡ 解析する</button>
-        <button class="btn btn-ghost" id="btn-tab" onclick="makeTabOnly()">🎸 タブ譜だけ作る（API キー不要）</button>
+        <button class="btn btn-ghost" id="btn-tab" onclick="makeTabOnly()">🎸 タブ譜だけ作る</button>
         <button class="btn btn-ghost" id="btn-sample" onclick="loadSample()">サンプルを入れる</button>
       </div>
     </div>
@@ -331,7 +331,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 // ════════ STATE ════════
 let apiKey = localStorage.getItem('bass_key') || localStorage.getItem('zh_key') || localStorage.getItem('coach_key') || '';
 let model  = localStorage.getItem('bass_model') || 'claude-sonnet-4-6';
-let mode = 'chords';
+let mode = 'audio';
 let history = JSON.parse(localStorage.getItem('bass_history') || '[]');
 let current = null;       // 現在表示中の解析結果
 let activeId = null;      // 履歴ID
@@ -394,15 +394,15 @@ function saveSettings(){
   toast(apiKey ? 'APIキーを保存しました' : 'APIキーをクリアしました');
 }
 function refreshGear(){
-  document.getElementById('gear-btn').classList.toggle('warn', !apiKey);
+  document.getElementById('gear-btn').classList.toggle('warn', !apiKey && mode==='song');
   const lbl = document.getElementById('gear-label');
-  if(lbl) lbl.textContent = apiKey ? '設定' : 'API キー未設定';
+  if(lbl) lbl.textContent = '設定';
   const bn = document.getElementById('key-banner');
   if(bn){
-    bn.innerHTML = apiKey ? '' : `
+    bn.innerHTML = (apiKey || mode!=='song') ? '' : `
       <div class="kbanner">
         <div class="ki">🔑</div>
-        <div class="kt"><strong>API キーが未設定です</strong><span>タブ譜づくりはこのまま使えます。AI 解析を実行するには Anthropic（Claude）の API キーが必要です。下のボタンから設定してください。キーはブラウザ内（localStorage）にだけ保存され、サーバーには送信されません。</span></div>
+        <div class="kt"><strong>曲名からの推定だけ API キーが必要です</strong><span>「音源から採譜」と「コードを貼る」はキーなしで使えます。曲名から AI で推定するには Anthropic（Claude）の API キーが必要です。下のボタンから設定してください。キーはブラウザ内（localStorage）にだけ保存され、サーバーには送信されません。</span></div>
         <button class="btn btn-gold" onclick="openSettings()">API キーを設定する</button>
       </div>`;
   }
@@ -417,6 +417,7 @@ function setMode(m){
   }
   const show = (id,on)=>{ document.getElementById(id).style.display = on ? '' : 'none'; };
   show('btn-analyze', m!=='audio'); show('btn-sample', m!=='audio');
+  refreshGear();
   show('btn-tab', m==='chords'); show('btn-trans', m==='audio');
 }
 function loadSample(){
@@ -427,6 +428,97 @@ function loadSample(){
   } else {
     document.getElementById('in-song').value = 'Let It Be / The Beatles（サビ）';
   }
+}
+
+// ════════ API キーなしのコード解析（ルールベース）════════
+const LOCAL_PATTERNS = [   // [名前, 長調での度数(半音), 説明]
+  ['I-V-vi-IV（ポップスの定番）', [0,7,9,5], '安定した主和音から始まり、明るさと切なさを行き来するので、繰り返しても飽きにくい進行です。'],
+  ['vi-IV-I-V（マイナー始まりの定番）', [9,5,0,7], '定番進行を vi から始めた形です。切なく始まり、途中で明るく開けます。'],
+  ['IV-V-iii-vi（王道進行）', [5,7,4,9], 'IV の浮遊感から V で緊張を高め、I に行かず iii-vi へ進むので、切ない推進力が出ます。'],
+  ['I-vi-IV-V（50年代進行）', [0,9,5,7], '主和音から一周して V で頭に戻る、オールディーズの典型です。'],
+  ['I-V-vi-iii（カノン進行の前半）', [0,7,9,4], 'ベースを順に下げてつなげやすい、カノン進行の形です。'],
+  ['ii-V-I（ツーファイブ）', [2,7,0], 'ルートが4度ずつ上がって主和音に着く、もっとも解決感の強い動きです。'],
+  ['I-IV-V（スリーコード）', [0,5,7], '主要3和音だけの進行です。ルートの動きがはっきりしていて、ベースが土台を作りやすい形です。'],
+];
+function readChords(){
+  const chords = splitChords(document.getElementById('in-chords').value);
+  if(!chords.length) throw new Error('コードを入力してください');
+  const bad = chords.filter(c=>!isNoChord(c) && !CHORD_RE.test(c));
+  if(bad.length) throw new Error('読み取れないコード: ' + bad.join(', '));
+  return chords;
+}
+function chordInfo(c){
+  const ct = chordTones(String(c).replace(/\/[A-G][#b]?$/,'')); if(!ct) return null;
+  const iv = p=> p===null ? null : (p-ct.bass+12)%12;
+  const t=iv(ct.third), f=iv(ct.fifth), s=iv(ct.seventh);
+  return { root:ct.bass, minor:t===3, dim:t===3&&f===6, aug:t===4&&f===8, seventh:s, dom:t===4&&s===10 };
+}
+const DIATONIC = { major:{0:'M',2:'m',4:'m',5:'M',7:'M',9:'m',11:'d'}, minor:{0:'m',2:'d',3:'M',5:'m',7:'Mm',8:'M',10:'M',11:'d'} };
+function inKey(x, tonic, mode){
+  const q = DIATONIC[mode][(x.root-tonic+12)%12];
+  return !!q && q.includes(x.dim ? 'd' : x.minor ? 'm' : 'M');
+}
+function guessKey(infos){
+  const xs = infos.filter(Boolean); let best = null;
+  for(const mode of ['major','minor']) for(let t=0;t<12;t++){
+    let s = 0;
+    xs.forEach((x,i)=>{
+      const nx = xs[(i+1)%xs.length];   // 繰り返す進行なので、最後から頭への動きも見る
+      const pull = !x.minor && (nx.root-x.root+12)%12===5 && inKey(nx,t,mode);
+      s += inKey(x,t,mode) ? 1 : pull ? -0.2 : -1;
+      const tonic = x.root===t && x.minor===(mode==='minor');
+      if(tonic) s += 0.3 + (i===0 ? 0.5 : 0) + (i===xs.length-1 ? 0.5 : 0);
+      if(!x.minor && (x.root-t+12)%12===7 && nx.root===t && nx.minor===(mode==='minor')) s += x.dom ? 1 : 0.6;
+    });
+    if(!best || s>best.s+1e-9) best = {s,t,mode};
+  }
+  const names = best.mode==='major' ? ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'] : ['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+  return names[best.t]+' '+best.mode;
+}
+function localAnalysis(chords, keyIn, section){
+  const infos = chords.map(chordInfo);
+  if(!infos.some(Boolean)) throw new Error('コードを入力してください');
+  const key = keyIn || guessKey(infos), mode = /minor/.test(key) ? 'minor' : 'major', tonic = keyTonic(key);
+  const NUM = mode==='major' ? ['I','♭II','II','♭III','III','IV','♯IV','V','♭VI','VI','♭VII','VII'] : ['I','♭II','II','III','♯III','IV','♯IV','V','VI','♯VI','VII','♯VII'];
+  const deg = x=>(x.root-tonic+12)%12;
+  const base = x=>{ const n=NUM[deg(x)]; return x.minor ? n.replace(/[IV]+/,m=>m.toLowerCase()) : n; };
+  const roman=[], fn=[], borrowed=[], secondary=[];
+  infos.forEach((x,i)=>{
+    if(!x){ roman.push('N.C.'); fn.push(''); return; }
+    const nx = infos[(i+1)%infos.length], sev = x.seventh===11 ? 'maj7' : x.seventh===10 || (x.dim && x.seventh===9) ? '7' : '';
+    const diatonic = inKey(x,tonic,mode);
+    if(!x.minor && nx && (nx.root-x.root+12)%12===5 && deg(nx)!==0 && inKey(nx,tonic,mode) && !nx.dim && (!diatonic || (x.dom && deg(x)!==7 && !(mode==='minor' && deg(x)===10)))){
+      roman.push(`V${sev}/${base(nx)}`); fn.push('SD'); secondary.push(chords[i]); return;
+    }
+    roman.push(base(x) + (x.dim ? (x.seventh===10 ? 'ø' : '°') : x.aug ? '+' : '') + sev);
+    if(!diatonic){ fn.push('BR'); borrowed.push(chords[i]); return; }
+    const d = deg(x);
+    fn.push((mode==='major' ? [0,4,9] : [0,3]).includes(d) ? 'T' : (mode==='major' ? [7,11] : [7,10,11]).includes(d) ? 'D' : 'S');
+  });
+  // 短調は平行長調の度数に直して照合する
+  const rel = mode==='major' ? tonic : (tonic+3)%12, xs = infos.filter(Boolean), seq = xs.map(x=>(x.root-rel+12)%12);
+  const seen = new Set();
+  const pats = LOCAL_PATTERNS.map(([name,p,explain])=>({ name, explain, set:[...p].sort().join(), at:seq.length<p.length ? -1 : seq.findIndex((_,i)=>p.every((v,k)=>{
+    const j=(i+k)%seq.length; return seq[j]===v && xs[j].minor===[2,4,9].includes(v);
+  })) })).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at)
+    .filter(x=>!seen.has(x.set) && seen.add(x.set))   // 始まる位置が違うだけの同じ進行は1つにまとめる
+    .map(({name,explain})=>({name,explain}));
+  const why = [pats[0]?.explain];
+  if(fn.some((f,i)=>f==='D' && fn[(i+1)%fn.length]==='T')) why.push('緊張（D）から安定（T）へ戻る動きがあり、落ち着いた感じが生まれます。');
+  if(secondary.length) why.push(`${[...new Set(secondary)].join('、')} は次のコードへ強く引っ張るセカンダリードミナントとして働きます。`);
+  if(borrowed.length) why.push(`${[...new Set(borrowed)].join('、')} はキーの外のコードで、響きに変化をつけています。`);
+  if(!why.filter(Boolean).length) why.push('キーの中のコードだけでできた、まとまりのある進行です。');
+  const flat = useFlats(key), name = p=>(flat ? NOTES_FLAT : NOTES_SHARP)[p%12];
+  return {
+    title:chords.join(' '), section, key, chords, roman, function:fn, local:true,
+    key_reasoning: keyIn ? '指定されたキーで解析しました。' : 'コードの構成と、始まり・終わり・解決の動きから推定しました。違う場合はキーを指定してください。',
+    tags:[...(secondary.length ? ['セカンダリードミナント'] : []), ...(borrowed.length ? ['キー外のコード'] : []), ...(!secondary.length && !borrowed.length ? ['ダイアトニック'] : [])],
+    patterns_detected:pats, why_it_sounds_good:why.filter(Boolean).join('\n'),
+    bass_hints:{
+      root_notes:chords.map(c=>{ const t=chordTones(c); return t ? name(t.bass) : 'N.C.'; }),
+      walking_example:chords.map((_,i)=>barPitches(chords,i,'walk',28).filter(p=>p!==null).map(name).join('-') || 'N.C.').join(' | ')
+    }
+  };
 }
 
 // ════════ ANALYZE ════════
@@ -523,6 +615,18 @@ ${chords}
 }
 
 async function analyze(){
+  if(!apiKey && mode==='chords'){   // キーがなければ、ブラウザ内のルールで解析
+    try {
+      const chords = readChords();
+      const data = localAnalysis(chords, document.getElementById('in-key').value, document.getElementById('in-section').value);
+      stopPlay();
+      current = { id:uid(), label:chords.join(' '), mode, data, savedAt:Date.now() };
+    } catch(e){ toast(e.message); return; }
+    transposeKey = null; tabSel = null; activeId = current.id;
+    history.unshift(current); persist(); renderHistory(); renderResult();
+    document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
   if(!apiKey){ openSettings(); return; }
   let req;
   try { req = buildUserPrompt(); } catch(e){ toast(e.message); return; }
@@ -818,10 +922,7 @@ function regenTab(change){
   tabSel = null; persist(); renderTab();
 }
 function makeTabOnly(){
-  const chords = splitChords(document.getElementById('in-chords').value);
-  if(!chords.length){ toast('コードを入力してください'); return; }
-  const bad = chords.filter(c=>!isNoChord(c) && !CHORD_RE.test(c));
-  if(bad.length){ toast('読み取れないコード: ' + bad.join(', ')); return; }
+  let chords; try { chords = readChords(); } catch(e){ toast(e.message); return; }
   stopPlay();
   const key = document.getElementById('in-key').value;
   current = { id:uid(), label:chords.join(' '), mode:'tab', savedAt:Date.now(),
@@ -1420,7 +1521,7 @@ function setBpm(v){
 }
 
 // ════════ INIT ════════
-refreshGear();
+setMode(mode);
 renderHistory();
 
 // Enter to analyze in song mode
