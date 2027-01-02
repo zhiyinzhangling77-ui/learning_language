@@ -291,13 +291,14 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 
       <div id="mode-audio" style="display:none;">
         <label class="lbl" for="in-yt">YouTube のリンク</label>
-        <textarea class="input" id="in-yt" rows="2" style="min-height:56px; font-size:13px;" placeholder="https://youtu.be/…"></textarea>
+        <textarea class="input" id="in-yt" onpaste="pastedYouTube()" rows="2" style="min-height:56px; font-size:13px;" placeholder="https://youtu.be/…"></textarea>
         <div class="actions" style="margin-top:10px;">
           <button class="btn btn-gold" id="btn-auto" onclick="autoYouTube()">▶ 自動で採譜</button>
           <button class="btn btn-ghost" id="btn-cap" onclick="toggleCapture()">再生中のタブから採譜</button>
         </div>
+        <div id="yt-status" role="status" style="display:none; margin-top:12px; padding:12px 14px; border:1px solid var(--gold); border-radius:8px; font-size:14px;"></div>
         <div id="yt-box" style="max-width:480px; margin-top:12px;"></div>
-        <div class="hint" id="hint-auto">押すとブラウザが共有の確認を出すので「許可」を押してください（タブの音声はオンのまま）。あとは再生から採譜まで自動です。リンクを改行して並べると、許可1回で全曲を順番に採譜します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
+        <div class="hint" id="hint-auto">リンクを貼ると自動で始まります。ブラウザの確認が出たら「許可」を1回押してください。あとは別のタブで作業していても、録音から採譜まで裏で進みます（このタブは閉じないでください）。リンクを改行して並べると全曲を順番に採譜します。録音には曲の長さだけ時間がかかります。</div>
         <div class="hint" id="hint-manual">ダウンロードしたファイルからは YouTube を再生できないため、「自動で採譜」を押すと、リンクを入れた状態で Web 版に切り替わります。</div>
         <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（何曲でも・1曲10分まで）— 画面共有なし</label>
         <input class="input" id="in-audio" type="file" multiple onchange="if(this.files.length) startTranscribe()" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
@@ -1457,7 +1458,7 @@ function closeEmbedded(){
 async function shareAudio(here){
   if(!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder) throw new Error('このブラウザでは使えません。パソコンの Chrome か Edge で開いてください');
   let stream;
-  try { stream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }, ...(here ? { preferCurrentTab:true, selfBrowserSurface:'include' } : {}) }); }
+  try { stream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false, ...(here ? { suppressLocalAudioPlayback:true } : {}) }, ...(here ? { preferCurrentTab:true, selfBrowserSurface:'include' } : {}) }); }
   catch(e){ throw new Error(e.name==='NotAllowedError' ? 'タブの共有がキャンセルされました' : e.message); }
   if(!stream.getAudioTracks().length){ stream.getTracks().forEach(t=>t.stop()); throw new Error('音声が共有されていません。「タブの音声も共有」をオンにしてください'); }
   return stream;
@@ -1494,6 +1495,17 @@ async function recordSong(stream, onTime, start){
   }
   return { file:new Blob(parts, { type:rec.mimeType }), title };
 }
+function ytStatus(text){ const el = document.getElementById('yt-status'); el.textContent = text || ''; el.style.display = text ? '' : 'none'; }
+// リンクを貼ったらすぐ始める
+function pastedYouTube(){
+  setTimeout(()=>{
+    const words = document.getElementById('in-yt').value.trim().split(/\s+/).filter(Boolean);
+    if(!words.length || words.some(w=>!youTubeId(w)) || capture || batch?.running) return;
+    if(!navigator.mediaDevices?.getDisplayMedia) return ytStatus('このブラウザでは YouTube の音を録れません。パソコンの Chrome か Edge で開くか、音源ファイルを選んでください。');
+    if(navigator.userActivation && !navigator.userActivation.isActive) return ytStatus('「▶ 自動で採譜」を押すと始まります。');
+    autoYouTube();
+  });
+}
 async function autoYouTube(){
   if(capture){ capture.stop(); return; }
   if(batch?.running){ toast('採譜が終わるまでお待ちください'); return; }
@@ -1510,17 +1522,21 @@ async function toggleCapture(){
 async function captureBatch(btnId, songs, here){
   const btn = document.getElementById(btnId), label = btn.innerHTML;
   stopPlay(); btn.disabled = true;
-  let stream;
+  let stream, fail = '';
   try {
+    if(here) ytStatus('ブラウザに出ている確認で「許可」（または「共有」）を押してください。押すと録音が始まります。');
     stream = await shareAudio(here);
+    if(here) ytStatus('録音中です。別のタブで作業していてもかまいません。このタブは閉じないでください。');
     await runBatch(songs.map(s=>({ title:s.title, get:async say=>{
       if(!stream.active || stream.getAudioTracks()[0].readyState==='ended') throw new Error('タブの共有が終了しました');
       btn.disabled = false;
       try { return await recordSong(stream, t=>{ btn.textContent = `■ この曲を止めて採譜（${t}）`; say('聴き取り中 '+t); }, s.play); }
-      finally { btn.disabled = true; btn.innerHTML = label; }
+      finally { btn.disabled = true; btn.innerHTML = label; if(here) ytStatus('録音が終わった曲を採譜しています。このタブは閉じないでください。'); }
     }})), 1);
-  } catch(e){ toast(e.message); }
+    fail = batch.items.filter(x=>x.err).map(x=>`${x.title}: ${x.err}`).join(' ／ ');
+  } catch(e){ toast(e.message); fail = e.message; }
   finally {
+    if(here) ytStatus(fail && `採譜できませんでした — ${fail}`);
     if(stream) stream.getTracks().forEach(t=>t.stop());
     btn.disabled = false; btn.innerHTML = label;
   }
