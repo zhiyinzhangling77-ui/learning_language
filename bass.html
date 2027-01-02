@@ -294,14 +294,14 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
         <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（10分まで）</label>
         <input class="input" id="in-audio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
         <div class="row">
-          <div><label class="lbl" for="tr-kind">音源の種類</label>
-            <select class="input" id="tr-kind"><option value="mix">バンド全体</option><option value="solo">ベースだけ</option></select></div>
+          <div><label class="lbl" for="tr-kind">元の音源</label>
+            <select class="input" id="tr-kind"><option value="mix">普通の曲（他の楽器も入っている）</option><option value="solo">ベースの音だけの音源</option></select></div>
           <div><label class="lbl" for="tr-beats">拍子</label>
             <select class="input" id="tr-beats"><option value="4">4/4</option><option value="3">3/4</option></select></div>
           <div><label class="lbl" for="tr-bpm">BPM（任意）</label>
             <input class="input" id="tr-bpm" type="number" min="40" max="240" placeholder="自動推定" /></div>
         </div>
-        <div class="hint">ベースの音の高さとタイミングを検出してタブ譜にします。音源はこのブラウザ内だけで処理し、どこにも送信しません。API キーも不要です。<br>ベースだけの音源が一番正確です。バンド全体の音源では聴き間違いが出るので、原曲と聴き比べて直してください。</div>
+        <div class="hint">曲の中からベースだけを聴き取り、ベースのタブ譜にします。他の楽器は採譜しません。音源はこのブラウザ内だけで処理し、どこにも送信しません。API キーも不要です。<br>普通の曲では、他の楽器の音につられて聴き間違えることがあります。原曲と聴き比べて直してください。</div>
       </div>
 
       <div class="actions">
