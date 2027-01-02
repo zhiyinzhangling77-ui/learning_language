@@ -233,7 +233,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
 
   <main class="main">
     <h1 class="page-h" id="page-h">ベースのタブ譜をつくる</h1>
-    <p class="page-sub" id="page-sub">音源ファイルを選ぶか、コードを貼るだけで、自動でタブ譜を作ります。</p>
+    <p class="page-sub" id="page-sub">YouTube で再生中の音、音源ファイル、コード進行からタブ譜を作ります。</p>
 
     <div id="key-banner"></div>
 
@@ -281,7 +281,14 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
       </div>
 
       <div id="mode-audio" style="display:none;">
-        <label class="lbl" for="in-audio">音源ファイル（10分まで）</label>
+        <label class="lbl" for="in-yt">YouTube のリンク</label>
+        <input class="input" id="in-yt" type="url" placeholder="https://youtu.be/…" />
+        <div class="actions" style="margin-top:10px;">
+          <button class="btn btn-ghost" id="btn-yt-open" onclick="openYouTube()">① YouTube を開く</button>
+          <button class="btn btn-gold" id="btn-cap" onclick="toggleCapture()">② 再生中の音から採譜</button>
+        </div>
+        <div class="hint">①で開いた動画を曲の頭で止め、②を押して YouTube のタブを選び、「タブの音声も共有」をオンにします。そのあと動画を再生し、終わったら「停止して採譜」を押します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
+        <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（10分まで）</label>
         <input class="input" id="in-audio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
         <div class="row">
           <div><label class="lbl" for="tr-kind">音源の種類</label>
@@ -295,7 +302,7 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
       </div>
 
       <div class="actions">
-        <button class="btn btn-gold" id="btn-trans" onclick="startTranscribe()" style="display:none;">🎧 採譜する</button>
+        <button class="btn btn-gold" id="btn-trans" onclick="startTranscribe()" style="display:none;">🎧 ファイルから採譜</button>
         <button class="btn btn-gold" id="btn-analyze" onclick="analyze()">⚡ 解析する</button>
         <button class="btn btn-ghost" id="btn-tab" onclick="makeTabOnly()">🎸 タブ譜だけ作る</button>
         <button class="btn btn-ghost" id="btn-sample" onclick="loadSample()">サンプルを入れる</button>
@@ -1266,23 +1273,77 @@ function runAnalyze(x, kind, onProgress){
     w.postMessage([x, TR_SR, TR_HOP, TR_LO, TR_HI, kind==='solo' ? 0.55 : 0.42], [x.buffer]);
   });
 }
-async function startTranscribe(){
+let capture = null;     // 録音中の状態 { stop }
+function youTubeId(s){
+  let u; try { u = new URL(s.trim()); } catch(e){ return null; }
+  const host = u.hostname.replace(/^(www|m|music)\./,'');
+  const id = host==='youtu.be' ? u.pathname.slice(1) : host==='youtube.com' ? (u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)||[])[1]) : null;
+  return /^[\w-]{11}$/.test(id||'') ? id : null;
+}
+function openYouTube(){
+  const id = youTubeId(document.getElementById('in-yt').value);
+  if(!id){ toast('YouTube のリンクを貼ってください'); return; }
+  window.open('https://www.youtube.com/watch?v='+id, '_blank', 'noopener');
+}
+// 共有されたタブの音を、止めるまで聴き取って採譜する。音は保存も送信もしない
+async function toggleCapture(){
+  if(capture){ capture.stop(); return; }
+  if(!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder){ toast('このブラウザでは使えません。パソコンの Chrome か Edge で開いてください'); return; }
+  const btn = document.getElementById('btn-cap'), label = btn.innerHTML;
+  stopPlay(); btn.disabled = true;
+  let stream = null, timer = null, blob = null;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    const audio = stream.getAudioTracks();
+    if(!audio.length) throw new Error('音声が共有されていません。「タブの音声も共有」をオンにしてください');
+    const rec = new MediaRecorder(new MediaStream(audio), { audioBitsPerSecond:192000 }), parts = [], t0 = Date.now();
+    rec.ondataavailable = e=>{ if(e.data.size) parts.push(e.data); };
+    const done = new Promise((ok,ng)=>{ rec.onstop = ok; rec.onerror = ()=>ng(new Error('録音に失敗しました')); });
+    const stop = ()=>{ if(rec.state!=='inactive') rec.stop(); };
+    capture = { stop };
+    stream.getTracks().forEach(t=>t.addEventListener('ended', stop));
+    rec.start(1000); btn.disabled = false;
+    const tick = ()=>{
+      const s = Math.floor((Date.now()-t0)/1000);
+      btn.textContent = `■ 停止して採譜（${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}）`;
+      if(s>=595) stop();
+    };
+    tick(); timer = setInterval(tick, 500);
+    await done;
+    blob = new Blob(parts, { type:rec.mimeType });
+  } catch(e){ toast(e.name==='NotAllowedError' ? 'タブの共有がキャンセルされました' : e.message); }
+  finally {
+    clearInterval(timer); capture = null;
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    btn.disabled = false; btn.innerHTML = label;
+  }
+  if(blob){
+    const id = youTubeId(document.getElementById('in-yt').value);
+    await transcribeBlob(blob, id ? 'YouTube '+id : '再生音から採譜', btn);
+  }
+}
+function startTranscribe(){
   const file = document.getElementById('in-audio').files[0];
   if(!file){ toast('音源ファイルを選んでください'); return; }
+  return transcribeBlob(file, file.name.replace(/\.[^.]+$/,''), document.getElementById('btn-trans'));
+}
+async function transcribeBlob(file, title, btn){
+  const silent = '音が入っていません。再生されているか確認してください';
   const bpmIn = parseFloat(document.getElementById('tr-bpm').value);
   if(bpmIn && (bpmIn<40 || bpmIn>240)){ toast('BPM は 40〜240 で入力してください'); return; }
   const kind = document.getElementById('tr-kind').value, perBar = +document.getElementById('tr-beats').value;
-  const btn = document.getElementById('btn-trans'), label = btn.innerHTML;
+  const label = btn.innerHTML;
   const say = t=>{ btn.innerHTML = `<span class="spinner"></span> ${t}`; };
   stopPlay(); btn.disabled = true; say('読み込み中…');
   try {
     const bytes = await file.arrayBuffer();
     let low;
     try { low = await new OfflineAudioContext(1, 1, TR_SR).decodeAudioData(bytes.slice(0)); }
-    catch(e){ throw new Error('この音源ファイルは読み込めませんでした'); }
+    catch(e){ throw new Error(file instanceof File ? 'この音源ファイルは読み込めませんでした' : silent); }
     if(low.duration>600) throw new Error('10分以内の音源にしてください');
     const x = new Float32Array(low.length);
     for(let c=0;c<low.numberOfChannels;c++){ const d=low.getChannelData(c); for(let i=0;i<x.length;i++) x[i]+=d[i]/low.numberOfChannels; }
+    if(x.every(v=>Math.abs(v)<1e-4)) throw new Error(silent);   // x は解析に渡すと空になるので先に調べる
     say('解析中… 0%');
     const a = await runAnalyze(x, kind, p=>say(`解析中… ${Math.round(p*100)}%`));
     const buffer = await ensureCtx().decodeAudioData(bytes);
@@ -1290,7 +1351,6 @@ async function startTranscribe(){
     const tab = buildAudioTab(t);
     if(!tab) throw new Error('ベースの音を見つけられませんでした');
     trans = t;
-    const title = file.name.replace(/\.[^.]+$/,'');
     current = { id:t.id, label:title, mode:'audio', savedAt:Date.now(), data:{ title, chords:[] }, tabs:{ orig:tab } };
     transposeKey = null; tabSel = null; activeId = current.id; currentBpm = Math.round(tab.bpm);
     history.unshift(current); persist();
