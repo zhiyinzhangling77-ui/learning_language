@@ -284,10 +284,13 @@ textarea.input { resize:vertical; min-height:80px; font-family:'JetBrains Mono',
         <label class="lbl" for="in-yt">YouTube のリンク</label>
         <input class="input" id="in-yt" type="url" placeholder="https://youtu.be/…" />
         <div class="actions" style="margin-top:10px;">
+          <button class="btn btn-gold" id="btn-auto" onclick="autoYouTube()">▶ 自動で採譜</button>
           <button class="btn btn-ghost" id="btn-yt-open" onclick="openYouTube()">① YouTube を開く</button>
           <button class="btn btn-gold" id="btn-cap" onclick="toggleCapture()">② 再生中の音から採譜</button>
         </div>
-        <div class="hint">①で開いた動画を曲の頭で止め、②を押して YouTube のタブを選び、「タブの音声も共有」をオンにします。そのあと動画を再生し、終わったら「停止して採譜」を押します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
+        <div id="yt-box" style="max-width:480px; margin-top:12px;"></div>
+        <div class="hint" id="hint-auto">押すとブラウザが共有の確認を出すので「許可」を押してください（タブの音声はオンのまま）。あとは再生から採譜まで自動です。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
+        <div class="hint" id="hint-manual">①で開いた動画を曲の頭で止め、②を押して YouTube のタブを選び、「タブの音声も共有」をオンにします。そのあと動画を再生すると、曲が終わって6秒たつと自動で採譜します。曲の長さだけ時間がかかります。パソコンの Chrome か Edge で使えます。</div>
         <label class="lbl" for="in-audio" style="margin-top:20px;">または音源ファイル（10分まで）</label>
         <input class="input" id="in-audio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac" />
         <div class="row">
@@ -1285,15 +1288,53 @@ function openYouTube(){
   if(!id){ toast('YouTube のリンクを貼ってください'); return; }
   window.open('https://www.youtube.com/watch?v='+id, '_blank', 'noopener');
 }
+// 埋め込みプレーヤーは http(s) で開いたときだけ動く（file:// では YouTube が再生を拒否する）
+const CAN_EMBED = /^https?:$/.test(location.protocol);
+let ytPlayer = null;
+function autoYouTube(){
+  if(capture){ capture.stop(); return; }
+  const id = youTubeId(document.getElementById('in-yt').value);
+  if(!id){ toast('YouTube のリンクを貼ってください'); return; }
+  return toggleCapture(id);
+}
+function loadYT(){
+  if(window.YT?.Player) return Promise.resolve();
+  return new Promise((ok,ng)=>{
+    window.onYouTubeIframeAPIReady = ok;
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = ()=>{ s.remove(); ng(new Error('YouTube に接続できませんでした')); };
+    document.head.appendChild(s);
+  });
+}
+// 動画を頭から再生し、終わったら stop を呼ぶ。再生が始まったら曲名を返す
+async function playEmbedded(id, stop){
+  await loadYT();
+  document.getElementById('yt-box').innerHTML = '<div id="yt-player"></div>';
+  return new Promise((ok,ng)=>{
+    const late = setTimeout(()=>ng(new Error('動画を再生できませんでした')), 60000);
+    ytPlayer = new YT.Player('yt-player', { width:'100%', height:270, videoId:id, playerVars:{ playsinline:1, rel:0 }, events:{
+      onReady:e=>e.target.playVideo(),
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.PLAYING){ clearTimeout(late); ok(e.target.getVideoData?.().title || ''); }
+        if(e.data===YT.PlayerState.ENDED) setTimeout(stop, 500);
+      },
+      onError:e=>{ clearTimeout(late); ng(new Error([101,150,153].includes(e.data) ? 'この動画は埋め込み再生が許可されていません' : '動画を再生できませんでした（'+e.data+'）')); }
+    }});
+  });
+}
+function closeEmbedded(){
+  if(ytPlayer){ ytPlayer.destroy?.(); ytPlayer = null; }
+  document.getElementById('yt-box').innerHTML = '';
+}
 // 共有されたタブの音を、止めるまで聴き取って採譜する。音は保存も送信もしない
-async function toggleCapture(){
+async function toggleCapture(auto){
   if(capture){ capture.stop(); return; }
   if(!navigator.mediaDevices?.getDisplayMedia || !window.MediaRecorder){ toast('このブラウザでは使えません。パソコンの Chrome か Edge で開いてください'); return; }
-  const btn = document.getElementById('btn-cap'), label = btn.innerHTML;
+  const btn = document.getElementById(auto ? 'btn-auto' : 'btn-cap'), label = btn.innerHTML;
   stopPlay(); btn.disabled = true;
-  let stream = null, timer = null, blob = null;
+  let stream = null, timer = null, blob = null, title = '';
   try {
-    stream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    stream = await navigator.mediaDevices.getDisplayMedia({ video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }, ...(auto ? { preferCurrentTab:true, selfBrowserSurface:'include' } : {}) });
     const audio = stream.getAudioTracks();
     if(!audio.length) throw new Error('音声が共有されていません。「タブの音声も共有」をオンにしてください');
     const rec = new MediaRecorder(new MediaStream(audio), { audioBitsPerSecond:192000 }), parts = [], t0 = Date.now();
@@ -1303,23 +1344,31 @@ async function toggleCapture(){
     capture = { stop };
     stream.getTracks().forEach(t=>t.addEventListener('ended', stop));
     rec.start(1000); btn.disabled = false;
+    // 音が鳴ったあと6秒静かなら、曲が終わったとみなして止める
+    const meter = ensureCtx().createAnalyser(), wave = new Float32Array(meter.fftSize), mic = audioCtx.createMediaStreamSource(new MediaStream(audio));
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    mic.connect(meter); let heard = 0;
     const tick = ()=>{
+      meter.getFloatTimeDomainData(wave);
+      if(wave.some(v=>Math.abs(v)>0.003)) heard = Date.now();
+      else if(heard && Date.now()-heard>6000) stop();
       const s = Math.floor((Date.now()-t0)/1000);
       btn.textContent = `■ 停止して採譜（${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}）`;
       if(s>=595) stop();
     };
     tick(); timer = setInterval(tick, 500);
-    await done;
+    if(auto) title = await Promise.race([playEmbedded(auto, stop), done.then(()=>'')]);
+    await done; mic.disconnect();
     blob = new Blob(parts, { type:rec.mimeType });
   } catch(e){ toast(e.name==='NotAllowedError' ? 'タブの共有がキャンセルされました' : e.message); }
   finally {
-    clearInterval(timer); capture = null;
+    clearInterval(timer); if(capture) capture.stop(); capture = null; closeEmbedded();
     if(stream) stream.getTracks().forEach(t=>t.stop());
     btn.disabled = false; btn.innerHTML = label;
   }
   if(blob){
     const id = youTubeId(document.getElementById('in-yt').value);
-    await transcribeBlob(blob, id ? 'YouTube '+id : '再生音から採譜', btn);
+    await transcribeBlob(blob, title || (id ? 'YouTube '+id : '再生音から採譜'), btn);
   }
 }
 function startTranscribe(){
@@ -1581,6 +1630,8 @@ function setBpm(v){
 }
 
 // ════════ INIT ════════
+for(const [id,on] of [['btn-auto',CAN_EMBED],['hint-auto',CAN_EMBED],['btn-yt-open',!CAN_EMBED],['btn-cap',!CAN_EMBED],['hint-manual',!CAN_EMBED]])
+  document.getElementById(id).style.display = on ? '' : 'none';
 setMode(mode);
 renderHistory();
 
